@@ -1,0 +1,2660 @@
+{
+  "engine": 4.6,
+  "seeds": {
+    "got": {
+      "title": "Game of Thrones",
+      "year": 2011,
+      "id": "trakt-show-1390",
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy"
+      ],
+      "interestKey": "pair:adventure|fantasy"
+    },
+    "vikings": {
+      "title": "Vikings",
+      "year": 2013,
+      "id": "trakt-show-43973",
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "mythology",
+        "historical-epic",
+        "epic"
+      ],
+      "interestKey": "pair:adventure|war"
+    },
+    "hotd": {
+      "title": "House of the Dragon",
+      "year": 2022,
+      "id": "trakt-show-154574",
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "political-drama"
+      ],
+      "interestKey": "pair:adventure|fantasy"
+    },
+    "rop": {
+      "title": "The Lord of the Rings: The Rings of Power",
+      "year": 2022,
+      "id": "trakt-show-150900",
+      "genres": [
+        "fantasy",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "high-fantasy",
+        "political-thriller"
+      ],
+      "interestKey": "pair:adventure|fantasy"
+    },
+    "vq": {
+      "title": "VisionQuest",
+      "year": 2026,
+      "id": "trakt-show-199379",
+      "genres": [
+        "fantasy",
+        "science-fiction",
+        "drama"
+      ],
+      "subgenres": [
+        "artificial-intelligence-a-i"
+      ],
+      "interestKey": "pair:fantasy|sciencefiction"
+    },
+    "bb": {
+      "title": "Breaking Bad",
+      "year": 2008,
+      "id": "trakt-show-1388",
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "psychological-thriller",
+        "psychological-drama",
+        "tragedy",
+        "neo-western",
+        "drug-crime"
+      ],
+      "interestKey": "pair:crime|thriller"
+    },
+    "mob": {
+      "title": "MobLand",
+      "year": 2025,
+      "id": "trakt-show-228595",
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "psychological-drama"
+      ],
+      "interestKey": "genre:crime"
+    },
+    "sp": {
+      "title": "South Park",
+      "year": 1997,
+      "id": "trakt-show-2177",
+      "genres": [
+        "animation",
+        "comedy"
+      ],
+      "subgenres": [
+        "adult-animation",
+        "adult-humor",
+        "parody",
+        "satire",
+        "sitcom",
+        "dark-comedy",
+        "computer-animation",
+        "farce"
+      ],
+      "interestKey": "genre:animation"
+    }
+  },
+  "profileA": {
+    "ready": true,
+    "topPositiveGenres": [
+      "action",
+      "adventure",
+      "fantasy"
+    ],
+    "genreAffinity": {
+      "fantasy": 0.2569444444444444,
+      "drama": -0.17187500000000003,
+      "action": 0.475,
+      "adventure": 0.475,
+      "sciencefiction": -0.2777777777777778,
+      "crime": -0.7291666666666667,
+      "thriller": -0.3888888888888889,
+      "animation": -0.5833333333333334,
+      "comedy": -0.5833333333333334
+    },
+    "pairAffinity": {
+      "drama|fantasy": 1.2727272727272727,
+      "action|fantasy": 2.111111111111111,
+      "adventure|fantasy": 2.111111111111111,
+      "action|drama": 2.111111111111111,
+      "adventure|drama": 2.111111111111111,
+      "action|adventure": 2.111111111111111,
+      "fantasy|sciencefiction": -1,
+      "drama|sciencefiction": -1,
+      "crime|drama": -2,
+      "drama|thriller": -1.4,
+      "crime|thriller": -1.4,
+      "animation|comedy": -1.4
+    },
+    "subgenreAffinity": {
+      "swordandsorcery": 0.4458333333333333,
+      "epic": 0.4458333333333333,
+      "darkfantasy": 0.475,
+      "politicaldrama": 0.21875,
+      "magic": 0.075,
+      "highfantasy": 0.075,
+      "politicalthriller": 0.075
+    },
+    "clusters": [
+      {
+        "key": "pair:adventure|fantasy",
+        "distinctive": [
+          "fantasy",
+          "adventure"
+        ],
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "seedIds": [
+          "trakt-show-1390",
+          "trakt-show-154574",
+          "trakt-show-150900"
+        ],
+        "strength": 9.5
+      }
+    ],
+    "relatedLimit": 3,
+    "genrePool": [
+      "fantasy"
+    ],
+    "diversifiedRelatedSeeds": [
+      "Game of Thrones",
+      "House of the Dragon",
+      "The Lord of the Rings: The Rings of Power"
+    ]
+  },
+  "profileB": {
+    "ready": true,
+    "topPositiveGenres": [
+      "action",
+      "adventure",
+      "war",
+      "fantasy"
+    ],
+    "genreAffinity": {
+      "fantasy": 0.2569444444444444,
+      "drama": -0.027777777777777804,
+      "action": 0.5833333333333334,
+      "adventure": 0.5833333333333334,
+      "sciencefiction": -0.2777777777777778,
+      "crime": -0.7291666666666667,
+      "thriller": -0.3888888888888889,
+      "animation": -0.5833333333333334,
+      "comedy": -0.5833333333333334,
+      "war": 0.375
+    },
+    "pairAffinity": {
+      "drama|fantasy": 1.2727272727272727,
+      "action|fantasy": 2.111111111111111,
+      "adventure|fantasy": 2.111111111111111,
+      "action|drama": 2.5454545454545454,
+      "adventure|drama": 2.5454545454545454,
+      "action|adventure": 2.5454545454545454,
+      "fantasy|sciencefiction": -1,
+      "drama|sciencefiction": -1,
+      "crime|drama": -2,
+      "drama|thriller": -1.4,
+      "crime|thriller": -1.4,
+      "animation|comedy": -1.4,
+      "drama|war": 1.8,
+      "action|war": 1.8,
+      "adventure|war": 1.8
+    },
+    "subgenreAffinity": {
+      "swordandsorcery": 0.4458333333333333,
+      "epic": 0.5428571428571428,
+      "darkfantasy": 0.475,
+      "politicaldrama": 0.21875,
+      "magic": 0.075,
+      "highfantasy": 0.075,
+      "politicalthriller": 0.075,
+      "historicaldrama": 0.28125,
+      "mythology": 0.28125,
+      "historicalepic": 0.28125
+    },
+    "clusters": [
+      {
+        "key": "pair:adventure|fantasy",
+        "distinctive": [
+          "fantasy",
+          "adventure"
+        ],
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "seedIds": [
+          "trakt-show-1390",
+          "trakt-show-154574",
+          "trakt-show-150900"
+        ],
+        "strength": 9.5
+      },
+      {
+        "key": "pair:adventure|war",
+        "distinctive": [
+          "adventure",
+          "war"
+        ],
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "war"
+        ],
+        "seedIds": [
+          "trakt-show-43973"
+        ],
+        "strength": 4.5
+      }
+    ],
+    "relatedLimit": 4,
+    "genrePool": [
+      "fantasy",
+      "war"
+    ],
+    "diversifiedRelatedSeeds": [
+      "Game of Thrones",
+      "Vikings",
+      "House of the Dragon",
+      "The Lord of the Rings: The Rings of Power"
+    ]
+  },
+  "relatedNeighborsBSample": {
+    "Game of Thrones": [
+      {
+        "id": "trakt-show-154574",
+        "title": "House of the Dragon",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-150900",
+        "title": "The Lord of the Rings: The Rings of Power",
+        "genres": [
+          "fantasy",
+          "action",
+          "adventure",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-7184",
+        "title": "Merlin",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-164920",
+        "title": "The Witcher: Blood Origin",
+        "genres": [
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-138163",
+        "title": "The Witcher",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-140100",
+        "title": "The Wheel of Time",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-100688",
+        "title": "The Last Kingdom",
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "history",
+          "war"
+        ]
+      },
+      {
+        "id": "trakt-show-43973",
+        "title": "Vikings",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "war"
+        ]
+      },
+      {
+        "id": "trakt-show-204141",
+        "title": "A Knight of the Seven Kingdoms",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-153023",
+        "title": "Shadow and Bone",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      }
+    ],
+    "Vikings": [
+      {
+        "id": "trakt-show-100688",
+        "title": "The Last Kingdom",
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "history",
+          "war"
+        ]
+      },
+      {
+        "id": "trakt-show-155359",
+        "title": "The Chosen",
+        "genres": [
+          "family",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-60272",
+        "title": "Marco Polo",
+        "genres": [
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-116346",
+        "title": "Knightfall",
+        "genres": [
+          "action",
+          "adventure",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-155511",
+        "title": "Vikings: Valhalla",
+        "genres": [
+          "action",
+          "drama",
+          "adventure",
+          "war",
+          "history"
+        ]
+      },
+      {
+        "id": "trakt-show-1878",
+        "title": "Rome",
+        "genres": [
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-112111",
+        "title": "Norsemen",
+        "genres": [
+          "comedy",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-33089",
+        "title": "The Pillars of the Earth",
+        "genres": [
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-146504",
+        "title": "Barbarians",
+        "genres": [
+          "action",
+          "adventure",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-47374",
+        "title": "Black Sails",
+        "genres": [
+          "drama",
+          "adventure",
+          "action"
+        ]
+      }
+    ],
+    "House of the Dragon": [
+      {
+        "id": "trakt-show-1390",
+        "title": "Game of Thrones",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-150900",
+        "title": "The Lord of the Rings: The Rings of Power",
+        "genres": [
+          "fantasy",
+          "action",
+          "adventure",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-138163",
+        "title": "The Witcher",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-7184",
+        "title": "Merlin",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-141976",
+        "title": "Arthdal Chronicles",
+        "genres": [
+          "drama",
+          "romance",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-140100",
+        "title": "The Wheel of Time",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-193513",
+        "title": "The Winter King",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction"
+        ]
+      },
+      {
+        "id": "trakt-show-100688",
+        "title": "The Last Kingdom",
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "history",
+          "war"
+        ]
+      },
+      {
+        "id": "trakt-show-43973",
+        "title": "Vikings",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "war"
+        ]
+      },
+      {
+        "id": "trakt-show-210039",
+        "title": "The Pendragon Cycle: Rise of the Merlin",
+        "genres": [
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure",
+          "drama"
+        ]
+      }
+    ],
+    "The Lord of the Rings: The Rings of Power": [
+      {
+        "id": "trakt-show-140100",
+        "title": "The Wheel of Time",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-210039",
+        "title": "The Pendragon Cycle: Rise of the Merlin",
+        "genres": [
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-138163",
+        "title": "The Witcher",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-1390",
+        "title": "Game of Thrones",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-154574",
+        "title": "House of the Dragon",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-7184",
+        "title": "Merlin",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ]
+      },
+      {
+        "id": "trakt-show-204141",
+        "title": "A Knight of the Seven Kingdoms",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-153023",
+        "title": "Shadow and Bone",
+        "genres": [
+          "fantasy",
+          "drama",
+          "action",
+          "adventure"
+        ]
+      },
+      {
+        "id": "trakt-show-164920",
+        "title": "The Witcher: Blood Origin",
+        "genres": [
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction",
+          "drama"
+        ]
+      },
+      {
+        "id": "trakt-show-144668",
+        "title": "His Dark Materials",
+        "genres": [
+          "fantasy",
+          "drama",
+          "science-fiction",
+          "action",
+          "adventure"
+        ]
+      }
+    ]
+  },
+  "rankA": [
+    {
+      "rank": 1,
+      "title": "Merlin",
+      "total": 1.5093,
+      "match": 88,
+      "pref": 1.0593,
+      "sim": 0.45,
+      "related": true
+    },
+    {
+      "rank": 2,
+      "title": "Frieren: Beyond Journey's End",
+      "total": 1.456,
+      "match": 86,
+      "pref": 1.0495,
+      "sim": 0.4065,
+      "related": false
+    },
+    {
+      "rank": 3,
+      "title": "A Knight of the Seven Kingdoms",
+      "total": 1.456,
+      "match": 86,
+      "pref": 1.006,
+      "sim": 0.45,
+      "related": true
+    },
+    {
+      "rank": 4,
+      "title": "The Last Kingdom",
+      "total": 0.9684,
+      "match": 75,
+      "pref": 0.5694,
+      "sim": 0.399,
+      "related": true
+    },
+    {
+      "rank": 5,
+      "title": "Fauda",
+      "total": 0.8427,
+      "match": 72,
+      "pref": 0.5694,
+      "sim": 0.2733,
+      "related": false
+    },
+    {
+      "rank": 6,
+      "title": "Paris Has Fallen",
+      "total": 0.8184,
+      "match": 71,
+      "pref": 0.5864,
+      "sim": 0.232,
+      "related": false
+    },
+    {
+      "rank": 7,
+      "title": "Vikings: Valhalla",
+      "total": 0.7944,
+      "match": 70,
+      "pref": 0.5694,
+      "sim": 0.225,
+      "related": false
+    },
+    {
+      "rank": 8,
+      "title": "Pursuit of Jade",
+      "total": 0.7272,
+      "match": 69,
+      "pref": 0.5704,
+      "sim": 0.1569,
+      "related": false
+    },
+    {
+      "rank": 9,
+      "title": "Kingdom",
+      "total": -0.016,
+      "match": 47,
+      "pref": -0.016,
+      "sim": 0,
+      "related": false
+    }
+  ],
+  "rankB": [
+    {
+      "rank": 1,
+      "title": "Pursuit of Jade",
+      "total": 1.6009,
+      "match": 90,
+      "pref": 1.1509,
+      "sim": 0.45,
+      "related": false,
+      "relatedVia": [],
+      "deltaTotal": 0.8737
+    },
+    {
+      "rank": 2,
+      "title": "The Last Kingdom",
+      "total": 1.6009,
+      "match": 90,
+      "pref": 1.1509,
+      "sim": 0.45,
+      "related": true,
+      "relatedVia": [
+        "Game of Thrones",
+        "Vikings",
+        "House of the Dragon"
+      ],
+      "deltaTotal": 0.6325
+    },
+    {
+      "rank": 3,
+      "title": "Vikings: Valhalla",
+      "total": 1.6009,
+      "match": 90,
+      "pref": 1.1509,
+      "sim": 0.45,
+      "related": true,
+      "relatedVia": [
+        "Vikings"
+      ],
+      "deltaTotal": 0.8065
+    },
+    {
+      "rank": 4,
+      "title": "Paris Has Fallen",
+      "total": 1.5932,
+      "match": 90,
+      "pref": 1.1432,
+      "sim": 0.45,
+      "related": false,
+      "relatedVia": [],
+      "deltaTotal": 0.7748
+    },
+    {
+      "rank": 5,
+      "title": "Fauda",
+      "total": 1.5887,
+      "match": 90,
+      "pref": 1.1387,
+      "sim": 0.45,
+      "related": false,
+      "relatedVia": [],
+      "deltaTotal": 0.746
+    },
+    {
+      "rank": 6,
+      "title": "Merlin",
+      "total": 1.5353,
+      "match": 88,
+      "pref": 1.0853,
+      "sim": 0.45,
+      "related": true,
+      "relatedVia": [
+        "Game of Thrones",
+        "House of the Dragon",
+        "The Lord of the Rings: The Rings of Power"
+      ],
+      "deltaTotal": 0.026
+    },
+    {
+      "rank": 7,
+      "title": "Frieren: Beyond Journey's End",
+      "total": 1.5145,
+      "match": 88,
+      "pref": 1.0645,
+      "sim": 0.45,
+      "related": false,
+      "relatedVia": [],
+      "deltaTotal": 0.0585
+    },
+    {
+      "rank": 8,
+      "title": "A Knight of the Seven Kingdoms",
+      "total": 1.4641,
+      "match": 86,
+      "pref": 1.0141,
+      "sim": 0.45,
+      "related": true,
+      "relatedVia": [
+        "Game of Thrones",
+        "The Lord of the Rings: The Rings of Power"
+      ],
+      "deltaTotal": 0.0081
+    },
+    {
+      "rank": 9,
+      "title": "Kingdom",
+      "total": 0.0894,
+      "match": 51,
+      "pref": 0.0427,
+      "sim": 0.0467,
+      "related": false,
+      "relatedVia": [],
+      "deltaTotal": 0.1054
+    }
+  ],
+  "compare": [
+    {
+      "key": "jade",
+      "title": "Pursuit of Jade",
+      "year": 2026,
+      "genres": [
+        "drama",
+        "romance",
+        "action",
+        "adventure",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "martial-arts",
+        "slice-of-life",
+        "marriage-of-convenience",
+        "reverse-harem",
+        "political-drama"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": false,
+        "relatedViaB": [],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Pursuit of Jade",
+        "id": "trakt-show-269744",
+        "year": 2026,
+        "genres": [
+          "drama",
+          "romance",
+          "action",
+          "adventure",
+          "war"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "martial-arts",
+          "slice-of-life",
+          "marriage-of-convenience",
+          "reverse-harem",
+          "political-drama"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "martialarts",
+          "sliceoflife",
+          "marriageofconvenience",
+          "reverseharem",
+          "politicaldrama"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "romance",
+          "adventure",
+          "war"
+        ],
+        "scores": {
+          "preference": 0.5704,
+          "similarity": 0.1569,
+          "total": 0.7272,
+          "matchPercent": 69
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.25,
+          "pairContribution": 0.4064,
+          "subgenreContribution": 0.035,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.035,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0.14,
+          "bestSubgenre": "politicaldrama",
+          "bestPairKey": "adventure|drama"
+        },
+        "similarityParts": {
+          "delta": 0.1569,
+          "raw": 0.1569,
+          "capped": false,
+          "bestSeedId": "trakt-show-154574",
+          "bestPositive": 0.1569,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.25,
+          "pair": 0.3,
+          "subgenre": 0.1111,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Pursuit of Jade",
+        "id": "trakt-show-269744",
+        "year": 2026,
+        "genres": [
+          "drama",
+          "romance",
+          "action",
+          "adventure",
+          "war"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "martial-arts",
+          "slice-of-life",
+          "marriage-of-convenience",
+          "reverse-harem",
+          "political-drama"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "martialarts",
+          "sliceoflife",
+          "marriageofconvenience",
+          "reverseharem",
+          "politicaldrama"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "romance",
+          "adventure",
+          "war"
+        ],
+        "scores": {
+          "preference": 1.1509,
+          "similarity": 0.45,
+          "total": 1.6009,
+          "matchPercent": 90
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.3395,
+          "pairContribution": 0.63,
+          "subgenreContribution": 0.045,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.1012,
+          "coverageContribution": 0.0375,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "historicaldrama",
+          "bestPairKey": "adventure|war"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.4749,
+          "capped": true,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.4749,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.6667,
+          "pair": 0.6,
+          "subgenre": 0.1111,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.5805,
+        "similarity": 0.2931,
+        "total": 0.8737,
+        "match": 21
+      }
+    },
+    {
+      "key": "lastkingdom",
+      "title": "The Last Kingdom",
+      "year": 2015,
+      "genres": [
+        "action",
+        "adventure",
+        "drama",
+        "history",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "historical-epic"
+      ],
+      "retrieval": {
+        "inRelatedA": true,
+        "inRelatedB": true,
+        "relatedViaB": [
+          "Game of Thrones",
+          "Vikings",
+          "House of the Dragon"
+        ],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "The Last Kingdom",
+        "id": "trakt-show-100688",
+        "year": 2015,
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "history",
+          "war"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "epic",
+          "historical-epic"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "epic",
+          "historicalepic"
+        ],
+        "broadGenres": [
+          "action",
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "history",
+          "war"
+        ],
+        "scores": {
+          "preference": 0.5694,
+          "similarity": 0.399,
+          "total": 0.9684,
+          "matchPercent": 75
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.25,
+          "pairContribution": 0.4064,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.035,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0.14,
+          "bestSubgenre": "epic",
+          "bestPairKey": "action|adventure"
+        },
+        "similarityParts": {
+          "delta": 0.399,
+          "raw": 0.399,
+          "capped": false,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.239,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 1,
+          "relatedContribution": 0.16,
+          "genre": 0.25,
+          "pair": 0.3,
+          "subgenre": 0.2,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "The Last Kingdom",
+        "id": "trakt-show-100688",
+        "year": 2015,
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "history",
+          "war"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "epic",
+          "historical-epic"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "epic",
+          "historicalepic"
+        ],
+        "broadGenres": [
+          "action",
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "history",
+          "war"
+        ],
+        "scores": {
+          "preference": 1.1509,
+          "similarity": 0.45,
+          "total": 1.6009,
+          "matchPercent": 90
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.3395,
+          "pairContribution": 0.63,
+          "subgenreContribution": 0.045,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.1012,
+          "coverageContribution": 0.0375,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "historicaldrama",
+          "bestPairKey": "adventure|war"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.932,
+          "capped": true,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.772,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 1,
+          "relatedContribution": 0.16,
+          "genre": 0.6667,
+          "pair": 0.6,
+          "subgenre": 0.75,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.5815,
+        "similarity": 0.051,
+        "total": 0.6325,
+        "match": 15
+      }
+    },
+    {
+      "key": "valhalla",
+      "title": "Vikings: Valhalla",
+      "year": 2022,
+      "genres": [
+        "action",
+        "drama",
+        "adventure",
+        "war",
+        "history"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "survival",
+        "epic",
+        "historical-epic"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": true,
+        "relatedViaB": [
+          "Vikings"
+        ],
+        "newlyRetrievedViaRelated": true
+      },
+      "A": {
+        "title": "Vikings: Valhalla",
+        "id": "trakt-show-155511",
+        "year": 2022,
+        "genres": [
+          "action",
+          "drama",
+          "adventure",
+          "war",
+          "history"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "survival",
+          "epic",
+          "historical-epic"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "survival",
+          "epic",
+          "historicalepic"
+        ],
+        "broadGenres": [
+          "action",
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "war",
+          "history"
+        ],
+        "scores": {
+          "preference": 0.5694,
+          "similarity": 0.225,
+          "total": 0.7944,
+          "matchPercent": 70
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.25,
+          "pairContribution": 0.4064,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.035,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0.14,
+          "bestSubgenre": "epic",
+          "bestPairKey": "action|adventure"
+        },
+        "similarityParts": {
+          "delta": 0.225,
+          "raw": 0.225,
+          "capped": false,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.225,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.25,
+          "pair": 0.3,
+          "subgenre": 0.1667,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Vikings: Valhalla",
+        "id": "trakt-show-155511",
+        "year": 2022,
+        "genres": [
+          "action",
+          "drama",
+          "adventure",
+          "war",
+          "history"
+        ],
+        "subgenres": [
+          "historical-drama",
+          "survival",
+          "epic",
+          "historical-epic"
+        ],
+        "thematicSubgenres": [
+          "historicaldrama",
+          "survival",
+          "epic",
+          "historicalepic"
+        ],
+        "broadGenres": [
+          "action",
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "war",
+          "history"
+        ],
+        "scores": {
+          "preference": 1.1509,
+          "similarity": 0.45,
+          "total": 1.6009,
+          "matchPercent": 90
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.3395,
+          "pairContribution": 0.63,
+          "subgenreContribution": 0.045,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.1012,
+          "coverageContribution": 0.0375,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "historicaldrama",
+          "bestPairKey": "adventure|war"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.8641,
+          "capped": true,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.7041,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 1,
+          "relatedContribution": 0.16,
+          "genre": 0.6667,
+          "pair": 0.6,
+          "subgenre": 0.6,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.5815,
+        "similarity": 0.225,
+        "total": 0.8065,
+        "match": 20
+      }
+    },
+    {
+      "key": "paris",
+      "title": "Paris Has Fallen",
+      "year": 2024,
+      "genres": [
+        "action",
+        "adventure",
+        "war"
+      ],
+      "subgenres": [
+        "political-drama"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": false,
+        "relatedViaB": [],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Paris Has Fallen",
+        "id": "trakt-show-228602",
+        "year": 2024,
+        "genres": [
+          "action",
+          "adventure",
+          "war"
+        ],
+        "subgenres": [
+          "political-drama"
+        ],
+        "thematicSubgenres": [
+          "politicaldrama"
+        ],
+        "broadGenres": [
+          "action"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "war"
+        ],
+        "scores": {
+          "preference": 0.5864,
+          "similarity": 0.232,
+          "total": 0.8184,
+          "matchPercent": 71
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.25,
+          "pairContribution": 0.4064,
+          "subgenreContribution": 0.035,
+          "negativeContribution": 0,
+          "clusterContribution": 0.035,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0.14,
+          "bestSubgenre": "politicaldrama",
+          "bestPairKey": "action|adventure"
+        },
+        "similarityParts": {
+          "delta": 0.232,
+          "raw": 0.232,
+          "capped": false,
+          "bestSeedId": "trakt-show-154574",
+          "bestPositive": 0.232,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.3333,
+          "pair": 0.3333,
+          "subgenre": 0.25,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Paris Has Fallen",
+        "id": "trakt-show-228602",
+        "year": 2024,
+        "genres": [
+          "action",
+          "adventure",
+          "war"
+        ],
+        "subgenres": [
+          "political-drama"
+        ],
+        "thematicSubgenres": [
+          "politicaldrama"
+        ],
+        "broadGenres": [
+          "action"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "war"
+        ],
+        "scores": {
+          "preference": 1.1432,
+          "similarity": 0.45,
+          "total": 1.5932,
+          "matchPercent": 90
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.3395,
+          "pairContribution": 0.63,
+          "subgenreContribution": 0.035,
+          "negativeContribution": 0,
+          "clusterContribution": 0.1012,
+          "coverageContribution": 0.0375,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "politicaldrama",
+          "bestPairKey": "adventure|war"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.6612,
+          "capped": true,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.6612,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 1,
+          "pair": 1,
+          "subgenre": 0,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.5568,
+        "similarity": 0.218,
+        "total": 0.7748,
+        "match": 19
+      }
+    },
+    {
+      "key": "fauda",
+      "title": "Fauda",
+      "year": 2015,
+      "genres": [
+        "drama",
+        "war",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "spy",
+        "undercover",
+        "docudrama",
+        "psychological-drama",
+        "tragedy",
+        "epic",
+        "political-thriller"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": false,
+        "relatedViaB": [],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Fauda",
+        "id": "trakt-show-96398",
+        "year": 2015,
+        "genres": [
+          "drama",
+          "war",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "spy",
+          "undercover",
+          "docudrama",
+          "psychological-drama",
+          "tragedy",
+          "epic",
+          "political-thriller"
+        ],
+        "thematicSubgenres": [
+          "spy",
+          "undercover",
+          "docudrama",
+          "psychologicaldrama",
+          "tragedy",
+          "epic",
+          "politicalthriller"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "war",
+          "adventure"
+        ],
+        "scores": {
+          "preference": 0.5694,
+          "similarity": 0.2733,
+          "total": 0.8427,
+          "matchPercent": 72
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.25,
+          "pairContribution": 0.4064,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.035,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0.14,
+          "bestSubgenre": "epic",
+          "bestPairKey": "adventure|drama"
+        },
+        "similarityParts": {
+          "delta": 0.2733,
+          "raw": 0.2733,
+          "capped": false,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.2733,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.3333,
+          "pair": 0.5,
+          "subgenre": 0.1111,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Fauda",
+        "id": "trakt-show-96398",
+        "year": 2015,
+        "genres": [
+          "drama",
+          "war",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "spy",
+          "undercover",
+          "docudrama",
+          "psychological-drama",
+          "tragedy",
+          "epic",
+          "political-thriller"
+        ],
+        "thematicSubgenres": [
+          "spy",
+          "undercover",
+          "docudrama",
+          "psychologicaldrama",
+          "tragedy",
+          "epic",
+          "politicalthriller"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "war",
+          "adventure"
+        ],
+        "scores": {
+          "preference": 1.1387,
+          "similarity": 0.45,
+          "total": 1.5887,
+          "matchPercent": 90
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.3395,
+          "pairContribution": 0.63,
+          "subgenreContribution": 0.0328,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.1012,
+          "coverageContribution": 0.0375,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "epic",
+          "bestPairKey": "adventure|war"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.7177,
+          "capped": true,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.7177,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 1,
+          "pair": 1,
+          "subgenre": 0.1,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.5693,
+        "similarity": 0.1767,
+        "total": 0.746,
+        "match": 18
+      }
+    },
+    {
+      "key": "merlin",
+      "title": "Merlin",
+      "year": 2008,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "supernatural",
+        "sword-and-sorcery",
+        "mythology",
+        "epic"
+      ],
+      "retrieval": {
+        "inRelatedA": true,
+        "inRelatedB": true,
+        "relatedViaB": [
+          "Game of Thrones",
+          "House of the Dragon",
+          "The Lord of the Rings: The Rings of Power"
+        ],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Merlin",
+        "id": "trakt-show-7184",
+        "year": 2008,
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ],
+        "subgenres": [
+          "magic",
+          "supernatural",
+          "sword-and-sorcery",
+          "mythology",
+          "epic"
+        ],
+        "thematicSubgenres": [
+          "magic",
+          "supernatural",
+          "swordandsorcery",
+          "mythology",
+          "epic"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "fantasy"
+        ],
+        "scores": {
+          "preference": 1.0593,
+          "similarity": 0.45,
+          "total": 1.5093,
+          "matchPercent": 88
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2303,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.0503,
+          "coverageContribution": 0.0219,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "swordandsorcery",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.7385,
+          "capped": true,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.72,
+          "bestNegative": 0.1574,
+          "negativeContribution": 0.0535,
+          "related": 0.45,
+          "relatedContribution": 0.072,
+          "genre": 1,
+          "pair": 1,
+          "subgenre": 0.3333,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Merlin",
+        "id": "trakt-show-7184",
+        "year": 2008,
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ],
+        "subgenres": [
+          "magic",
+          "supernatural",
+          "sword-and-sorcery",
+          "mythology",
+          "epic"
+        ],
+        "thematicSubgenres": [
+          "magic",
+          "supernatural",
+          "swordandsorcery",
+          "mythology",
+          "epic"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "adventure",
+          "fantasy"
+        ],
+        "scores": {
+          "preference": 1.0853,
+          "similarity": 0.45,
+          "total": 1.5353,
+          "matchPercent": 88
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2288,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.045,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.064,
+          "coverageContribution": 0.0109,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "mythology",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.8598,
+          "capped": true,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.8413,
+          "bestNegative": 0.1574,
+          "negativeContribution": 0.0535,
+          "related": 0.45,
+          "relatedContribution": 0.072,
+          "genre": 1,
+          "pair": 1,
+          "subgenre": 0.3333,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.026,
+        "similarity": 0,
+        "total": 0.026,
+        "match": 0
+      }
+    },
+    {
+      "key": "frieren",
+      "title": "Frieren: Beyond Journey's End",
+      "year": 2023,
+      "genres": [
+        "anime",
+        "adventure",
+        "drama",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "combat",
+        "adult-animation",
+        "iyashikei",
+        "shounen",
+        "slice-of-life",
+        "high-fantasy",
+        "hand-drawn-animation"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": false,
+        "relatedViaB": [],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Frieren: Beyond Journey's End",
+        "id": "trakt-show-198225",
+        "year": 2023,
+        "genres": [
+          "anime",
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "subgenres": [
+          "magic",
+          "sword-and-sorcery",
+          "epic",
+          "combat",
+          "adult-animation",
+          "iyashikei",
+          "shounen",
+          "slice-of-life",
+          "high-fantasy",
+          "hand-drawn-animation"
+        ],
+        "thematicSubgenres": [
+          "magic",
+          "swordandsorcery",
+          "epic",
+          "combat",
+          "iyashikei",
+          "shounen",
+          "sliceoflife",
+          "highfantasy"
+        ],
+        "broadGenres": [
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "anime",
+          "adventure",
+          "fantasy"
+        ],
+        "scores": {
+          "preference": 1.0495,
+          "similarity": 0.4065,
+          "total": 1.456,
+          "matchPercent": 86
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2205,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0.0503,
+          "coverageContribution": 0.0219,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "swordandsorcery",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.4065,
+          "raw": 0.4065,
+          "capped": false,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.4467,
+          "bestNegative": 0.1181,
+          "negativeContribution": 0.0401,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.6667,
+          "pair": 0.5,
+          "subgenre": 0.2222,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "Frieren: Beyond Journey's End",
+        "id": "trakt-show-198225",
+        "year": 2023,
+        "genres": [
+          "anime",
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "subgenres": [
+          "magic",
+          "sword-and-sorcery",
+          "epic",
+          "combat",
+          "adult-animation",
+          "iyashikei",
+          "shounen",
+          "slice-of-life",
+          "high-fantasy",
+          "hand-drawn-animation"
+        ],
+        "thematicSubgenres": [
+          "magic",
+          "swordandsorcery",
+          "epic",
+          "combat",
+          "iyashikei",
+          "shounen",
+          "sliceoflife",
+          "highfantasy"
+        ],
+        "broadGenres": [
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "anime",
+          "adventure",
+          "fantasy"
+        ],
+        "scores": {
+          "preference": 1.0645,
+          "similarity": 0.45,
+          "total": 1.5145,
+          "matchPercent": 88
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2191,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.034,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0.064,
+          "coverageContribution": 0.0109,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "swordandsorcery",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.4648,
+          "capped": true,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.5049,
+          "bestNegative": 0.1181,
+          "negativeContribution": 0.0401,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0.6667,
+          "pair": 0.5,
+          "subgenre": 0.2222,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.015,
+        "similarity": 0.0435,
+        "total": 0.0585,
+        "match": 2
+      }
+    },
+    {
+      "key": "knight",
+      "title": "A Knight of the Seven Kingdoms",
+      "year": 2026,
+      "genres": [
+        "drama",
+        "fantasy",
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "romcom",
+        "epic",
+        "dark-fantasy"
+      ],
+      "retrieval": {
+        "inRelatedA": true,
+        "inRelatedB": true,
+        "relatedViaB": [
+          "Game of Thrones",
+          "The Lord of the Rings: The Rings of Power"
+        ],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "A Knight of the Seven Kingdoms",
+        "id": "trakt-show-204141",
+        "year": 2026,
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "sword-and-sorcery",
+          "romcom",
+          "epic",
+          "dark-fantasy"
+        ],
+        "thematicSubgenres": [
+          "swordandsorcery",
+          "romcom",
+          "epic",
+          "darkfantasy"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "fantasy",
+          "science-fiction",
+          "adventure"
+        ],
+        "scores": {
+          "preference": 1.006,
+          "similarity": 0.45,
+          "total": 1.456,
+          "matchPercent": 86
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2303,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.049,
+          "negativeContribution": -0.0844,
+          "clusterContribution": 0.0503,
+          "coverageContribution": 0.0219,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "darkfantasy",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.7413,
+          "capped": true,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.6883,
+          "bestNegative": 0.3148,
+          "negativeContribution": 0.107,
+          "related": 1,
+          "relatedContribution": 0.16,
+          "genre": 0.6667,
+          "pair": 0.6,
+          "subgenre": 0.75,
+          "usedSubgenreBlend": true
+        }
+      },
+      "B": {
+        "title": "A Knight of the Seven Kingdoms",
+        "id": "trakt-show-204141",
+        "year": 2026,
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "sword-and-sorcery",
+          "romcom",
+          "epic",
+          "dark-fantasy"
+        ],
+        "thematicSubgenres": [
+          "swordandsorcery",
+          "romcom",
+          "epic",
+          "darkfantasy"
+        ],
+        "broadGenres": [
+          "drama",
+          "action"
+        ],
+        "distinctiveGenres": [
+          "fantasy",
+          "science-fiction",
+          "adventure"
+        ],
+        "scores": {
+          "preference": 1.0141,
+          "similarity": 0.45,
+          "total": 1.4641,
+          "matchPercent": 86
+        },
+        "preferenceParts": {
+          "positiveBlend": 0.2288,
+          "pairContribution": 0.7389,
+          "subgenreContribution": 0.049,
+          "negativeContribution": -0.0775,
+          "clusterContribution": 0.064,
+          "coverageContribution": 0.0109,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "darkfantasy",
+          "bestPairKey": "adventure|fantasy"
+        },
+        "similarityParts": {
+          "delta": 0.45,
+          "raw": 0.8165,
+          "capped": true,
+          "bestSeedId": "trakt-show-1390",
+          "bestPositive": 0.7636,
+          "bestNegative": 0.3148,
+          "negativeContribution": 0.107,
+          "related": 1,
+          "relatedContribution": 0.16,
+          "genre": 0.6667,
+          "pair": 0.6,
+          "subgenre": 0.75,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.0081,
+        "similarity": 0,
+        "total": 0.0081,
+        "match": 0
+      }
+    },
+    {
+      "key": "kingdom2012",
+      "title": "Kingdom",
+      "year": 2019,
+      "genres": [
+        "drama",
+        "mystery",
+        "horror"
+      ],
+      "subgenres": [
+        "zombie",
+        "historical-drama",
+        "gore",
+        "survival-horror",
+        "survival",
+        "folk-horror"
+      ],
+      "retrieval": {
+        "inRelatedA": false,
+        "inRelatedB": false,
+        "relatedViaB": [],
+        "newlyRetrievedViaRelated": false
+      },
+      "A": {
+        "title": "Kingdom",
+        "id": "trakt-show-139680",
+        "year": 2019,
+        "genres": [
+          "drama",
+          "mystery",
+          "horror"
+        ],
+        "subgenres": [
+          "zombie",
+          "historical-drama",
+          "gore",
+          "survival-horror",
+          "survival",
+          "folk-horror"
+        ],
+        "thematicSubgenres": [
+          "zombie",
+          "historicaldrama",
+          "gore",
+          "survivalhorror",
+          "survival",
+          "folkhorror"
+        ],
+        "broadGenres": [
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "mystery",
+          "horror"
+        ],
+        "scores": {
+          "preference": -0.016,
+          "similarity": 0,
+          "total": -0.016,
+          "matchPercent": 47
+        },
+        "preferenceParts": {
+          "positiveBlend": 0,
+          "pairContribution": 0,
+          "subgenreContribution": 0,
+          "negativeContribution": -0.016,
+          "clusterContribution": 0,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": null,
+          "bestPairKey": null
+        },
+        "similarityParts": {
+          "delta": 0,
+          "raw": 0,
+          "capped": false,
+          "bestSeedId": null,
+          "bestPositive": 0,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0,
+          "pair": 0,
+          "subgenre": 0,
+          "usedSubgenreBlend": false
+        }
+      },
+      "B": {
+        "title": "Kingdom",
+        "id": "trakt-show-139680",
+        "year": 2019,
+        "genres": [
+          "drama",
+          "mystery",
+          "horror"
+        ],
+        "subgenres": [
+          "zombie",
+          "historical-drama",
+          "gore",
+          "survival-horror",
+          "survival",
+          "folk-horror"
+        ],
+        "thematicSubgenres": [
+          "zombie",
+          "historicaldrama",
+          "gore",
+          "survivalhorror",
+          "survival",
+          "folkhorror"
+        ],
+        "broadGenres": [
+          "drama"
+        ],
+        "distinctiveGenres": [
+          "mystery",
+          "horror"
+        ],
+        "scores": {
+          "preference": 0.0427,
+          "similarity": 0.0467,
+          "total": 0.0894,
+          "matchPercent": 51
+        },
+        "preferenceParts": {
+          "positiveBlend": 0,
+          "pairContribution": 0,
+          "subgenreContribution": 0.045,
+          "negativeContribution": -0.0023,
+          "clusterContribution": 0,
+          "coverageContribution": 0,
+          "broadOnlyPenalty": 0,
+          "bestSubgenre": "historicaldrama",
+          "bestPairKey": null
+        },
+        "similarityParts": {
+          "delta": 0.0467,
+          "raw": 0.0467,
+          "capped": false,
+          "bestSeedId": "trakt-show-43973",
+          "bestPositive": 0.0467,
+          "bestNegative": 0,
+          "negativeContribution": 0,
+          "related": 0,
+          "relatedContribution": 0,
+          "genre": 0,
+          "pair": 0,
+          "subgenre": 0.1111,
+          "usedSubgenreBlend": true
+        }
+      },
+      "delta": {
+        "preference": 0.0587,
+        "similarity": 0.0467,
+        "total": 0.1054,
+        "match": 4
+      }
+    }
+  ],
+  "altResults": {
+    "historicalOnly": [
+      {
+        "title": "Merlin",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Frieren: Beyond Journey's End",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Paris Has Fallen",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Pursuit of Jade",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "The Last Kingdom",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Vikings: Valhalla",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Fauda",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Kingdom",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "A Knight of the Seven Kingdoms",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      }
+    ],
+    "fantasyOnly": [
+      {
+        "title": "A Knight of the Seven Kingdoms",
+        "preference": 1.2746,
+        "similarity": 0.45,
+        "total": 1.7246,
+        "matchPercent": 92
+      },
+      {
+        "title": "Merlin",
+        "preference": 1.2621,
+        "similarity": 0.45,
+        "total": 1.7121,
+        "matchPercent": 92
+      },
+      {
+        "title": "Frieren: Beyond Journey's End",
+        "preference": 1.2621,
+        "similarity": 0.4467,
+        "total": 1.7088,
+        "matchPercent": 92
+      },
+      {
+        "title": "Fauda",
+        "preference": 0.6607,
+        "similarity": 0.2733,
+        "total": 0.934,
+        "matchPercent": 74
+      },
+      {
+        "title": "The Last Kingdom",
+        "preference": 0.6607,
+        "similarity": 0.239,
+        "total": 0.8997,
+        "matchPercent": 73
+      },
+      {
+        "title": "Paris Has Fallen",
+        "preference": 0.6592,
+        "similarity": 0.232,
+        "total": 0.8912,
+        "matchPercent": 73
+      },
+      {
+        "title": "Vikings: Valhalla",
+        "preference": 0.6607,
+        "similarity": 0.225,
+        "total": 0.8857,
+        "matchPercent": 73
+      },
+      {
+        "title": "Pursuit of Jade",
+        "preference": 0.6592,
+        "similarity": 0.1569,
+        "total": 0.816,
+        "matchPercent": 71
+      },
+      {
+        "title": "Kingdom",
+        "preference": 0.1363,
+        "similarity": 0,
+        "total": 0.1363,
+        "matchPercent": 52
+      }
+    ],
+    "crimeLover": [
+      {
+        "title": "Merlin",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Frieren: Beyond Journey's End",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Paris Has Fallen",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Pursuit of Jade",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "The Last Kingdom",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Vikings: Valhalla",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Fauda",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "Kingdom",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      },
+      {
+        "title": "A Knight of the Seven Kingdoms",
+        "preference": 0,
+        "similarity": 0,
+        "total": 0,
+        "matchPercent": null
+      }
+    ],
+    "mixedFantasyCrimeNeg": [
+      {
+        "title": "Merlin",
+        "preference": 1.3397,
+        "similarity": 0.45,
+        "total": 1.7897,
+        "matchPercent": 93
+      },
+      {
+        "title": "A Knight of the Seven Kingdoms",
+        "preference": 1.3397,
+        "similarity": 0.45,
+        "total": 1.7897,
+        "matchPercent": 93
+      },
+      {
+        "title": "Frieren: Beyond Journey's End",
+        "preference": 1.3397,
+        "similarity": 0.4467,
+        "total": 1.7864,
+        "matchPercent": 93
+      },
+      {
+        "title": "Fauda",
+        "preference": 0.7225,
+        "similarity": 0.2733,
+        "total": 0.9958,
+        "matchPercent": 76
+      },
+      {
+        "title": "The Last Kingdom",
+        "preference": 0.7225,
+        "similarity": 0.239,
+        "total": 0.9615,
+        "matchPercent": 75
+      },
+      {
+        "title": "Paris Has Fallen",
+        "preference": 0.7281,
+        "similarity": 0.232,
+        "total": 0.9601,
+        "matchPercent": 75
+      },
+      {
+        "title": "Vikings: Valhalla",
+        "preference": 0.7225,
+        "similarity": 0.225,
+        "total": 0.9475,
+        "matchPercent": 75
+      },
+      {
+        "title": "Pursuit of Jade",
+        "preference": 0.7084,
+        "similarity": 0.1569,
+        "total": 0.8653,
+        "matchPercent": 73
+      },
+      {
+        "title": "Kingdom",
+        "preference": -0.0197,
+        "similarity": 0,
+        "total": -0.0197,
+        "matchPercent": 47
+      }
+    ]
+  },
+  "benchmarkCoverage": {
+    "hasHistoricalPeriodLabel": true,
+    "hasFantasySeeds": true,
+    "hasModernActionThrillerAsAntiForFantasyHistorical": false,
+    "mentionsVikings": false,
+    "note": "Static string scan of scenarios.js — not a runtime PASS claim."
+  }
+}

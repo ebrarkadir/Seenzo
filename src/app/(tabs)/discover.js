@@ -13,7 +13,16 @@ import EmptyState from '../../components/ui/EmptyState';
 import SearchField from '../../components/ui/SearchField';
 import SegmentedControl from '../../components/ui/SegmentedControl';
 import { mediaGenreLine } from '../../data/labels';
-import { rememberMovie, rememberShow, resolveMovie, resolveShow } from '../../data/mediaLibrary';
+import {
+  rememberMovie,
+  rememberMovieBatch,
+  rememberShow,
+  rememberShowBatch,
+  resolveMovie,
+  resolveShow,
+  useMediaRevision,
+} from '../../data/mediaLibrary';
+import { beginDiscoverLoad } from '../../diagnostics/discoverLoad';
 import { useProfile } from '../../profile/ProfileContext';
 import {
   recommendationMoviePool,
@@ -31,9 +40,11 @@ import {
   buildDiscoverRecommendations,
   discoverPreferenceMessage,
 } from '../../tracking/discoverRecommendations';
+import { logDiscoverRanking } from '../../tracking/discoverDiagnostics';
 import {
   PREFERENCE_CONFIDENCE_HISTORY,
   buildPreferenceProfile,
+  preferenceGenrePoolSlugs,
 } from '../../tracking/preferenceProfile';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
@@ -43,7 +54,8 @@ import {
   showBookmarkVisible,
 } from '../../tracking/watchlist';
 
-const RAIL_POOL = { trendingPages: 2, popularPages: 2 };
+/** Spend budget on related+genre interest coverage; keep trending/popular as a thin base. */
+const RAIL_POOL = { trendingPages: 1, popularPages: 1 };
 
 export default function DiscoverScreen() {
   const { t } = useTranslation();
@@ -66,8 +78,7 @@ export default function DiscoverScreen() {
   const [showPoolError, setShowPoolError] = useState(null);
   const requestId = useRef(0);
   const timer = useRef(null);
-  const moviePoolKeyRef = useRef('');
-  const showPoolKeyRef = useRef('');
+  const recommendRunId = useRef(0);
   const config = getTraktConfigStatus();
   const {
     shows: trackedShows,
@@ -80,6 +91,7 @@ export default function DiscoverScreen() {
   const searching = debounced.length >= 2;
   const isMovieFilter = filter === 'movie';
 
+  const mediaRevision = useMediaRevision();
   const favoriteMovieIds = useMemo(
     () => (favorites?.movies || []).map((item) => item.mediaId).filter(Boolean),
     [favorites]
@@ -89,29 +101,33 @@ export default function DiscoverScreen() {
     [favorites]
   );
 
-  const movieProfile = useMemo(
-    () => buildPreferenceProfile(
+  const movieProfile = useMemo(() => {
+    if (mediaRevision < 0) {
+      return { ready: false, reason: 'boot' };
+    }
+    return buildPreferenceProfile(
       { movies: trackedMovies },
       {
         mediaKind: 'movie',
         resolveMovie,
         favoriteMovieIds,
       }
-    ),
-    [trackedMovies, favoriteMovieIds]
-  );
+    );
+  }, [trackedMovies, favoriteMovieIds, mediaRevision]);
 
-  const showProfile = useMemo(
-    () => buildPreferenceProfile(
+  const showProfile = useMemo(() => {
+    if (mediaRevision < 0) {
+      return { ready: false, reason: 'boot' };
+    }
+    return buildPreferenceProfile(
       { shows: trackedShows, showRatings },
       {
         mediaKind: 'show',
         resolveShow,
         favoriteShowIds,
       }
-    ),
-    [favoriteShowIds, showRatings, trackedShows]
-  );
+    );
+  }, [favoriteShowIds, mediaRevision, showRatings, trackedShows]);
 
   const movieRecommendations = useMemo(
     () => buildDiscoverRecommendations(moviePool, {
@@ -124,17 +140,26 @@ export default function DiscoverScreen() {
     [moviePool, movieProfile, t, trackedMovies]
   );
 
-  const showRecommendations = useMemo(
-    () => buildDiscoverRecommendations(showPool, {
+  const showRecommendations = useMemo(() => {
+    const next = buildDiscoverRecommendations(showPool, {
       profile: showProfile,
       mediaKind: 'show',
       showsState: trackedShows,
+      showRatings,
       resolveShow,
       limit: DISCOVER_RECOMMEND_RAIL_LIMIT,
       t,
-    }),
-    [showPool, showProfile, t, trackedShows]
-  );
+    });
+    logDiscoverRanking({
+      mediaKind: 'show',
+      surface: 'rail',
+      profile: showProfile,
+      recommendations: next,
+      pool: showPool,
+      limit: 20,
+    });
+    return next;
+  }, [showPool, showProfile, showRatings, t, trackedShows]);
 
   const onQuery = (text) => {
     setQuery(text);
@@ -146,78 +171,97 @@ export default function DiscoverScreen() {
   };
 
   const moviePoolKey = movieProfile.ready
-    ? `m:${(movieProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${(movieProfile.topPositiveGenres || []).join(',')}`
+    ? `m:${(movieProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(movieProfile).join(',')}`
     : 'm:base';
   const showPoolKey = showProfile.ready
-    ? `s:${(showProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${(showProfile.topPositiveGenres || []).join(',')}`
+    ? `s:${(showProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(showProfile).join(',')}`
     : 's:base';
+  const activePoolKey = isMovieFilter ? moviePoolKey : showPoolKey;
 
   useEffect(() => {
     if (!config.ready || searching) {
       return undefined;
     }
-    let active = true;
-    if (isMovieFilter) {
-      if (moviePoolKeyRef.current === moviePoolKey) {
-        return undefined;
-      }
-      moviePoolKeyRef.current = moviePoolKey;
-      recommendationMoviePool({
+    // Depend on activePoolKey only — not profile object identity. mediaRevision
+    // rebuilds profiles for ranking via useMemo, but must not cancel in-flight
+    // pool fetches (that left the recommend spinner stuck true forever).
+    const runId = recommendRunId.current + 1;
+    recommendRunId.current = runId;
+    let cancelled = false;
+    const mediaKind = isMovieFilter ? 'movie' : 'show';
+    const profile = isMovieFilter ? movieProfile : showProfile;
+    // Initial / SegmentedControl own the spinner; keep prior rail visible while
+    // poolKey refreshes (stale-while-revalidate). Always clear in finally.
+    const load = beginDiscoverLoad({
+      surface: 'rail',
+      mediaKind,
+      poolKey: activePoolKey,
+      mediaRevision,
+      profileReady: profile.ready,
+    });
+    const task = isMovieFilter
+      ? recommendationMoviePool({
         ...RAIL_POOL,
-        profile: movieProfile.ready ? movieProfile : null,
+        profile: profile.ready ? profile : null,
       })
-        .then((movies) => {
-          if (!active) {
-            return;
-          }
-          setMoviePool(movies);
+      : recommendationShowPool({
+        ...RAIL_POOL,
+        profile: profile.ready ? profile : null,
+      });
+    task
+      .then((items) => {
+        if (cancelled || recommendRunId.current !== runId) {
+          load.end({ ok: true, cancelled: true, poolSize: items?.length ?? null });
+          return;
+        }
+        if (isMovieFilter) {
+          setMoviePool(items);
           setMoviePoolError(null);
-          movies.forEach((item) => rememberMovie(item));
-        })
-        .catch((requestError) => {
-          if (active) {
-            setMoviePoolError(requestError);
-            setMoviePool([]);
-          }
-        })
-        .finally(() => {
-          if (active) {
-            setMoviePoolLoading(false);
-          }
-        });
-    } else {
-      if (showPoolKeyRef.current === showPoolKey) {
-        return undefined;
-      }
-      showPoolKeyRef.current = showPoolKey;
-      recommendationShowPool({
-        ...RAIL_POOL,
-        profile: showProfile.ready ? showProfile : null,
-      })
-        .then((shows) => {
-          if (!active) {
-            return;
-          }
-          setShowPool(shows);
+          rememberMovieBatch(items);
+        } else {
+          setShowPool(items);
           setShowPoolError(null);
-          shows.forEach((item) => rememberShow(item));
-        })
-        .catch((requestError) => {
-          if (active) {
-            setShowPoolError(requestError);
-            setShowPool([]);
-          }
-        })
-        .finally(() => {
-          if (active) {
-            setShowPoolLoading(false);
-          }
+          rememberShowBatch(items);
+        }
+        load.end({ ok: true, poolSize: items?.length ?? 0 });
+      })
+      .catch((requestError) => {
+        if (cancelled || recommendRunId.current !== runId) {
+          load.end({
+            ok: false,
+            cancelled: true,
+            errorCode: requestError?.code || 'error',
+          });
+          return;
+        }
+        if (isMovieFilter) {
+          setMoviePoolError(requestError);
+          setMoviePool([]);
+        } else {
+          setShowPoolError(requestError);
+          setShowPool([]);
+        }
+        load.end({
+          ok: false,
+          errorCode: requestError?.code || 'error',
         });
-    }
+      })
+      .finally(() => {
+        if (cancelled || recommendRunId.current !== runId) {
+          return;
+        }
+        if (isMovieFilter) {
+          setMoviePoolLoading(false);
+        } else {
+          setShowPoolLoading(false);
+        }
+      });
     return () => {
-      active = false;
+      cancelled = true;
     };
-  }, [config.ready, isMovieFilter, moviePoolKey, movieProfile, searching, showPoolKey, showProfile]);
+    // movieProfile/showProfile intentionally omitted: ranking useMemos track them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activePoolKey, config.ready, isMovieFilter, searching]);
 
   useEffect(() => {
     if (!config.ready) {
@@ -353,10 +397,10 @@ export default function DiscoverScreen() {
           setLoading(true);
           setItems([]);
           setManualFilter({ routeType, value });
-          if (value === 'movie' && moviePoolKeyRef.current !== moviePoolKey) {
+          if (value === 'movie' && moviePool.length === 0) {
             setMoviePoolLoading(true);
           }
-          if (value === 'tv' && showPoolKeyRef.current !== showPoolKey) {
+          if (value === 'tv' && showPool.length === 0) {
             setShowPoolLoading(true);
           }
         }}

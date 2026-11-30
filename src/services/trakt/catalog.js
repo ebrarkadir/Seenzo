@@ -1,10 +1,20 @@
 import { traktGet } from './client';
 import { rememberCachedEpisodeOverview } from './episodes';
 import { movieFromSearch, normalizeEpisodeOverview, seasonNeedsEpisodeFetch, showFromSearch, toAppMovie, toAppShow } from './normalize';
-import { genreApiSlug } from '../../tracking/preferenceProfile';
+import { logDiscoverPoolBuild } from '../../tracking/discoverDiagnostics';
+import { rememberRelatedNeighbors } from '../../tracking/itemSimilarity';
+import {
+  genreApiSlug,
+  preferenceGenrePoolSlugs,
+  relatedSeedLimitForProfile,
+  RELEVANCE_RELATED_SEED_LIMIT,
+} from '../../tracking/preferenceProfile';
 
 const PAGE_SIZE = 20;
 const RELATED_PAGE_SIZE = 10;
+/** Discover rail default pages (documented request budget). */
+export const DISCOVER_POOL_TRENDING_PAGES_RAIL = 2;
+export const DISCOVER_POOL_POPULAR_PAGES_RAIL = 2;
 const memory = new Map();
 const hydratingShows = new Map();
 const hydratingMovies = new Map();
@@ -21,6 +31,25 @@ function readList(key) {
     return null;
   }
   return hit.value;
+}
+
+function cachePeek(key) {
+  const hit = memory.get(key);
+  if (!hit || Date.now() - hit.at > TRENDING_TTL_MS) {
+    return { cacheHit: false, cacheKey: key };
+  }
+  return { cacheHit: true, cacheKey: key };
+}
+
+function summarizePoolPages(pages) {
+  return (pages || []).map((page) => ({
+    source: page?.source || 'unknown',
+    seedId: page?.seedId || null,
+    genreSlug: page?.genreSlug || null,
+    cacheHit: Boolean(page?.cacheHit),
+    cacheKey: page?.cacheKey || null,
+    count: Array.isArray(page?.items) ? page.items.length : 0,
+  }));
 }
 
 async function pageOf(path, query, mapItem) {
@@ -95,20 +124,114 @@ export async function popularMoviesPage(page = 1) {
   return rememberList(key, result);
 }
 
-function mergeUniqueCatalogItems(pages) {
+/**
+ * Deduplicate catalog pages and merge Discover provenance.
+ * Sources: trending | popular | related | genre. Multiple sources are listed, not summed as score evidence.
+ */
+function mergeStringLists(...lists) {
   const seen = new Set();
-  const items = [];
-  (pages || []).forEach((page) => {
-    (page?.items || []).forEach((item) => {
-      const id = String(item?.id || '').trim();
-      if (!id || seen.has(id)) {
+  const out = [];
+  lists.forEach((list) => {
+    (Array.isArray(list) ? list : []).forEach((value) => {
+      const key = String(value || '').trim().toLowerCase();
+      if (!key || seen.has(key)) {
         return;
       }
-      seen.add(id);
-      items.push(item);
+      seen.add(key);
+      out.push(typeof value === 'string' ? value : key);
     });
   });
+  return out;
+}
+
+function preferRicherCatalogItem(existing, incoming) {
+  if (!existing) {
+    return incoming;
+  }
+  if (!incoming) {
+    return existing;
+  }
+  const next = { ...existing };
+  // Keep the richest metadata snapshot when the same id appears from multiple sources.
+  next.genres = mergeStringLists(existing.genres, incoming.genres);
+  next.subgenres = mergeStringLists(existing.subgenres, incoming.subgenres);
+  if ((!existing.overview || !String(existing.overview).trim()) && incoming.overview) {
+    next.overview = incoming.overview;
+  }
+  if ((!existing.tagline || !String(existing.tagline).trim()) && incoming.tagline) {
+    next.tagline = incoming.tagline;
+  }
+  if (existing.communityRating == null && incoming.communityRating != null) {
+    next.communityRating = incoming.communityRating;
+  }
+  if (existing.communityVotes == null && incoming.communityVotes != null) {
+    next.communityVotes = incoming.communityVotes;
+  }
+  if (!existing.posterPath && incoming.posterPath) {
+    next.posterPath = incoming.posterPath;
+  }
+  return next;
+}
+
+function mergeUniqueCatalogItems(pages, { relatedNeighborIds = null } = {}) {
+  const byId = new Map();
+  (pages || []).forEach((page) => {
+    const source = page?.source || 'unknown';
+    const seedId = page?.seedId ? String(page.seedId) : null;
+    (page?.items || []).forEach((item) => {
+      const id = String(item?.id || '').trim();
+      if (!id) {
+        return;
+      }
+      const existing = byId.get(id);
+      if (!existing) {
+        byId.set(id, {
+          ...item,
+          discoverSources: [source],
+          relatedSeedIds: seedId ? [seedId] : [],
+        });
+        return;
+      }
+      const merged = preferRicherCatalogItem(existing, item);
+      merged.discoverSources = existing.discoverSources.includes(source)
+        ? existing.discoverSources
+        : [...existing.discoverSources, source];
+      merged.relatedSeedIds = existing.relatedSeedIds.slice();
+      if (seedId && !merged.relatedSeedIds.includes(seedId)) {
+        merged.relatedSeedIds.push(seedId);
+      }
+      byId.set(id, merged);
+    });
+  });
+  const items = [...byId.values()];
+  if (relatedNeighborIds instanceof Set) {
+    items.relatedNeighborIds = [...relatedNeighborIds];
+  } else if (Array.isArray(relatedNeighborIds)) {
+    items.relatedNeighborIds = relatedNeighborIds.slice();
+  } else {
+    items.relatedNeighborIds = [];
+  }
   return items;
+}
+
+/**
+ * Expected Discover pool HTTP request budget (before cache hits).
+ * Rail: trendingPages + popularPages + ≤RELEVANCE_RELATED_SEED_LIMIT related
+ *       + ≤3 distinctive genre-popular pages.
+ */
+export function discoverPoolRequestBudget({
+  trendingPages = DISCOVER_POOL_TRENDING_PAGES_RAIL,
+  popularPages = DISCOVER_POOL_POPULAR_PAGES_RAIL,
+  relatedSeeds = RELEVANCE_RELATED_SEED_LIMIT,
+  genrePages = 3,
+} = {}) {
+  return {
+    trending: trendingPages,
+    popular: popularPages,
+    related: Math.max(0, relatedSeeds),
+    genrePopular: Math.max(0, genrePages),
+    total: trendingPages + popularPages + Math.max(0, relatedSeeds) + Math.max(0, genrePages),
+  };
 }
 
 async function pageOfRelated(path, query, mapItem) {
@@ -165,34 +288,41 @@ export async function relatedMoviesPage(traktId, page = 1) {
 export async function popularShowsByGenrePage(genreSlug, page = 1) {
   const slug = genreApiSlug(genreSlug) || String(genreSlug || '').trim();
   if (!slug) {
-    return { items: [], page: 1, pageCount: 1 };
+    return { items: [], page: 1, pageCount: 1, genreSlug: '', cacheHit: false, cacheKey: null };
   }
   const key = `shows-popular-genre:${slug}:${page}`;
   const cached = readList(key);
   if (cached) {
-    return cached;
+    return { ...cached, genreSlug: slug, cacheHit: true, cacheKey: key };
   }
   const result = await pageOf('/shows/popular', { page, genres: slug }, popularShowItem);
-  return rememberList(key, result);
+  rememberList(key, result);
+  return { ...result, genreSlug: slug, cacheHit: false, cacheKey: key };
 }
 
 export async function popularMoviesByGenrePage(genreSlug, page = 1) {
   const slug = genreApiSlug(genreSlug) || String(genreSlug || '').trim();
   if (!slug) {
-    return { items: [], page: 1, pageCount: 1 };
+    return { items: [], page: 1, pageCount: 1, genreSlug: '', cacheHit: false, cacheKey: null };
   }
   const key = `movies-popular-genre:${slug}:${page}`;
   const cached = readList(key);
   if (cached) {
-    return cached;
+    return { ...cached, genreSlug: slug, cacheHit: true, cacheKey: key };
   }
   const result = await pageOf('/movies/popular', { page, genres: slug }, popularMovieItem);
-  return rememberList(key, result);
+  rememberList(key, result);
+  return { ...result, genreSlug: slug, cacheHit: false, cacheKey: key };
 }
 
 /**
  * Discover candidate pool: trending + popular, plus controlled related/genre expansion
- * from the user's preference profile seeds (when provided). All list fetches are cached.
+ * from diversified multi-interest seeds (when provided). All list fetches are cached.
+ * Related neighbors are tagged on the returned array for V4 similarity scoring.
+ *
+ * Request budget (uncached): trendingPages + popularPages
+ *   + ≤RELEVANCE_RELATED_SEED_LIMIT related + ≤3 genre-popular.
+ * V3.1 used the same counts; V4 only diversifies which seeds are chosen.
  */
 export async function recommendationMoviePool({
   trendingPages = 2,
@@ -202,32 +332,81 @@ export async function recommendationMoviePool({
   includeGenrePopular = true,
 } = {}) {
   const tasks = [];
+  const relatedTasks = [];
   for (let page = 1; page <= trendingPages; page += 1) {
-    tasks.push(trendingMoviesPage(page));
+    tasks.push(
+      trendingMoviesPage(page)
+        .then((result) => ({ ...result, source: 'trending' }))
+        .catch(() => ({ items: [], source: 'trending' }))
+    );
   }
   for (let page = 1; page <= popularPages; page += 1) {
-    tasks.push(popularMoviesPage(page));
+    tasks.push(
+      popularMoviesPage(page)
+        .then((result) => ({ ...result, source: 'popular' }))
+        .catch(() => ({ items: [], source: 'popular' }))
+    );
   }
+  const relatedSeeds = [];
+  const relatedLimit = relatedSeedLimitForProfile(profile);
   if (includeRelated && profile?.ready) {
-    (profile.topRatedSeeds || []).slice(0, 3).forEach((seed) => {
+    (profile.topRatedSeeds || []).slice(0, relatedLimit).forEach((seed) => {
       if (seed?.traktId) {
-        tasks.push(relatedMoviesPage(seed.traktId, 1));
+        relatedSeeds.push(seed);
+        relatedTasks.push(
+          relatedMoviesPage(seed.traktId, 1)
+            .then((result) => ({ ...result, source: 'related', seedId: seed.id }))
+            .catch(() => ({ items: [], source: 'related', seedId: seed.id }))
+        );
       }
     });
   }
-  if (includeGenrePopular && profile?.ready) {
-    (profile.topPositiveGenres || []).slice(0, 2).forEach((genre) => {
-      // Skip ultra-broad drama-only expansion — related + base pool already cover it.
-      if (genre === 'drama') {
-        return;
+  const genreSlugs = includeGenrePopular && profile?.ready
+    ? preferenceGenrePoolSlugs(profile)
+    : [];
+  genreSlugs.forEach((genre) => {
+    const slug = genreApiSlug(genre) || genre;
+    tasks.push(
+      popularMoviesByGenrePage(genre, 1)
+        .then((result) => ({
+          ...result,
+          source: slug ? `genre:${slug}` : 'genre',
+          genreSlug: slug,
+        }))
+        .catch(() => ({ items: [], source: slug ? `genre:${slug}` : 'genre', genreSlug: slug }))
+    );
+  });
+  const [basePages, relatedPages] = await Promise.all([
+    Promise.all(tasks),
+    Promise.all(relatedTasks),
+  ]);
+  const relatedNeighborIds = new Set();
+  relatedPages.forEach((page, index) => {
+    const ids = [];
+    (page?.items || []).forEach((item) => {
+      const id = String(item?.id || '').trim();
+      if (id) {
+        relatedNeighborIds.add(id);
+        ids.push(id);
       }
-      tasks.push(popularMoviesByGenrePage(genre, 1));
     });
-  }
-  const pages = await Promise.all(tasks.map((task) => (
-    Promise.resolve(task).catch(() => ({ items: [] }))
-  )));
-  return mergeUniqueCatalogItems(pages);
+    const seed = relatedSeeds[index];
+    if (seed?.traktId) {
+      rememberRelatedNeighbors('movie', seed.traktId, ids);
+    }
+  });
+  const merged = mergeUniqueCatalogItems([...basePages, ...relatedPages], { relatedNeighborIds });
+  logDiscoverPoolBuild({
+    mediaKind: 'movie',
+    surface: 'pool',
+    genreSlugs,
+    relatedSeedIds: relatedSeeds.map((seed) => seed.id),
+    relatedLimit,
+    pageSummaries: summarizePoolPages([...basePages, ...relatedPages]),
+    poolSize: merged.length,
+    relatedNeighborCount: relatedNeighborIds.size,
+  });
+  return merged;
 }
 
 export async function recommendationShowPool({
@@ -238,31 +417,97 @@ export async function recommendationShowPool({
   includeGenrePopular = true,
 } = {}) {
   const tasks = [];
+  const relatedTasks = [];
   for (let page = 1; page <= trendingPages; page += 1) {
-    tasks.push(trendingShowsPage(page));
+    tasks.push(
+      trendingShowsPage(page)
+        .then((result) => ({ ...result, source: 'trending' }))
+        .catch(() => ({ items: [], source: 'trending' }))
+    );
   }
   for (let page = 1; page <= popularPages; page += 1) {
-    tasks.push(popularShowsPage(page));
+    tasks.push(
+      popularShowsPage(page)
+        .then((result) => ({ ...result, source: 'popular' }))
+        .catch(() => ({ items: [], source: 'popular' }))
+    );
   }
+  const relatedSeeds = [];
+  const relatedLimit = relatedSeedLimitForProfile(profile);
   if (includeRelated && profile?.ready) {
-    (profile.topRatedSeeds || []).slice(0, 3).forEach((seed) => {
+    (profile.topRatedSeeds || []).slice(0, relatedLimit).forEach((seed) => {
       if (seed?.traktId) {
-        tasks.push(relatedShowsPage(seed.traktId, 1));
+        relatedSeeds.push(seed);
+        const cacheKey = `shows-related:${seed.traktId}:1`;
+        const peek = cachePeek(cacheKey);
+        relatedTasks.push(
+          relatedShowsPage(seed.traktId, 1)
+            .then((result) => ({
+              ...result,
+              source: 'related',
+              seedId: seed.id,
+              cacheHit: peek.cacheHit,
+              cacheKey,
+            }))
+            .catch(() => ({
+              items: [],
+              source: 'related',
+              seedId: seed.id,
+              cacheHit: peek.cacheHit,
+              cacheKey,
+            }))
+        );
       }
     });
   }
-  if (includeGenrePopular && profile?.ready) {
-    (profile.topPositiveGenres || []).slice(0, 2).forEach((genre) => {
-      if (genre === 'drama') {
-        return;
+  const genreSlugs = includeGenrePopular && profile?.ready
+    ? preferenceGenrePoolSlugs(profile)
+    : [];
+  genreSlugs.forEach((genre) => {
+    const slug = genreApiSlug(genre) || genre;
+    tasks.push(
+      popularShowsByGenrePage(genre, 1)
+        .then((result) => ({
+          ...result,
+          source: slug ? `genre:${slug}` : 'genre',
+          genreSlug: slug,
+        }))
+        .catch(() => ({ items: [], source: slug ? `genre:${slug}` : 'genre', genreSlug: slug }))
+    );
+  });
+  // Attach cache peek for trending/popular pages (read before await resolves uses post-fetch state;
+  // peek inside then after call reflects hit for subsequent pool builds).
+  const [basePages, relatedPages] = await Promise.all([
+    Promise.all(tasks),
+    Promise.all(relatedTasks),
+  ]);
+  const relatedNeighborIds = new Set();
+  relatedPages.forEach((page, index) => {
+    const ids = [];
+    (page?.items || []).forEach((item) => {
+      const id = String(item?.id || '').trim();
+      if (id) {
+        relatedNeighborIds.add(id);
+        ids.push(id);
       }
-      tasks.push(popularShowsByGenrePage(genre, 1));
     });
-  }
-  const pages = await Promise.all(tasks.map((task) => (
-    Promise.resolve(task).catch(() => ({ items: [] }))
-  )));
-  return mergeUniqueCatalogItems(pages);
+    const seed = relatedSeeds[index];
+    if (seed?.traktId) {
+      rememberRelatedNeighbors('show', seed.traktId, ids);
+    }
+  });
+  const merged = mergeUniqueCatalogItems([...basePages, ...relatedPages], { relatedNeighborIds });
+  logDiscoverPoolBuild({
+    mediaKind: 'show',
+    surface: 'pool',
+    genreSlugs,
+    relatedSeedIds: relatedSeeds.map((seed) => seed.id),
+    relatedLimit,
+    pageSummaries: summarizePoolPages([...basePages, ...relatedPages]),
+    poolSize: merged.length,
+    relatedNeighborCount: relatedNeighborIds.size,
+  });
+  return merged;
 }
 
 async function hydrateShowNow(traktId) {

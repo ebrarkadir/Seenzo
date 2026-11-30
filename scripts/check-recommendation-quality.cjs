@@ -15,7 +15,10 @@ function loadModules(relativePaths, returned) {
 const api = loadModules(
   [
     'src/tracking/status.js',
+    'src/tracking/itemSimilarity.js',
+    'src/tracking/semanticRelevance.js',
     'src/tracking/preferenceProfile.js',
+    'src/tracking/seenzoMatchScore.js',
     'src/data/labels.js',
     'src/tracking/watchlistOrder.js',
     'src/tracking/watchlistSort.js',
@@ -212,7 +215,7 @@ const catalogSource = fs.readFileSync(path.join(__dirname, '..', 'src/services/t
 expect('related shows endpoint wired', catalogSource.includes('/shows/') && catalogSource.includes('/related'), true);
 expect('related movies endpoint wired', catalogSource.includes('/movies/') && catalogSource.includes('/related'), true);
 expect('genre popular expansion wired', catalogSource.includes('genres: slug'), true);
-expect('drama-only genre expansion skipped', catalogSource.includes("genre === 'drama'"), true);
+expect('genre pool uses preferenceGenrePoolSlugs', catalogSource.includes('preferenceGenrePoolSlugs'), true);
 
 const failed = checks.filter((item) => !item.pass);
 if (failed.length) {

@@ -1,6 +1,4 @@
-// CommonJS require order matters — ES imports are hoisted and would load
-// expo-router (which enables native screens) before enableScreens(false).
-// Keep screens disabled: native Screen surfaces previously contributed to
-// opaque overlays on this Pixel 7 development build.
-require('react-native-screens').enableScreens(false);
+// Expo Router expects native screens. enableScreens(false) left Fabric layout
+// callbacks firing while the Android surface stayed black (tabs mounted, no paint).
+// Opaque-index overlay is handled in app/_layout + app/index instead.
 require('expo-router/entry');

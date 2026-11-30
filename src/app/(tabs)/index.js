@@ -21,12 +21,15 @@ import { useProfile } from '../../profile/ProfileContext';
 import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 import { useUndoTimer } from '../../tracking/useUndoTimer';
+import { startupLog } from '../../diagnostics/startup';
+import { logWatchlistForYou } from '../../tracking/discoverDiagnostics';
 import {
   PREFERENCE_CONFIDENCE_HISTORY,
   WATCHLIST_SORT_FOR_YOU,
   buildPreferenceProfile,
-  rankCandidates,
+  rankCandidatesDetailed,
 } from '../../tracking/preferenceProfile';
+import { buildMatchScoreFromTotal } from '../../tracking/seenzoMatchScore';
 import {
   deriveShowStatus,
   episodeCode,
@@ -124,18 +127,43 @@ export default function TvShowsScreen() {
     getAddedAt: (item) => item.entry?.watchlistAddedAt,
   }), [listSort, planned, showWatchlistOrder, t]);
 
-  const forYouPlan = useMemo(() => {
+  const forYouRanked = useMemo(() => {
     if (!showPreferenceProfile?.ready) {
-      return sortItemsByWatchlistOrder(planned, showWatchlistOrder, (item) => item.show.id);
+      const items = sortItemsByWatchlistOrder(planned, showWatchlistOrder, (item) => item.show.id);
+      return { items, matchById: new Map() };
     }
-    return rankCandidates(planned, {
+    const detailed = rankCandidatesDetailed(planned, {
       profile: showPreferenceProfile,
       mode: WATCHLIST_SORT_FOR_YOU,
       getId: (item) => item.show.id,
       getTitle: (item) => mediaTitle(t, item.show),
       getMedia: (item) => item.show,
     });
+    const matchById = new Map();
+    detailed.forEach((row) => {
+      matchById.set(
+        String(row.id),
+        buildMatchScoreFromTotal(row.score, {
+          profile: showPreferenceProfile,
+          media: row.media,
+        })
+      );
+    });
+    const ranked = detailed.map((row) => row.item);
+    logWatchlistForYou({
+      mediaKind: 'show',
+      profile: showPreferenceProfile,
+      rankedItems: ranked,
+      getId: (item) => item.show.id,
+      getTitle: (item) => mediaTitle(t, item.show),
+      getMedia: (item) => item.show,
+      limit: 10,
+    });
+    return { items: ranked, matchById };
   }, [planned, showPreferenceProfile, showWatchlistOrder, t]);
+
+  const forYouPlan = forYouRanked.items;
+  const forYouMatchById = forYouRanked.matchById;
 
   const visiblePlan = useMemo(() => {
     const source = mainMode === MAIN_FOR_YOU ? forYouPlan : orderedPlan;
@@ -247,6 +275,9 @@ export default function TvShowsScreen() {
 
     const renderPlanRow = ({ item, drag, isActive }) => {
       const position = positionById.get(item.show.id) || 0;
+      const match = mainMode === MAIN_FOR_YOU
+        ? forYouMatchById.get(String(item.show.id))
+        : null;
       return (
         <WatchlistOrderRow
           item={item}
@@ -260,6 +291,8 @@ export default function TvShowsScreen() {
           onPress={() => router.push(`/show/${item.show.id}`)}
           onMoveToPosition={(row, nextPosition) => moveShowWatchlistOrder(row.show.id, nextPosition)}
           genreLine={mediaGenreLine(t, item.show)}
+          matchPercent={match?.percent ?? null}
+          matchAvailable={Boolean(match?.available)}
         />
       );
     };
@@ -293,7 +326,10 @@ export default function TvShowsScreen() {
   }
 
   return (
-    <View style={styles.screen}>
+    <View
+      style={styles.screen}
+      onLayout={() => startupLog('tv_tab_onLayout', { segment, watching: watching.length })}
+    >
       <ScrollView contentContainerStyle={{ paddingBottom: undo ? 96 : spacing.lg }}>
         {segmentControl}
         {watching.length === 0 ? (

@@ -1,0 +1,70 @@
+{
+  "summary": {
+    "A": {
+      "n": 40,
+      "meanNdcg5": 0.7698,
+      "meanNdcg10": 0.8669,
+      "hardNeg": 32,
+      "calibNdcg10": 0.8825,
+      "holdoutNdcg10": 0.8458,
+      "focusNdcg10": 0.8718,
+      "focusHardNeg": 25
+    },
+    "B": {
+      "n": 40,
+      "meanNdcg5": 0.771,
+      "meanNdcg10": 0.8699,
+      "hardNeg": 31,
+      "calibNdcg10": 0.8807,
+      "holdoutNdcg10": 0.8553,
+      "focusNdcg10": 0.8853,
+      "focusHardNeg": 25
+    },
+    "C": {
+      "n": 40,
+      "meanNdcg5": 0.7784,
+      "meanNdcg10": 0.8679,
+      "hardNeg": 29,
+      "calibNdcg10": 0.8778,
+      "holdoutNdcg10": 0.8546,
+      "focusNdcg10": 0.8814,
+      "focusHardNeg": 23
+    },
+    "D": {
+      "n": 40,
+      "meanNdcg5": 0.7792,
+      "meanNdcg10": 0.8771,
+      "hardNeg": 34,
+      "calibNdcg10": 0.8931,
+      "holdoutNdcg10": 0.8555,
+      "focusNdcg10": 0.8903,
+      "focusHardNeg": 27
+    }
+  },
+  "deltas": {
+    "B": {
+      "mode": "B",
+      "dNdcg10": 0.003,
+      "dHoldout": 0.0095,
+      "dHardNeg": -1,
+      "dFocus": 0.0135,
+      "dFocusHN": 0
+    },
+    "C": {
+      "mode": "C",
+      "dNdcg10": 0.001,
+      "dHoldout": 0.0088,
+      "dHardNeg": -3,
+      "dFocus": 0.0096,
+      "dFocusHN": -2
+    },
+    "D": {
+      "mode": "D",
+      "dNdcg10": 0.0102,
+      "dHoldout": 0.0097,
+      "dHardNeg": 2,
+      "dFocus": 0.0185,
+      "dFocusHN": 2
+    }
+  }
+}

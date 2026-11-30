@@ -147,6 +147,31 @@ function toSeason(season) {
   };
 }
 
+/**
+ * Preserve Trakt native subgenre slugs/objects. Missing → [].
+ * Does not invent themes; empty means unknown evidence.
+ */
+export function normalizeSubgenres(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  const seen = new Set();
+  const out = [];
+  value.forEach((entry) => {
+    let raw = entry;
+    if (entry && typeof entry === 'object') {
+      raw = entry.slug || entry.name || null;
+    }
+    const key = String(raw || '').trim().toLowerCase();
+    if (!key || seen.has(key)) {
+      return;
+    }
+    seen.add(key);
+    out.push(key);
+  });
+  return out;
+}
+
 export function toAppShow(payload, seasons, hydrated) {
   const traktId = payload?.ids?.trakt;
   if (!traktId || !payload.title) {
@@ -158,10 +183,13 @@ export function toAppShow(payload, seasons, hydrated) {
     title: payload.title,
     year: payload.year ?? null,
     overview: payload.overview || '',
+    tagline: typeof payload.tagline === 'string' ? payload.tagline : '',
     genres: Array.isArray(payload.genres) ? payload.genres : [],
+    subgenres: normalizeSubgenres(payload.subgenres),
     runtime: typeof payload.runtime === 'number' ? payload.runtime : null,
     releaseStatus: mapReleaseStatus(payload.status),
     communityRating: typeof payload.rating === 'number' ? payload.rating : null,
+    communityVotes: typeof payload.votes === 'number' ? payload.votes : null,
     posterPath: pickPosterPath(payload.images),
     hydrated: Boolean(hydrated),
     seasons: Array.isArray(seasons) ? seasons.map(toSeason).filter(Boolean) : [],
@@ -179,10 +207,13 @@ export function toAppMovie(payload) {
     title: payload.title,
     year: payload.year ?? null,
     overview: payload.overview || '',
+    tagline: typeof payload.tagline === 'string' ? payload.tagline : '',
     genres: Array.isArray(payload.genres) ? payload.genres : [],
+    subgenres: normalizeSubgenres(payload.subgenres),
     runtime: typeof payload.runtime === 'number' ? payload.runtime : null,
     released: airDateFromTrakt(payload.released),
     communityRating: typeof payload.rating === 'number' ? payload.rating : null,
+    communityVotes: typeof payload.votes === 'number' ? payload.votes : null,
     posterPath: pickPosterPath(payload.images),
   };
 }

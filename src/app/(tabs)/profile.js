@@ -26,7 +26,9 @@ import { useProfile } from '../../profile/ProfileContext';
 import { fetchFollowCounts } from '../../services/supabase/social';
 import { emptyFollowCounts } from '../../services/supabase/socialRules';
 import { colors, radii, spacing, typography } from '../../theme';
+import { resolveShow, useMediaRevision } from '../../data/mediaLibrary';
 import { countPersonalRatings } from '../../tracking/personalRatings';
+import { countMyTvArchiveShows } from '../../tracking/status';
 import { isMovieWatchlisted } from '../../tracking/watchlist';
 import { useTracking } from '../../tracking/TrackingContext';
 
@@ -53,6 +55,7 @@ export default function ProfileScreen() {
     demoMode,
     syncStatus,
   } = useTracking();
+  const mediaRevision = useMediaRevision();
   const signedIn = Boolean(userId);
   const [editShows, setEditShows] = useState(false);
   const [editMovies, setEditMovies] = useState(false);
@@ -100,10 +103,10 @@ export default function ProfileScreen() {
       moviesWatched,
       moviesToWatch,
       episodesWatched,
-      showsCount: Object.keys(shows).length,
+      showsCount: mediaRevision < 0 ? 0 : countMyTvArchiveShows(shows, resolveShow),
       ratingsCount: countPersonalRatings({ movies, shows, showRatings, episodeRatings }),
     };
-  }, [demoMode, episodeRatings, movies, showRatings, shows, signedIn]);
+  }, [demoMode, episodeRatings, mediaRevision, movies, showRatings, shows, signedIn]);
 
   const openPicker = (mediaType, position) => {
     if (!signedIn) {

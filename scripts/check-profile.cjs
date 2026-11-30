@@ -93,6 +93,8 @@ expect('profile tab renders my activity once', (profileScreen.match(/<ProfileAct
 expect('profile has no my library section', !profileScreen.includes('ProfileLibrarySection') && !profileScreen.includes('ProfileStatsRow'));
 expect('activity opens archives and ratings', profileScreen.includes("/archive/shows") && profileScreen.includes("/archive/movies") && profileScreen.includes("/personal-ratings"));
 expect('activity opens insights', profileScreen.includes("router.push('/insights')"));
+expect('tv shows count uses my-tv archive helper', profileScreen.includes('countMyTvArchiveShows'));
+expect('tv shows count not raw show keys', !profileScreen.includes('Object.keys(shows).length'));
 expect('profile tab clears via auth scoped profile context', context.includes("key={userId || 'guest'}") && context.includes("userId ? profile : emptyProfile()"));
 expect('edit profile validates username uniqueness conflict code', editScreen.includes('username_taken') || editScreen.includes('profile.errors'));
 expect('uploads use base64 ArrayBuffer strategy', media.includes('base64-arraybuffer') && media.includes('EncodingType.Base64') && media.includes('.upload('));

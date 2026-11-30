@@ -62,8 +62,10 @@ export function resolveRootRedirect({
     return { action: 'replace', to: '/onboarding', reason: 'signed_in_incomplete' };
   }
 
-  // tabs (signed-in complete or explicit demo)
-  if (route === 'welcome' || route === 'onboarding' || route === 'index') {
+  // tabs (signed-in complete or explicit demo).
+  // Treat missing/initial route like index — otherwise RootStack waits on Index
+  // while Android Fabric can leave the opaque index screen covering (tabs).
+  if (!route || route === 'welcome' || route === 'onboarding' || route === 'index') {
     return { action: 'replace', to: '/(tabs)', reason: demoMode ? 'demo_tabs' : 'onboarding_complete' };
   }
   return { action: 'none', to: null, reason: 'tabs_ok' };

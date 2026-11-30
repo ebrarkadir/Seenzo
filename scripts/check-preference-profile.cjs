@@ -15,6 +15,8 @@ function loadModules(relativePaths, returned) {
 const api = loadModules(
   [
     'src/tracking/status.js',
+    'src/tracking/itemSimilarity.js',
+    'src/tracking/semanticRelevance.js',
     'src/tracking/preferenceProfile.js',
   ],
   [

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
+import MatchFitLabel from '../media/MatchFitLabel';
 import PosterThumb from '../ui/PosterThumb';
 import { mediaTitle } from '../../data/labels';
 import { colors, radii, spacing, typography } from '../../theme';
@@ -20,6 +21,8 @@ export default function WatchlistOrderRow({
   onMoveToPosition,
   trailing = null,
   genreLine = null,
+  matchPercent = null,
+  matchAvailable = false,
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -93,7 +96,15 @@ export default function WatchlistOrderRow({
           height={72}
         />
         <View style={styles.copy}>
-          <Text style={styles.title} numberOfLines={2}>{title}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title} numberOfLines={2}>{title}</Text>
+            <MatchFitLabel
+              percent={matchPercent}
+              available={matchAvailable}
+              variant="inline"
+              style={styles.matchInline}
+            />
+          </View>
           {media?.year ? (
             <Text style={styles.meta}>{media.year}</Text>
           ) : null}
@@ -175,10 +186,22 @@ const styles = StyleSheet.create({
     gap: 2,
     minWidth: 0,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    minWidth: 0,
+  },
   title: {
     ...typography.body,
     fontWeight: '700',
     color: colors.text,
+    flex: 1,
+    minWidth: 0,
+  },
+  matchInline: {
+    marginTop: 2,
+    flexShrink: 0,
   },
   meta: {
     ...typography.caption,

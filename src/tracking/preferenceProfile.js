@@ -1,13 +1,82 @@
 /**
  * Local preference profile for Smart Watchlist + Discover ranking.
- * V3 Hybrid Taste Profile: rating-first Bayesian affinity (V2) plus capped weak
- * signals from unrated watching progress / watched movies / plan-to-watch.
+ * V4 Hybrid Relevance: V3.1 rating-first Bayesian affinity + weak signals, plus
+ * multi-interest seed clusters and lightweight item-to-item similarity shared by
+ * Watchlist For You and Discover. TV ratingConfidence unchanged from V3.1.
  * Episode ratings intentionally omitted.
  */
 
+import { buildInterestClusters, mediaOverviewTokens, mediaSubgenres, multiFacetEvidenceFactor, prepareCandidateIndex, prepareSimilarityIndex, RELEVANCE_BROAD_GENRES, selectDiversifiedSeeds, scoreItemSimilarity, subgenreEvidenceFactor, subgenreFocusFactor } from './itemSimilarity';
+import { SEMANTIC_SCORE_WEIGHT, scoreSemanticAgainstSeeds } from './semanticRelevance';
 import { deriveShowStatus, releasedEpisodes } from './status';
 
-export const PREFERENCE_ENGINE_VERSION = 3;
+export const PREFERENCE_ENGINE_VERSION = 4.9;
+/** Soft credit for positively learned Trakt subgenres (sparse → stronger prior). */
+export const PREFERENCE_SUBGENRE_PRIOR_WEIGHT = 3;
+export const PREFERENCE_SUBGENRE_BOOST = 0.16;
+export const PREFERENCE_SUBGENRE_SPECIFICITY_SLOPE = 0.55;
+
+/** V4.3 item-similarity blend on top of V3.1 preference score (bounded). */
+export const RELEVANCE_V4_SIM_WEIGHT = 1;
+export const RELEVANCE_V4_WEIGHTS = {
+  genre: 0.6,
+  pair: 0.3,
+  overview: 0,
+  related: 0.16,
+  negative: 0.34,
+  cap: 0.45,
+};
+/** Default max related-title seed fetches per Discover pool. */
+export const RELEVANCE_RELATED_SEED_LIMIT = 3;
+/** Extra related seed when the profile has 2+ distinct interest clusters. */
+export const RELEVANCE_RELATED_SEED_LIMIT_MULTI = 4;
+/** Soft boost for covering the user's top distinctive genres. */
+export const PREFERENCE_DISTINCTIVE_COVERAGE_BOOST = 0.2;
+/** Soft penalty when positives are only broad genres but user has distinctive tastes. */
+export const PREFERENCE_BROAD_ONLY_PENALTY = 0.14;
+
+/**
+ * Related fetch budget: +1 only when clusters span different distinctive families
+ * (e.g. crime vs fantasy), not near-duplicate crime|thriller + genre:crime.
+ */
+export function relatedSeedLimitForProfile(profile) {
+  const clusters = Array.isArray(profile?.interestClusters) ? profile.interestClusters : [];
+  const families = new Set();
+  clusters.forEach((cluster) => {
+    const primary = (Array.isArray(cluster.distinctive) && cluster.distinctive[0])
+      || (Array.isArray(cluster.genres)
+        ? cluster.genres.find((genre) => !RELEVANCE_BROAD_GENRES.has(genre))
+        : null);
+    if (primary) {
+      families.add(primary);
+    }
+  });
+  return families.size >= 2 ? RELEVANCE_RELATED_SEED_LIMIT_MULTI : RELEVANCE_RELATED_SEED_LIMIT;
+}
+
+/**
+ * Blend max vs mean of positive genre affinities.
+ * Reduces multi-tag dilution without rewarding tag spam.
+ */
+export const PREFERENCE_POSITIVE_MAX_WEIGHT = 0.58;
+export const PREFERENCE_POSITIVE_MEAN_WEIGHT = 0.42;
+/** Extra credit when a candidate matches a distinct interest cluster. */
+export const PREFERENCE_CLUSTER_MATCH_BOOST = 0.28;
+/** Soft-discount learned pairs that include ultra-broad genres (drama/action/comedy). */
+export const PREFERENCE_BROAD_PAIR_FACTOR = 0.55;
+/**
+ * Extra soft-broad tags for pool selection, pair discount, coverage checks, and
+ * negative transfer — not for wiping adventure from item-similarity distinctive sets.
+ * adventure: common across fantasy/sci-fi/action; must not drive genre-popular retrieval
+ *            or satisfy "distinctive coverage" without the user's real focus (e.g. fantasy).
+ * animation: format-wide; disliking one animated comedy must not blanket-hit fantasy anime.
+ * `anime` remains a distinctive taste tag when present.
+ */
+export const PREFERENCE_SOFT_BROAD_GENRES = new Set([
+  ...RELEVANCE_BROAD_GENRES,
+  'adventure',
+  'animation',
+]);
 
 export const PREFERENCE_RATING_NEUTRAL = 5.5;
 /** Minimum rated titles (with usable genre metadata) for rating-supported ready. */
@@ -39,8 +108,15 @@ export const PREFERENCE_PAIR_PRIOR_WEIGHT = 1.5;
 export const PREFERENCE_RATING_SIGNAL_WEIGHT = 1;
 export const PREFERENCE_UNRATED_MAX_SIGNAL = 0.9;
 export const PREFERENCE_WATCHLIST_SIGNAL = 0.135;
-/** Half-confidence around this many watched released episodes. */
+/** Half-confidence around this many watched released episodes (unrated weak interest). */
 export const PREFERENCE_PROGRESS_EVIDENCE_PRIOR = 8;
+/**
+ * TV ratingConfidence floor — early explicit ratings stay strong (~0.72–1.0).
+ * Movies always use confidence 1.
+ */
+export const PREFERENCE_RATING_CONFIDENCE_MIN = 0.72;
+/** Saturating evidence prior for TV ratingConfidence (watched count). */
+export const PREFERENCE_RATING_CONFIDENCE_EVIDENCE_PRIOR = 10;
 /** Cap on sum of absolute weak genre shares before merge into affinity. */
 export const PREFERENCE_WEAK_TOTAL_CAP = 1.2;
 /** Cap on absolute weak bump per genre after scaling. */
@@ -133,6 +209,41 @@ export function genreApiSlug(normalized) {
   return mapped[key] || key;
 }
 
+/** Max distinctive genre-popular pages per Discover pool refresh. */
+export const PREFERENCE_GENRE_POOL_LIMIT = 3;
+
+/**
+ * Trakt genre-popular slugs for Discover expansion.
+ * Prefer distinctive cluster genres so multi-interest users get coverage.
+ */
+export function preferenceGenrePoolSlugs(profile, { limit = PREFERENCE_GENRE_POOL_LIMIT } = {}) {
+  const max = Number.isFinite(limit) ? Math.max(0, limit) : PREFERENCE_GENRE_POOL_LIMIT;
+  const positives = Array.isArray(profile?.topPositiveGenres) ? profile.topPositiveGenres : [];
+  const fromClusters = [];
+  (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    (cluster.distinctive || []).forEach((genre) => fromClusters.push(genre));
+  });
+  const ordered = [...fromClusters, ...positives];
+  const slugs = [];
+  const seen = new Set();
+  ordered.forEach((genre) => {
+    if (slugs.length >= max) {
+      return;
+    }
+    const key = normalizeGenre(genre);
+    if (!key || PREFERENCE_SOFT_BROAD_GENRES.has(key) || seen.has(key)) {
+      return;
+    }
+    const slug = genreApiSlug(key);
+    if (!slug) {
+      return;
+    }
+    seen.add(key);
+    slugs.push(slug);
+  });
+  return slugs;
+}
+
 function clampMovieRating(rating) {
   if (rating == null || rating === '') {
     return null;
@@ -181,6 +292,22 @@ function addWeakGenreShares(targetMap, genres, signal) {
   });
 }
 
+function releasedWatchCounts(show, entry, today) {
+  const released = releasedEpisodes(show, today);
+  const watchedSet = new Set(entry?.watchedEpisodeIds || []);
+  if (!released.length) {
+    return { reliable: false, watched: 0, total: 0, ratio: null };
+  }
+  const watched = released.filter((episode) => watchedSet.has(episode.id)).length;
+  const total = released.length;
+  return {
+    reliable: true,
+    watched,
+    total,
+    ratio: watched / total,
+  };
+}
+
 /**
  * Progress interest for one show using released episodes only.
  * Does not invent a denominator when released metadata is missing.
@@ -189,9 +316,8 @@ function addWeakGenreShares(targetMap, genres, signal) {
  * confidence = watched / (watched + PROGRESS_EVIDENCE_PRIOR)
  */
 export function computeShowProgressInterest(show, entry, today) {
-  const released = releasedEpisodes(show, today);
-  const watchedSet = new Set(entry?.watchedEpisodeIds || []);
-  if (!released.length) {
+  const counts = releasedWatchCounts(show, entry, today);
+  if (!counts.reliable) {
     return {
       reliable: false,
       watched: 0,
@@ -201,9 +327,7 @@ export function computeShowProgressInterest(show, entry, today) {
       interest: 0,
     };
   }
-  const watched = released.filter((episode) => watchedSet.has(episode.id)).length;
-  const total = released.length;
-  const ratio = watched / total;
+  const { watched, total, ratio } = counts;
   const confidence = watched / (watched + PREFERENCE_PROGRESS_EVIDENCE_PRIOR);
   const interest = PREFERENCE_UNRATED_MAX_SIGNAL * ratio * confidence;
   return {
@@ -216,10 +340,45 @@ export function computeShowProgressInterest(show, entry, today) {
   };
 }
 
+/**
+ * TV ratingConfidence from released progress evidence.
+ * confidence = MIN + (1 − MIN) × √(ratio × evidence)
+ * Missing/unreliable episode metadata → confidence 1 (do not punish explicit rating).
+ */
+export function computeShowRatingConfidence(show, entry, today) {
+  const counts = releasedWatchCounts(show, entry, today);
+  if (!counts.reliable) {
+    return {
+      reliable: false,
+      fallback: true,
+      watched: 0,
+      total: 0,
+      ratio: null,
+      evidence: 0,
+      confidence: 1,
+    };
+  }
+  const { watched, total, ratio } = counts;
+  const evidence = watched / (watched + PREFERENCE_RATING_CONFIDENCE_EVIDENCE_PRIOR);
+  const blend = Math.sqrt(Math.max(0, ratio) * Math.max(0, evidence));
+  const confidence = PREFERENCE_RATING_CONFIDENCE_MIN
+    + (1 - PREFERENCE_RATING_CONFIDENCE_MIN) * blend;
+  return {
+    reliable: true,
+    fallback: false,
+    watched,
+    total,
+    ratio,
+    evidence,
+    confidence,
+  };
+}
+
 function collectRatedMedia(state, {
   mediaKind,
   resolveMovie,
   resolveShow,
+  today,
 }) {
   const rows = [];
   if (mediaKind === 'movie') {
@@ -229,7 +388,15 @@ function collectRatedMedia(state, {
         return;
       }
       const media = typeof resolveMovie === 'function' ? resolveMovie(movieId) : null;
-      rows.push({ id: movieId, rating, media, genres: mediaGenres(media) });
+      rows.push({
+        id: movieId,
+        rating,
+        media,
+        genres: mediaGenres(media),
+        subgenres: mediaSubgenres(media),
+        ratingConfidence: 1,
+        ratingConfidenceMeta: { fallback: false, reliable: true, mediaKind: 'movie' },
+      });
     });
     return rows;
   }
@@ -238,12 +405,23 @@ function collectRatedMedia(state, {
     ...Object.keys(state?.showRatings || {}).filter((id) => state.showRatings[id] != null),
   ]);
   showIds.forEach((showId) => {
-    const rating = clampMovieRating(state?.shows?.[showId]?.rating ?? state?.showRatings?.[showId]);
+    const entry = state?.shows?.[showId] || {};
+    const rating = clampMovieRating(entry?.rating ?? state?.showRatings?.[showId]);
     if (rating == null) {
       return;
     }
     const media = typeof resolveShow === 'function' ? resolveShow(showId) : null;
-    rows.push({ id: showId, rating, media, genres: mediaGenres(media) });
+    const confidenceMeta = computeShowRatingConfidence(media, entry, today);
+    rows.push({
+      id: showId,
+      rating,
+      media,
+      genres: mediaGenres(media),
+      subgenres: mediaSubgenres(media),
+      ratingConfidence: confidenceMeta.confidence,
+      ratingConfidenceMeta: confidenceMeta,
+      entry,
+    });
   });
   return rows;
 }
@@ -371,7 +549,7 @@ export function buildPreferenceProfile(state, {
   const pairSums = new Map();
   const pairCounts = new Map();
   const kind = mediaKind === 'show' ? 'show' : 'movie';
-  const ratedRows = collectRatedMedia(state, { mediaKind: kind, resolveMovie, resolveShow });
+  const ratedRows = collectRatedMedia(state, { mediaKind: kind, resolveMovie, resolveShow, today });
   let ratedCount = ratedRows.length;
   let ratedWithGenresCount = 0;
 
@@ -381,7 +559,7 @@ export function buildPreferenceProfile(state, {
       return;
     }
     ratedWithGenresCount += 1;
-    const signal = (row.rating - PREFERENCE_RATING_NEUTRAL) * PREFERENCE_RATING_SIGNAL_WEIGHT;
+    const signal = (row.rating - PREFERENCE_RATING_NEUTRAL) * PREFERENCE_RATING_SIGNAL_WEIGHT * (Number(row.ratingConfidence) || 1);
     const share = signal / genres.length;
     genres.forEach((genre) => {
       sums.set(genre, (sums.get(genre) || 0) + share);
@@ -413,6 +591,34 @@ export function buildPreferenceProfile(state, {
   pairCounts.forEach((count, pair) => {
     const sum = pairSums.get(pair) || 0;
     pairAffinity[pair] = sum / (count + PREFERENCE_PAIR_PRIOR_WEIGHT);
+  });
+
+  // Sparse Trakt subgenres: stronger Bayesian prior; missing never becomes a negative.
+  const subSums = new Map();
+  const subCounts = new Map();
+  ratedRows.forEach((row) => {
+    const subs = Array.isArray(row.subgenres) ? row.subgenres : [];
+    if (!subs.length || !row.genres.length) {
+      return;
+    }
+    const signal = (row.rating - PREFERENCE_RATING_NEUTRAL)
+      * PREFERENCE_RATING_SIGNAL_WEIGHT
+      * (Number(row.ratingConfidence) || 1);
+    if (!(signal > 0)) {
+      return;
+    }
+    const share = signal / subs.length;
+    subs.forEach((sub) => {
+      subSums.set(sub, (subSums.get(sub) || 0) + share);
+      subCounts.set(sub, (subCounts.get(sub) || 0) + 1);
+    });
+  });
+  const subgenreAffinity = {};
+  const subgenreCounts = {};
+  subCounts.forEach((count, sub) => {
+    const sum = subSums.get(sub) || 0;
+    subgenreAffinity[sub] = sum / (count + PREFERENCE_SUBGENRE_PRIOR_WEIGHT);
+    subgenreCounts[sub] = count;
   });
 
   const favorites = uniqueIds(kind === 'movie' ? favoriteMovieIds : favoriteShowIds);
@@ -498,6 +704,7 @@ export function buildPreferenceProfile(state, {
   }
 
   // Top positive genres for controlled catalog expansion (Discover pools).
+  // Keep enough headroom so drama-skip still leaves distinctive genres (crime/fantasy/…).
   const topPositiveGenres = genreKeys
     .filter((genre) => (genreAffinity[genre] || 0) > 0)
     .sort((left, right) => {
@@ -507,23 +714,65 @@ export function buildPreferenceProfile(state, {
       }
       return left.localeCompare(right);
     })
-    .slice(0, 3);
+    .slice(0, 5);
 
-  // Highest-rated titles with genres — seeds for related-item expansion.
-  const topRatedSeeds = ratedRows
-    .filter((row) => row.genres.length && row.rating >= 7)
-    .sort((left, right) => {
-      if (right.rating !== left.rating) {
-        return right.rating - left.rating;
-      }
-      return String(left.id).localeCompare(String(right.id));
-    })
-    .slice(0, 3)
-    .map((row) => ({
-      id: row.id,
-      rating: row.rating,
-      traktId: row.media?.traktId || traktNumericId(row.id, kind) || null,
-    }));
+  const ratingConfidenceById = {};
+  ratedRows.forEach((row) => {
+    ratingConfidenceById[row.id] = {
+      confidence: Number(row.ratingConfidence) || 1,
+      ...(row.ratingConfidenceMeta || {}),
+    };
+  });
+
+  // Keep enough headroom so drama-skip still leaves distinctive genres (crime/fantasy/…).
+  // Multi-interest clusters from strongly liked titles (does not collapse tastes).
+  const interestClusters = buildInterestClusters(
+    ratedRows.filter((row) => row.genres.length),
+    { minRating: 7, limit: 4 }
+  );
+
+  // Diversified seeds for related-item expansion — cover distinct interests first.
+  const relatedLimit = relatedSeedLimitForProfile({ interestClusters });
+  const diversifiedSeedRows = selectDiversifiedSeeds(
+    ratedRows.filter((row) => row.genres.length),
+    { limit: relatedLimit, minRating: 7, clusters: interestClusters }
+  );
+  const topRatedSeeds = diversifiedSeedRows.map((row) => ({
+    id: row.id,
+    rating: row.rating,
+    traktId: row.media?.traktId || traktNumericId(row.id, kind) || null,
+    interestKey: interestClusters.find((cluster) => cluster.seedIds.includes(row.id))?.key || null,
+    subgenres: Array.isArray(row.subgenres) ? row.subgenres.slice() : [],
+  }));
+
+  // Snapshots for item-to-item similarity (Watchlist + Discover). No network.
+  const similaritySeeds = {
+    positive: ratedRows
+      .filter((row) => row.genres.length && row.rating >= 7)
+      .map((row) => ({
+        id: row.id,
+        rating: row.rating,
+        weight: Math.max(0, (row.rating - PREFERENCE_RATING_NEUTRAL) / 4.5)
+          * (Number(row.ratingConfidence) || 1),
+        genres: row.genres.slice(),
+        subgenres: Array.isArray(row.subgenres) ? row.subgenres.slice() : [],
+        overviewTokens: mediaOverviewTokens(row.media),
+        interestKey: interestClusters.find((cluster) => cluster.seedIds.includes(row.id))?.key
+          || null,
+      })),
+    negative: ratedRows
+      .filter((row) => row.genres.length && row.rating <= 4)
+      .map((row) => ({
+        id: row.id,
+        rating: row.rating,
+        weight: Math.max(0, (PREFERENCE_RATING_NEUTRAL - row.rating) / 4.5)
+          * (Number(row.ratingConfidence) || 1),
+        genres: row.genres.slice(),
+        subgenres: Array.isArray(row.subgenres) ? row.subgenres.slice() : [],
+        overviewTokens: mediaOverviewTokens(row.media),
+      })),
+  };
+  const similarityIndex = prepareSimilarityIndex(similaritySeeds);
 
   return {
     ready,
@@ -535,15 +784,21 @@ export function buildPreferenceProfile(state, {
     ratedShowCount: kind === 'show' ? ratedCount : 0,
     ratedWithGenresCount,
     historyWithGenresCount,
+    ratingConfidenceById,
     genreAffinity,
     genreCounts,
     pairAffinity,
+    subgenreAffinity,
+    subgenreCounts,
     weakGenreAffinity,
     weakById,
     weakContributionCount: weakRaw.length,
     weakScale,
     topPositiveGenres,
     topRatedSeeds,
+    interestClusters,
+    similaritySeeds,
+    similarityIndex,
     favoriteMovieIds: kind === 'movie' ? favorites : [],
     favoriteShowIds: kind === 'show' ? favorites : [],
   };
@@ -555,6 +810,71 @@ export function genreSpecificityWeight(genre, profile) {
     return 1;
   }
   return 1 / (1 + (count - 1) * PREFERENCE_SPECIFICITY_SLOPE);
+}
+
+/**
+ * Preference-side evidence confidence for pair/cluster boosts (V4.7).
+ * When the candidate has thematic subgenres, compare them to positive seeds
+ * that support the rewarded genre pair (or any positive seed if pair unknown).
+ * Missing candidate subgenres → 1. Seeds without subgenres are skipped.
+ */
+export function preferenceSubgenreEvidenceFactor(candidateSubgenres, profile, bestPairKey = null) {
+  const subs = Array.isArray(candidateSubgenres) ? candidateSubgenres : [];
+  if (!subs.length) {
+    return 1;
+  }
+  const candidateSet = new Set(subs.map((value) => normalizeGenre(value)).filter(Boolean));
+  if (!candidateSet.size) {
+    return 1;
+  }
+  const positive = Array.isArray(profile?.similaritySeeds?.positive)
+    ? profile.similaritySeeds.positive
+    : [];
+  const pairParts = bestPairKey ? parseGenrePairKey(bestPairKey) : null;
+  let bestJaccard = 0;
+  let compared = 0;
+  positive.forEach((seed) => {
+    const seedSubs = Array.isArray(seed?.subgenres)
+      ? seed.subgenres.map((value) => normalizeGenre(value)).filter(Boolean)
+      : [];
+    if (!seedSubs.length) {
+      return;
+    }
+    if (pairParts && pairParts.length === 2) {
+      const seedGenres = new Set(
+        (Array.isArray(seed.genres) ? seed.genres : [])
+          .map((value) => normalizeGenre(value))
+          .filter(Boolean)
+      );
+      if (!seedGenres.has(pairParts[0]) || !seedGenres.has(pairParts[1])) {
+        return;
+      }
+    }
+    compared += 1;
+    let intersection = 0;
+    seedSubs.forEach((sub) => {
+      if (candidateSet.has(sub)) {
+        intersection += 1;
+      }
+    });
+    const union = candidateSet.size + seedSubs.length - intersection;
+    const jaccard = union ? intersection / union : 0;
+    if (jaccard > bestJaccard) {
+      bestJaccard = jaccard;
+    }
+  });
+  if (!compared) {
+    return 1;
+  }
+  return subgenreEvidenceFactor(bestJaccard);
+}
+
+export function subgenreSpecificityWeight(subgenre, profile) {
+  const count = Number(profile?.subgenreCounts?.[subgenre]) || 0;
+  if (count <= 1) {
+    return 1;
+  }
+  return 1 / (1 + (count - 1) * PREFERENCE_SUBGENRE_SPECIFICITY_SLOPE);
 }
 
 export function effectiveGenreAffinity(genre, profile, affinityMap = null) {
@@ -584,31 +904,140 @@ export function scoringAffinityMap(profile, candidateId = null) {
 }
 
 /**
- * Score one media candidate against a preference profile.
- * V3: V2 scoring + self-reinforcement exclusion for the candidate's weak contribution.
- * Missing genres → neutral 0. Does not mutate inputs.
+ * Preference relevance with explainable parts (same numeric score as before).
+ * Does not change ranking math — only exposes component contributions for diagnostics.
  */
-export function scoreCandidate(media, profile, { id = null } = {}) {
+export function scoreCandidatePreferenceBreakdown(media, profile, {
+  id = null,
+  candidateIndex = null,
+} = {}) {
+  const empty = {
+    score: 0,
+    genres: [],
+    subgenres: [],
+    effectiveByGenre: {},
+    positiveBlend: 0,
+    negativeContribution: 0,
+    bestPairKey: null,
+    bestPairWeighted: 0,
+    pairContribution: 0,
+    subgenreContribution: 0,
+    bestSubgenre: null,
+    clusterContribution: 0,
+    coverageContribution: 0,
+    broadOnlyPenalty: 0,
+    favoriteBoost: 0,
+  };
   if (!profile?.ready) {
-    return 0;
+    return empty;
   }
   const candidateId = id != null ? String(id) : String(media?.id || '');
   const affinityMap = scoringAffinityMap(profile, candidateId);
-  const genres = mediaGenres(media);
+  const genres = candidateIndex?.genres || mediaGenres(media);
   let score = 0;
+  let positiveBlend = 0;
+  let negativeContribution = 0;
+  let bestPairKey = null;
+  let bestPairWeighted = 0;
+  let pairContribution = 0;
+  let subgenreContribution = 0;
+  let bestSubgenre = null;
+  let clusterContribution = 0;
+  let coverageContribution = 0;
+  let broadOnlyPenalty = 0;
+  let favoriteBoost = 0;
+  let evidenceFactor = 1;
+  let multiFacetFactor = 1;
+  let focusFactor = 1;
+  const effectiveByGenre = {};
+  const subgenres = candidateIndex?.subgenres || mediaSubgenres(media);
+  const genreSet = candidateIndex?.genreSet || new Set(genres);
+  const subgenreSet = candidateIndex?.subgenreSet || new Set(subgenres);
+  // V4.9: concentrated subgenre focus agreement (missing candidate subs → 1;
+  // strong distinctive genre hits use a soft floor when sub lexicons differ).
+  focusFactor = subgenreFocusFactor(profile, subgenres, genres);
+  // V4.8: among genre-overlapping positive seeds, keep the best multi-facet
+  // confidence (pure specialty seeds can still fully endorse; comedy+crime-only
+  // profiles dampen specialty-only candidates).
+  const positiveSeeds = Array.isArray(profile?.similarityIndex?.positive)
+    ? profile.similarityIndex.positive
+    : [];
+  if (positiveSeeds.length && genreSet.size) {
+    let bestFacet = null;
+    positiveSeeds.forEach((seed) => {
+      const seedGenres = seed.genreSet || new Set();
+      let shares = false;
+      seedGenres.forEach((genre) => {
+        if (genreSet.has(genre)) {
+          shares = true;
+        }
+      });
+      if (!shares) {
+        return;
+      }
+      const factor = multiFacetEvidenceFactor(seed, genreSet, subgenreSet);
+      if (bestFacet == null || factor > bestFacet) {
+        bestFacet = factor;
+      }
+    });
+    if (bestFacet != null) {
+      multiFacetFactor = bestFacet;
+    }
+  }
   if (genres.length) {
     const effective = genres.map((genre) => effectiveGenreAffinity(genre, profile, affinityMap));
-    const positives = effective.filter((value) => value > 0);
-    const negatives = effective.filter((value) => value < 0);
-    // Do not dilute strong positives by averaging in zero-affinity filler genres.
-    if (positives.length) {
-      score += mean(positives);
+    genres.forEach((genre, index) => {
+      effectiveByGenre[genre] = Number(Number(effective[index]).toFixed(6));
+    });
+    // V4.9: when a candidate's only positive hits are soft-broad
+    // (drama/action/comedy/adventure/animation), discount them so adventure-only
+    // fantasy cannot dominate a family profile. If the candidate also matches a
+    // distinctive positive (crime/scifi/family/…), keep full soft-broad credit —
+    // otherwise comedy+crime titles are unfairly weakened vs pure crime.
+    const discountSoftBroad = !(typeof globalThis !== 'undefined'
+      && globalThis.__SEENZO_DISABLE_SOFT_BROAD_POSITIVE__);
+    let hasDistinctivePositive = false;
+    genres.forEach((genre, index) => {
+      if (effective[index] > 0 && !PREFERENCE_SOFT_BROAD_GENRES.has(genre)) {
+        hasDistinctivePositive = true;
+      }
+    });
+    const positiveWeighted = [];
+    genres.forEach((genre, index) => {
+      const value = effective[index];
+      if (!(value > 0)) {
+        return;
+      }
+      const softOnly = discountSoftBroad
+        && PREFERENCE_SOFT_BROAD_GENRES.has(genre)
+        && !hasDistinctivePositive;
+      positiveWeighted.push(softOnly ? value * PREFERENCE_BROAD_PAIR_FACTOR : value);
+    });
+    // Zero-affinity filler genres are ignored; positives blend max+mean.
+    if (positiveWeighted.length) {
+      const maxPositive = Math.max(...positiveWeighted);
+      positiveBlend = (maxPositive * PREFERENCE_POSITIVE_MAX_WEIGHT
+        + mean(positiveWeighted) * PREFERENCE_POSITIVE_MEAN_WEIGHT)
+        * multiFacetFactor
+        * focusFactor;
+      score += positiveBlend;
     }
-    if (negatives.length) {
-      score += mean(negatives) * PREFERENCE_NEGATIVE_WEIGHT;
+    // Soft-broad negatives (e.g. animation from one disliked comedy) transfer weakly.
+    const softNegatives = [];
+    genres.forEach((genre, index) => {
+      const value = effective[index];
+      if (!(value < 0)) {
+        return;
+      }
+      softNegatives.push(
+        PREFERENCE_SOFT_BROAD_GENRES.has(genre) ? value * PREFERENCE_BROAD_PAIR_FACTOR : value
+      );
+    });
+    if (softNegatives.length) {
+      negativeContribution = mean(softNegatives) * PREFERENCE_NEGATIVE_WEIGHT;
+      score += negativeContribution;
     }
 
-    let bestPair = 0;
     for (let i = 0; i < genres.length; i += 1) {
       for (let j = i + 1; j < genres.length; j += 1) {
         const pair = genrePairKey(genres[i], genres[j]);
@@ -616,13 +1045,119 @@ export function scoreCandidate(media, profile, { id = null } = {}) {
           continue;
         }
         const pairScore = Number(profile.pairAffinity?.[pair]) || 0;
-        if (pairScore > bestPair) {
-          bestPair = pairScore;
+        if (pairScore <= 0) {
+          continue;
+        }
+        const parts = parseGenrePairKey(pair) || [];
+        let broadFactor = 1;
+        parts.forEach((genre) => {
+          // Pairs: only ultra-broad drama/action/comedy — keep adventure|fantasy
+          // (and similar) strong for multi-interest fantasy users.
+          if (RELEVANCE_BROAD_GENRES.has(genre)) {
+            broadFactor *= PREFERENCE_BROAD_PAIR_FACTOR;
+          }
+        });
+        const weighted = pairScore * broadFactor;
+        if (weighted > bestPairWeighted) {
+          bestPairWeighted = weighted;
+          bestPairKey = pair;
         }
       }
     }
-    if (bestPair > 0) {
-      score += bestPair * PREFERENCE_PAIR_BOOST;
+    // Soft positive subgenre credit only — missing subgenres never penalize.
+    if (subgenres.length && profile.subgenreAffinity) {
+      let bestSub = 0;
+      let bestSubKey = null;
+      subgenres.forEach((sub) => {
+        const raw = Number(profile.subgenreAffinity[sub]) || 0;
+        if (!(raw > 0)) {
+          return;
+        }
+        const weighted = raw * subgenreSpecificityWeight(sub, profile);
+        if (weighted > bestSub) {
+          bestSub = weighted;
+          bestSubKey = sub;
+        }
+      });
+      if (bestSub > 0) {
+        subgenreContribution = bestSub * PREFERENCE_SUBGENRE_BOOST;
+        bestSubgenre = bestSubKey;
+        score += subgenreContribution;
+      }
+    }
+
+    // V4.7: dampen pair/cluster boosts when candidate has subgenres but weak
+    // overlap with seeds that support the rewarded genre pair.
+    // V4.8: multi-facet tone confidence. V4.9: subgenre focus agreement.
+    evidenceFactor = preferenceSubgenreEvidenceFactor(subgenres, profile, bestPairKey)
+      * multiFacetFactor
+      * focusFactor;
+
+    if (bestPairWeighted > 0) {
+      pairContribution = bestPairWeighted * PREFERENCE_PAIR_BOOST * evidenceFactor;
+      score += pairContribution;
+    }
+
+    // Multi-interest: coverage-weighted cluster match (partial tag hits count less).
+    const clusters = Array.isArray(profile.interestClusters) ? profile.interestClusters : [];
+    if (clusters.length) {
+      const clusterScores = [];
+      clusters.forEach((cluster) => {
+        const focus = Array.isArray(cluster.distinctive) && cluster.distinctive.length
+          ? cluster.distinctive
+          : (cluster.genres || []).filter((genre) => !RELEVANCE_BROAD_GENRES.has(genre));
+        if (!focus.length) {
+          return;
+        }
+        const matched = focus.filter((genre) => genreSet.has(genre));
+        if (!matched.length) {
+          return;
+        }
+        const coverage = matched.length / focus.length;
+        const hitAffinity = mean(matched
+          .map((genre) => effectiveGenreAffinity(genre, profile, affinityMap))
+          .filter((value) => value > 0));
+        if (hitAffinity > 0) {
+          clusterScores.push(hitAffinity * coverage);
+        }
+      });
+      clusterScores.sort((left, right) => right - left);
+      if (clusterScores.length) {
+        // Primary cluster full credit; second interest gets a smaller share.
+        const multi = clusterScores[0] + (clusterScores[1] || 0) * 0.4;
+        clusterContribution = multi * PREFERENCE_CLUSTER_MATCH_BOOST * evidenceFactor;
+        score += clusterContribution;
+      }
+    }
+
+    // Distinctive genre coverage: reward matching the user's non-broad tastes;
+    // soft-penalize broad-only hits when the user has distinctive positives.
+    const topDistinctive = (Array.isArray(profile.topPositiveGenres) ? profile.topPositiveGenres : [])
+      .filter((genre) => !PREFERENCE_SOFT_BROAD_GENRES.has(genre))
+      .slice(0, 3);
+    if (topDistinctive.length) {
+      const matchedDistinctive = topDistinctive.filter((genre) => genreSet.has(genre));
+      if (matchedDistinctive.length) {
+        const coverage = matchedDistinctive.length / topDistinctive.length;
+        const hitMean = mean(matchedDistinctive
+          .map((genre) => effectiveGenreAffinity(genre, profile, affinityMap))
+          .filter((value) => value > 0));
+        if (hitMean > 0) {
+          coverageContribution = hitMean * coverage * PREFERENCE_DISTINCTIVE_COVERAGE_BOOST * focusFactor;
+          score += coverageContribution;
+        }
+      } else if (positiveWeighted.length) {
+        broadOnlyPenalty = PREFERENCE_BROAD_ONLY_PENALTY;
+        score -= broadOnlyPenalty;
+        // V4.9: soft-broad-only hits must not outrank distinctive-genre matches
+        // via incidental subgenre overlap (e.g. sitcom on adult animation when
+        // the user's top distinctive taste is family).
+        if (subgenreContribution > 0) {
+          const damp = subgenreContribution * (1 - PREFERENCE_BROAD_PAIR_FACTOR);
+          subgenreContribution -= damp;
+          score -= damp;
+        }
+      }
     }
   }
   const favoriteIds = [
@@ -630,41 +1165,209 @@ export function scoreCandidate(media, profile, { id = null } = {}) {
     ...(Array.isArray(profile.favoriteShowIds) ? profile.favoriteShowIds : []),
   ];
   if (candidateId && favoriteIds.includes(candidateId)) {
-    score += PREFERENCE_FAVORITE_CANDIDATE_BOOST;
+    favoriteBoost = PREFERENCE_FAVORITE_CANDIDATE_BOOST;
+    score += favoriteBoost;
   }
-  return score;
+  return {
+    score,
+    genres: genres.slice(),
+    subgenres: subgenres.slice(),
+    effectiveByGenre,
+    positiveBlend,
+    negativeContribution,
+    bestPairKey,
+    bestPairWeighted,
+    pairContribution,
+    subgenreContribution,
+    bestSubgenre,
+    clusterContribution,
+    coverageContribution,
+    broadOnlyPenalty,
+    favoriteBoost,
+    evidenceFactor,
+    multiFacetFactor,
+    focusFactor,
+  };
 }
 
 /**
- * Rank candidates without mutating the input array or items.
- * For You uses score desc → title asc → id asc when profile.ready; otherwise title/id.
+ * Preference relevance (genre/pair/favorites + weak self-guard + cluster match).
+ * Positive genres use max/mean blend to reduce multi-tag dilution.
  */
-export function rankCandidates(items, {
+export function scoreCandidatePreference(media, profile, options = {}) {
+  return scoreCandidatePreferenceBreakdown(media, profile, options).score;
+}
+
+/**
+ * Explainable V4 score: preference + bounded item similarity.
+ * Missing similarity seeds / metadata → preference-only fallback.
+ */
+export function scoreCandidateBreakdown(media, profile, {
+  id = null,
+  relatedNeighborIds = null,
+  similarityWeights = null,
+  preferenceOnly = false,
+  candidateIndex = null,
+  semanticWeight = SEMANTIC_SCORE_WEIGHT,
+  disableSemantic = false,
+} = {}) {
+  const index = candidateIndex || (media ? prepareCandidateIndex(media) : null);
+  const preferenceParts = scoreCandidatePreferenceBreakdown(media, profile, {
+    id,
+    candidateIndex: index,
+  });
+  const preference = preferenceParts.score;
+
+  let similarity = 0;
+  let similarityParts = null;
+  if (!preferenceOnly && profile?.ready) {
+    const sim = scoreItemSimilarity(media, profile, {
+      id,
+      relatedNeighborIds,
+      weights: similarityWeights || RELEVANCE_V4_WEIGHTS,
+      candidateIndex: index,
+    });
+    similarity = Number(sim?.delta) || 0;
+    // V4.9: same subgenre-focus confidence as preference (missing subs → 1).
+    const focus = Number(preferenceParts.focusFactor);
+    if (Number.isFinite(focus) && focus > 0 && focus < 1) {
+      similarity *= focus;
+    }
+    // Soft-broad-only candidates (already broad-only penalized) get weaker
+    // item-similarity so animation|comedy neighbors cannot bury distinctive hits.
+    if ((Number(preferenceParts.broadOnlyPenalty) || 0) > 0) {
+      similarity *= PREFERENCE_BROAD_PAIR_FACTOR;
+    }
+    if (RELEVANCE_V4_SIM_WEIGHT !== 1) {
+      similarity *= RELEVANCE_V4_SIM_WEIGHT;
+    }
+    similarityParts = sim;
+  }
+
+  let semantic = 0;
+  let semanticParts = null;
+  const effectiveSemanticWeight = disableSemantic
+    ? 0
+    : (semanticWeight == null ? SEMANTIC_SCORE_WEIGHT : Number(semanticWeight) || 0);
+  if (effectiveSemanticWeight > 0 && profile?.ready) {
+    const sem = scoreSemanticAgainstSeeds(
+      id != null ? String(id) : String(media?.id || ''),
+      {
+        positiveSeeds: profile?.similaritySeeds?.positive || [],
+        negativeSeeds: profile?.similaritySeeds?.negative || [],
+        mediaKind: profile?.mediaKind || null,
+        weight: effectiveSemanticWeight,
+      }
+    );
+    semantic = Number(sem?.delta) || 0;
+    semanticParts = sem;
+  }
+
+  return {
+    total: preference + similarity + semantic,
+    preference,
+    similarity,
+    semantic,
+    weights: similarityWeights || RELEVANCE_V4_WEIGHTS,
+    preferenceParts,
+    similarityParts,
+    semanticParts,
+  };
+}
+
+export function scoreCandidate(media, profile, options = {}) {
+  return scoreCandidateBreakdown(media, profile, options).total;
+}
+
+/**
+ * Rank with score-once rows (V4.5).
+ * Primary sort remains capped total (preference + hard-capped similarity).
+ * Exact ties: title → id (stable). Uncapped sim.raw / soft-cap variants were
+ * benchmarked and rejected for crime/relevance regressions — see scripts/benchmark-scoring-v45.cjs.
+ * simRaw is still exposed for Match Score / diagnostics without affecting order.
+ */
+export function rankCandidatesDetailed(items, {
   profile = null,
   mode = WATCHLIST_SORT_TITLE,
   getId = (item) => item?.id,
   getTitle = (item) => item?.title || '',
   getMedia = (item) => item?.movie || item?.media || item,
+  relatedNeighborIds = null,
+  preferenceOnly = false,
+  similarityWeights = null,
+  disableSemantic = false,
+  semanticWeight = undefined,
 } = {}) {
   const list = Array.isArray(items) ? items.slice() : [];
   const useForYou = mode === WATCHLIST_SORT_FOR_YOU && Boolean(profile?.ready);
 
-  list.sort((left, right) => {
-    if (useForYou) {
-      const leftScore = scoreCandidate(getMedia(left), profile, { id: getId(left) });
-      const rightScore = scoreCandidate(getMedia(right), profile, { id: getId(right) });
-      if (leftScore !== rightScore) {
-        return rightScore > leftScore ? 1 : -1;
+  if (!useForYou) {
+    list.sort((left, right) => {
+      const byTitle = String(getTitle(left) || '').localeCompare(String(getTitle(right) || ''));
+      if (byTitle) {
+        return byTitle;
       }
+      return String(getId(left) || '').localeCompare(String(getId(right) || ''));
+    });
+    return list.map((item) => ({
+      item,
+      id: getId(item),
+      title: getTitle(item),
+      score: null,
+      simRaw: null,
+      breakdown: null,
+      media: getMedia(item),
+    }));
+  }
+
+  const scoreOpts = {
+    relatedNeighborIds,
+    preferenceOnly,
+    similarityWeights,
+    disableSemantic,
+    semanticWeight,
+  };
+  const scored = list.map((item) => {
+    const media = getMedia(item);
+    const id = getId(item);
+    const candidateIndex = prepareCandidateIndex(media);
+    const breakdown = scoreCandidateBreakdown(media, profile, {
+      id,
+      candidateIndex,
+      ...scoreOpts,
+    });
+    const simRaw = Number(breakdown?.similarityParts?.raw);
+    return {
+      item,
+      id,
+      title: getTitle(item),
+      media,
+      score: breakdown.total,
+      simRaw: Number.isFinite(simRaw) ? simRaw : Number(breakdown.similarity) || 0,
+      breakdown,
+    };
+  });
+
+  scored.sort((left, right) => {
+    if (left.score !== right.score) {
+      return right.score > left.score ? 1 : -1;
     }
-    const byTitle = String(getTitle(left) || '').localeCompare(String(getTitle(right) || ''));
+    const byTitle = String(left.title || '').localeCompare(String(right.title || ''));
     if (byTitle) {
       return byTitle;
     }
-    return String(getId(left) || '').localeCompare(String(getId(right) || ''));
+    return String(left.id || '').localeCompare(String(right.id || ''));
   });
 
-  return list;
+  return scored;
+}
+
+/**
+ * Rank candidates without mutating the input array or items.
+ * Score-once: compute scores before sort (V4.1+). For You uses score desc → title → id.
+ */
+export function rankCandidates(items, options = {}) {
+  return rankCandidatesDetailed(items, options).map((row) => row.item);
 }
 
 /**

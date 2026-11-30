@@ -4,7 +4,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useAuth } from '../auth/AuthContext';
 import { demoTracking } from '../data/demoTracking';
-import { rememberMovie, rememberShow, resolveMovie as getMovie, resolveShow as getShow } from '../data/mediaLibrary';
+import {
+  mediaLacksSubgenres,
+  rememberMovieBatch,
+  rememberShowBatch,
+  resolveMovie as getMovie,
+  resolveShow as getShow,
+} from '../data/mediaLibrary';
 import { startupLog } from '../diagnostics/startup';
 import { parseTraktMovieKey, parseTraktShowKey } from '../services/trakt/normalize';
 import { hydrateMovie, hydrateShow } from '../services/trakt/catalog';
@@ -81,6 +87,10 @@ import { nowWatchlistAddedAt } from './watchlistSort';
 
 const TrackingContext = createContext(null);
 const ACCOUNT_LOAD_TIMEOUT_MS = 15000;
+/** Cap Trakt full-detail refreshes per catalog pass (rated seeds first). */
+const SUBGENRE_SHOW_REFRESH_BUDGET = 8;
+/** Parity with shows — stale movie caches otherwise linger on genre-only scoring. */
+const SUBGENRE_MOVIE_REFRESH_BUDGET = 8;
 
 function withTimeout(promise, ms, code = 'timeout') {
   let timer;
@@ -116,28 +126,65 @@ function rehydrateCatalog(state) {
     ...Object.keys(state.showRatings || {}),
     ...Object.values(state.keptEpisodes || {}).map((episode) => episode.showId),
   ]);
+  const showJobs = [];
   showIds.forEach((id) => {
     const traktId = parseTraktShowKey(id);
-    if (!traktId || getShow(id)) {
+    if (!traktId) {
       return;
     }
-    hydrateShow(traktId).then((show) => {
-      if (show) {
-        rememberShow(show);
-      }
-    }).catch(() => {});
+    const existing = getShow(id);
+    if (!existing) {
+      showJobs.push({ traktId, priority: 0, id });
+      return;
+    }
+    // Stale local catalog (pre-V4.6) can be hydrated yet miss Trakt subgenres.
+    // Without a refresh, similarity stays on the V4.5 genre-only branch.
+    if (mediaLacksSubgenres(existing)) {
+      const rated = state.showRatings?.[id] != null
+        || (state.shows?.[id]?.rating != null);
+      showJobs.push({ traktId, priority: rated ? 1 : 2, id });
+    }
   });
+  const showRefreshJobs = showJobs
+    .sort((left, right) => left.priority - right.priority || String(left.id).localeCompare(String(right.id)))
+    .slice(0, SUBGENRE_SHOW_REFRESH_BUDGET);
+  // Collect hydrates then remember once — avoids N mediaRevision bumps that
+  // cancelled Discover pool fetches while the same poolKey early-returned.
+  Promise.all(
+    showRefreshJobs.map((job, index) => {
+      if (typeof __DEV__ !== 'undefined' && __DEV__ && index < 3) {
+        startupLog('subgenre_refresh', { mediaKind: 'show', traktId: job.traktId, priority: job.priority });
+      }
+      return hydrateShow(job.traktId).catch(() => null);
+    })
+  ).then((results) => {
+    rememberShowBatch(results.filter(Boolean));
+  }).catch(() => {});
+
+  const movieJobs = [];
   Object.keys(state.movies || {}).forEach((id) => {
     const traktId = parseTraktMovieKey(id);
-    if (!traktId || getMovie(id)) {
+    if (!traktId) {
       return;
     }
-    hydrateMovie(traktId).then((movie) => {
-      if (movie) {
-        rememberMovie(movie);
-      }
-    }).catch(() => {});
+    const existing = getMovie(id);
+    if (!existing) {
+      movieJobs.push({ traktId, priority: 0, id });
+      return;
+    }
+    if (mediaLacksSubgenres(existing)) {
+      const rated = state.movies?.[id]?.rating != null;
+      movieJobs.push({ traktId, priority: rated ? 1 : 2, id });
+    }
   });
+  const movieRefreshJobs = movieJobs
+    .sort((left, right) => left.priority - right.priority || String(left.id).localeCompare(String(right.id)))
+    .slice(0, SUBGENRE_MOVIE_REFRESH_BUDGET);
+  Promise.all(
+    movieRefreshJobs.map((job) => hydrateMovie(job.traktId).catch(() => null))
+  ).then((results) => {
+    rememberMovieBatch(results.filter(Boolean));
+  }).catch(() => {});
 }
 
 function emptyState() {

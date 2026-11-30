@@ -12,7 +12,7 @@ import RateChip from '../../components/ui/RateChip';
 import RatingSheet from '../../components/ui/RatingSheet';
 import { useAuth } from '../../auth/AuthContext';
 import { mediaGenreLabels, mediaSynopsis, mediaTitle } from '../../data/labels';
-import { rememberMovie, resolveMovie, useMediaRevision } from '../../data/mediaLibrary';
+import { mediaLacksSubgenres, rememberMovie, resolveMovie, useMediaRevision } from '../../data/mediaLibrary';
 import { hydrateMovie } from '../../services/trakt/catalog';
 import { parseTraktMovieKey } from '../../services/trakt/normalize';
 import { colors, radii, spacing, typography } from '../../theme';
@@ -31,7 +31,9 @@ export default function MovieDetailScreen() {
   const revision = useMediaRevision();
   const movie = resolveMovie(movieId);
   const traktId = parseTraktMovieKey(movieId);
-  const [remoteLoading, setRemoteLoading] = useState(Boolean(traktId) && !movie);
+  const [remoteLoading, setRemoteLoading] = useState(
+    Boolean(traktId) && (!movie || mediaLacksSubgenres(movie))
+  );
   const [remoteError, setRemoteError] = useState(null);
   const { t } = useTranslation();
   const navigation = useNavigation();
@@ -49,7 +51,10 @@ export default function MovieDetailScreen() {
   }, [movie, navigation, revision, t]);
 
   useEffect(() => {
-    if (!traktId || resolveMovie(movieId)) {
+    const existing = resolveMovie(movieId);
+    // Re-fetch when cache exists but lacks subgenres (parity with show detail
+    // waiting until hydrated) so preference/similarity can use V4.x evidence.
+    if (!traktId || (existing && !mediaLacksSubgenres(existing))) {
       return undefined;
     }
     let active = true;
@@ -60,12 +65,12 @@ export default function MovieDetailScreen() {
         }
         if (record) {
           rememberMovie(record);
-        } else {
+        } else if (!existing) {
           setRemoteError({ code: 'invalid' });
         }
       })
       .catch((requestError) => {
-        if (active) {
+        if (active && !existing) {
           setRemoteError(requestError);
         }
       })

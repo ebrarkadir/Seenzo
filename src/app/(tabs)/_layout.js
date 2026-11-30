@@ -1,8 +1,10 @@
+import { useEffect } from 'react';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { startupLog } from '../../diagnostics/startup';
 import { colors } from '../../theme';
 
 function TabBarIcon({ outlineName, filledName, color, size, focused }) {
@@ -13,6 +15,10 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 8);
+
+  useEffect(() => {
+    startupLog('tabs_layout_mounted');
+  }, []);
 
   return (
     <Tabs

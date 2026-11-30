@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Artwork from '../../services/artwork/Artwork';
 import { colors, radii, spacing, typography } from '../../theme';
 import BookmarkButton from './BookmarkButton';
+import MatchFitLabel from './MatchFitLabel';
 
 export function posterSize(windowWidth) {
   const gap = spacing.sm + 4;
@@ -30,6 +31,8 @@ export default function PosterTile({
   onBookmark,
   bookmarkLabel,
   bottomOverlay = null,
+  matchPercent = null,
+  matchAvailable = false,
 }) {
   return (
     <View style={{ width }}>
@@ -54,6 +57,12 @@ export default function PosterTile({
             </View>
           ) : null}
         </Pressable>
+        <MatchFitLabel
+          percent={matchPercent}
+          available={matchAvailable}
+          variant="capsule"
+          style={styles.matchCapsule}
+        />
         {bottomOverlay ? (
           <View pointerEvents="box-none" style={styles.bottomOverlaySlot}>
             {bottomOverlay}
@@ -155,6 +164,12 @@ const styles = StyleSheet.create({
     ...typography.label,
     color: colors.text,
   },
+  matchCapsule: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
+    zIndex: 2,
+  },
   bottomOverlaySlot: {
     position: 'absolute',
     left: 0,
@@ -165,5 +180,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: spacing.sm,
     right: spacing.sm,
+    zIndex: 3,
   },
 });

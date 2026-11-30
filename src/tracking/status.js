@@ -61,6 +61,45 @@ export function deriveShowStatus(show, entry, today = dateKey()) {
   return 'caughtUp';
 }
 
+/** Profile → My TV Shows: active/past tracking only — never Plan to Watch. */
+export const MY_TV_ARCHIVE_STATUSES = ['watching', 'caughtUp', 'completed', 'dropped'];
+
+export function isMyTvArchiveStatus(status) {
+  return MY_TV_ARCHIVE_STATUSES.includes(status);
+}
+
+/**
+ * Whether a tracked show belongs on Profile → My TV Shows.
+ * Uses deriveShowStatus (intent + released progress), not raw saved/intent alone.
+ */
+export function belongsInMyTvArchive(show, entry, today = dateKey()) {
+  return isMyTvArchiveStatus(deriveShowStatus(show, entry, today));
+}
+
+/**
+ * Unique show IDs eligible for Profile → My TV Shows (same rules as the archive list).
+ * Skips Plan to Watch, unresolved media, and duplicate keys.
+ */
+export function countMyTvArchiveShows(showsState, resolveShow, today = dateKey()) {
+  const seen = new Set();
+  let count = 0;
+  Object.entries(showsState || {}).forEach(([id, entry]) => {
+    const showId = String(id || '').trim();
+    if (!showId || seen.has(showId)) {
+      return;
+    }
+    seen.add(showId);
+    const show = typeof resolveShow === 'function' ? resolveShow(showId) : null;
+    if (!show) {
+      return;
+    }
+    if (belongsInMyTvArchive(show, entry, today)) {
+      count += 1;
+    }
+  });
+  return count;
+}
+
 export function getNextEpisode(show, entry, today = dateKey()) {
   const watched = new Set(entry?.watchedEpisodeIds || []);
   return releasedEpisodes(show, today).find((episode) => !watched.has(episode.id)) || null;

@@ -10,7 +10,7 @@ import { mediaTitle } from '../../data/labels';
 import { resolveShow, useMediaRevision } from '../../data/mediaLibrary';
 import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
-import { deriveShowStatus } from '../../tracking/status';
+import { belongsInMyTvArchive, deriveShowStatus } from '../../tracking/status';
 
 const FILTERS = ['all', 'watching', 'caughtUp', 'completed', 'dropped'];
 
@@ -28,6 +28,7 @@ export default function ShowArchiveScreen() {
       .map(([id, entry]) => ({ id, show: resolveShow(id), entry, status: null }))
       .filter((item) => item.show)
       .map((item) => ({ ...item, status: deriveShowStatus(item.show, item.entry) }))
+      .filter((item) => belongsInMyTvArchive(item.show, item.entry))
       .filter((item) => filter === 'all' || item.status === filter)
       .sort((a, b) => mediaTitle(t, a.show).localeCompare(mediaTitle(t, b.show)));
   }, [filter, revision, shows, t]);

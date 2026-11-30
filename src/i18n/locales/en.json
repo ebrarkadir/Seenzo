@@ -960,6 +960,14 @@
     "forYouNeedHistory": "Watch or rate a few more shows to personalize this list.",
     "forYouBasedOnHistory": "Ranked from your watching history. Ratings make this stronger."
   },
+  "match": {
+    "estimated": "{{percent}}% Match",
+    "estimatedA11y": "{{percent}} percent Seenzo match",
+    "badge": "{{percent}}% Match",
+    "badgeA11y": "{{percent}} percent Seenzo match. Personal fit from your ratings and watch history. Not a Trakt community rating.",
+    "explainer": "Seenzo’s personal fit score from your watch history and ratings. Not a likelihood you will like it.",
+    "learning": "Learning your preferences"
+  },
   "discover": {
     "search": "Search the catalog",
     "shows": "TV Shows",

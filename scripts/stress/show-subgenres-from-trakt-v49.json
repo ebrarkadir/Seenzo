@@ -1,0 +1,725 @@
+{
+  "generatedAt": "2026-11-30T00:47:53.736Z",
+  "matched": 38,
+  "catalogTargets": 36,
+  "misses": [],
+  "byId": {
+    "show-bb": {
+      "fixtureTitle": "Breaking Bad",
+      "title": "Breaking Bad",
+      "year": 2008,
+      "traktId": 1388,
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "psychological-thriller",
+        "psychological-drama",
+        "tragedy",
+        "neo-western",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-saul": {
+      "fixtureTitle": "Better Call Saul",
+      "title": "Better Call Saul",
+      "year": 2015,
+      "traktId": 59660,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "neo-noir",
+        "psychological-drama",
+        "tragedy",
+        "neo-western",
+        "legal-drama",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-ozark": {
+      "fixtureTitle": "Ozark",
+      "title": "Ozark",
+      "year": 2017,
+      "traktId": 119913,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-narcos": {
+      "fixtureTitle": "Narcos",
+      "title": "Narcos",
+      "year": 2015,
+      "traktId": 94630,
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "police-procedural",
+        "psychological-thriller",
+        "true-crime",
+        "docudrama",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-wire": {
+      "fixtureTitle": "The Wire",
+      "title": "The Wire",
+      "year": 2002,
+      "traktId": 1429,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "police-procedural",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-sopranos": {
+      "fixtureTitle": "The Sopranos",
+      "title": "The Sopranos",
+      "year": 1999,
+      "traktId": 1389,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "satire",
+        "gangster",
+        "mafia",
+        "organized-crime",
+        "epic",
+        "psychological-drama",
+        "football-soccer"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-ncis": {
+      "fixtureTitle": "NCIS",
+      "title": "NCIS",
+      "year": 2003,
+      "traktId": 4590,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "crime"
+      ],
+      "subgenres": [
+        "crime-investigation",
+        "police-procedural",
+        "psychological-thriller"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-got": {
+      "fixtureTitle": "Game of Thrones",
+      "title": "Game of Thrones",
+      "year": 2011,
+      "traktId": 1390,
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-hotd": {
+      "fixtureTitle": "House of the Dragon",
+      "title": "House of the Dragon",
+      "year": 2022,
+      "traktId": 154574,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "political-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-witcher": {
+      "fixtureTitle": "The Witcher",
+      "title": "The Witcher",
+      "year": 2019,
+      "traktId": 138163,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "monster",
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "one-man-army"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-wot": {
+      "fixtureTitle": "The Wheel of Time",
+      "title": "The Wheel of Time",
+      "year": 2021,
+      "traktId": 140100,
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "high-fantasy",
+        "quest"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-merlin": {
+      "fixtureTitle": "Merlin",
+      "title": "Merlin",
+      "year": 2008,
+      "traktId": 7184,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "supernatural",
+        "sword-and-sorcery",
+        "mythology",
+        "epic"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-expanse": {
+      "fixtureTitle": "The Expanse",
+      "title": "The Expanse",
+      "year": 2015,
+      "traktId": 77199,
+      "genres": [
+        "fantasy",
+        "science-fiction",
+        "mystery",
+        "drama"
+      ],
+      "subgenres": [
+        "dystopia",
+        "space-opera",
+        "space-travel",
+        "political-thriller"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-bsg": {
+      "fixtureTitle": "Battlestar Galactica",
+      "title": "Battlestar Galactica",
+      "year": 2004,
+      "traktId": 1959,
+      "genres": [
+        "drama",
+        "fantasy",
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "epic",
+        "cyborg",
+        "space-opera",
+        "space-travel",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-westworld": {
+      "fixtureTitle": "Westworld",
+      "title": "Westworld",
+      "year": 2016,
+      "traktId": 99718,
+      "genres": [
+        "western",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "epic",
+        "psychological-drama",
+        "dystopia",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-dark": {
+      "fixtureTitle": "Dark",
+      "title": "Dark",
+      "year": 2017,
+      "traktId": 123775,
+      "genres": [
+        "drama",
+        "mystery",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "detective",
+        "time-travel",
+        "epic",
+        "murder-mystery",
+        "psychological-thriller",
+        "science-fiction",
+        "surreal",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-true": {
+      "fixtureTitle": "True Detective",
+      "title": "True Detective",
+      "year": 2014,
+      "traktId": 46375,
+      "genres": [
+        "drama",
+        "mystery"
+      ],
+      "subgenres": [
+        "detective",
+        "neo-noir",
+        "serial-killer",
+        "crime-investigation",
+        "murder-mystery",
+        "police-procedural",
+        "psychological-thriller",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-mindhunter": {
+      "fixtureTitle": "Mindhunter",
+      "title": "Mindhunter",
+      "year": 2017,
+      "traktId": 116965,
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "crime-investigation",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer",
+        "true-crime",
+        "prison"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-er": {
+      "fixtureTitle": "ER",
+      "title": "ER",
+      "year": 1994,
+      "traktId": 4564,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "medical-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-office": {
+      "fixtureTitle": "The Office",
+      "title": "The Office",
+      "year": 2005,
+      "traktId": 2302,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "mockumentary",
+        "satire",
+        "sitcom",
+        "workplace-comedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-succession": {
+      "fixtureTitle": "Succession",
+      "title": "Succession",
+      "year": 2018,
+      "traktId": 125479,
+      "genres": [
+        "drama",
+        "comedy"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "satire",
+        "epic",
+        "tragedy",
+        "workplace"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-bear": {
+      "fixtureTitle": "The Bear",
+      "title": "The Bear",
+      "year": 2022,
+      "traktId": 189717,
+      "genres": [
+        "drama",
+        "comedy"
+      ],
+      "subgenres": [
+        "psychological-drama",
+        "workplace"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-stranger": {
+      "fixtureTitle": "Stranger Things",
+      "title": "Stranger Things",
+      "year": 2016,
+      "traktId": 104439,
+      "genres": [
+        "fantasy",
+        "science-fiction",
+        "mystery",
+        "action",
+        "adventure",
+        "horror"
+      ],
+      "subgenres": [
+        "monster",
+        "supernatural",
+        "coming-of-age",
+        "halloween",
+        "teen-drama",
+        "epic",
+        "dark-fantasy",
+        "supernatural-horror",
+        "teen-horror",
+        "political-thriller",
+        "teen-fantasy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-walking": {
+      "fixtureTitle": "The Walking Dead",
+      "title": "The Walking Dead",
+      "year": 2010,
+      "traktId": 1393,
+      "genres": [
+        "drama",
+        "adventure",
+        "horror",
+        "thriller",
+        "action"
+      ],
+      "subgenres": [
+        "survival",
+        "zombie",
+        "post-apocalyptic-future",
+        "gore",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-rick": {
+      "fixtureTitle": "Rick and Morty",
+      "title": "Rick and Morty",
+      "year": 2013,
+      "traktId": 69829,
+      "genres": [
+        "animation",
+        "comedy",
+        "fantasy",
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "time-travel",
+        "adult-animation",
+        "sitcom",
+        "alien-invasion",
+        "space-opera",
+        "buddy-comedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-bojack": {
+      "fixtureTitle": "BoJack Horseman",
+      "title": "BoJack Horseman",
+      "year": 2014,
+      "traktId": 60730,
+      "genres": [
+        "animation",
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "adult-animation",
+        "adult-humor",
+        "satire",
+        "sitcom",
+        "dark-comedy",
+        "psychological-drama",
+        "show-business"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-crown": {
+      "fixtureTitle": "The Crown",
+      "title": "The Crown",
+      "year": 2016,
+      "traktId": 104578,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "historical-epic",
+        "psychological-drama",
+        "political-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-bridgerton": {
+      "fixtureTitle": "Bridgerton",
+      "title": "Bridgerton",
+      "year": 2020,
+      "traktId": 157479,
+      "genres": [
+        "drama",
+        "romance"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "romcom",
+        "teen-romance",
+        "alternate-history"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-yellowstone": {
+      "fixtureTitle": "Yellowstone",
+      "title": "Yellowstone",
+      "year": 2018,
+      "traktId": 126995,
+      "genres": [
+        "drama",
+        "western"
+      ],
+      "subgenres": [
+        "epic",
+        "family-drama",
+        "neo-western"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-1883": {
+      "fixtureTitle": "1883",
+      "title": "1883",
+      "year": 2021,
+      "traktId": 173337,
+      "genres": [
+        "drama",
+        "western"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "family-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-landman": {
+      "fixtureTitle": "Landman",
+      "title": "Landman",
+      "year": 2024,
+      "traktId": 174314,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "neo-western"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-gilded": {
+      "fixtureTitle": "The Gilded Age",
+      "title": "The Gilded Age",
+      "year": 2022,
+      "traktId": 152207,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-fg": {
+      "fixtureTitle": "Family Guy",
+      "title": "Family Guy",
+      "year": 1999,
+      "traktId": 1425,
+      "genres": [
+        "animation",
+        "comedy"
+      ],
+      "subgenres": [
+        "adult-animation",
+        "adult-humor",
+        "parody",
+        "satire",
+        "sitcom",
+        "dark-comedy",
+        "screwball-comedy",
+        "hand-drawn-animation",
+        "farce"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "show-svu": {
+      "fixtureTitle": "Law & Order: Special Victims Unit",
+      "title": "Law & Order: Special Victims Unit",
+      "year": 1999,
+      "traktId": 2716,
+      "genres": [
+        "drama",
+        "crime",
+        "mystery"
+      ],
+      "subgenres": [
+        "detective",
+        "murder-mystery",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer"
+      ],
+      "provenance": "live_trakt_alias_query"
+    },
+    "show-rings": {
+      "fixtureTitle": "The Lord of the Rings: The Rings of Power",
+      "title": "The Lord of the Rings: The Rings of Power",
+      "year": 2022,
+      "traktId": 150900,
+      "genres": [
+        "fantasy",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "high-fantasy",
+        "political-thriller"
+      ],
+      "provenance": "live_trakt_alias_query"
+    },
+    "show-greys": {
+      "fixtureTitle": "Grey's Anatomy",
+      "title": "Grey's Anatomy",
+      "year": 2005,
+      "traktId": 1407,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "medical-drama",
+        "soap-opera",
+        "psychological-drama",
+        "workplace"
+      ],
+      "provenance": "live_trakt_alias_query"
+    },
+    "show-bluey": {
+      "fixtureTitle": "Bluey",
+      "title": "Bluey",
+      "year": 2018,
+      "traktId": 136999,
+      "genres": [
+        "animation",
+        "comedy",
+        "children",
+        "family"
+      ],
+      "subgenres": [
+        "cartoon",
+        "sitcom",
+        "hand-drawn-animation"
+      ],
+      "provenance": "live_trakt_alias_query"
+    },
+    "show-avatar": {
+      "fixtureTitle": "Avatar: The Last Airbender",
+      "title": "Avatar: The Last Airbender",
+      "year": 2005,
+      "traktId": 245,
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "animation"
+      ],
+      "subgenres": [
+        "magic",
+        "martial-arts",
+        "supernatural",
+        "epic",
+        "quest",
+        "hand-drawn-animation",
+        "teen-fantasy"
+      ],
+      "provenance": "live_trakt_alias_query"
+    }
+  }
+}

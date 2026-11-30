@@ -1,0 +1,505 @@
+{
+  "provenance": "Editorial genres; not live Android pool",
+  "engine": 4.3,
+  "profile": {
+    "topPositiveGenres": [
+      "adventure",
+      "fantasy",
+      "action"
+    ],
+    "genreAffinity": {
+      "drama": -0.33333333333333337,
+      "fantasy": 0.55,
+      "adventure": 0.55,
+      "action": 0.3125,
+      "crime": -0.7291666666666667,
+      "thriller": -0.3888888888888889,
+      "animation": -0.5833333333333334,
+      "comedy": -0.5833333333333334
+    },
+    "pairAffinity": {
+      "drama|fantasy": 2.111111111111111,
+      "adventure|drama": 2.111111111111111,
+      "adventure|fantasy": 2.111111111111111,
+      "action|drama": 1.4285714285714286,
+      "action|fantasy": 1.4285714285714286,
+      "action|adventure": 1.4285714285714286,
+      "crime|drama": -2,
+      "crime|thriller": -1.4,
+      "drama|thriller": -1.4,
+      "animation|comedy": -1.4
+    },
+    "clusters": [
+      {
+        "key": "pair:adventure|fantasy",
+        "seedIds": [
+          "got",
+          "hotd",
+          "rop"
+        ],
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "distinctive": [
+          "fantasy",
+          "adventure"
+        ],
+        "strength": 9.5,
+        "bestRating": 10
+      }
+    ],
+    "seeds": [
+      {
+        "id": "got",
+        "rating": 10,
+        "traktId": "1390",
+        "interestKey": "pair:adventure|fantasy"
+      },
+      {
+        "id": "hotd",
+        "rating": 9,
+        "traktId": "185385",
+        "interestKey": "pair:adventure|fantasy"
+      },
+      {
+        "id": "rop",
+        "rating": 7,
+        "traktId": "158735",
+        "interestKey": "pair:adventure|fantasy"
+      }
+    ],
+    "genrePool": [
+      "fantasy"
+    ]
+  },
+  "discoverObservedScores": [
+    {
+      "id": "merlin",
+      "title": "Merlin",
+      "genres": [
+        "fantasy",
+        "adventure",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "live-action fantasy"
+    },
+    {
+      "id": "frieren",
+      "title": "Frieren: Beyond Journey's End",
+      "genres": [
+        "anime",
+        "fantasy",
+        "adventure",
+        "drama",
+        "action"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": true,
+        "scifi": false
+      },
+      "total": 1.5759,
+      "preference": 1.1259,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "anime fantasy"
+    },
+    {
+      "id": "onepiece",
+      "title": "ONE PIECE (2023)",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5759,
+      "preference": 1.1259,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "live-action adaptation"
+    },
+    {
+      "id": "starfleet",
+      "title": "Star Trek: Starfleet Academy",
+      "genres": [
+        "sciencefiction",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": false,
+        "anime": false,
+        "scifi": true
+      },
+      "total": 0.8221,
+      "preference": 0.5498,
+      "similarity": 0.2722,
+      "semantic": 0,
+      "note": "scifi — no fantasy"
+    },
+    {
+      "id": "knight",
+      "title": "A Knight of the Seven Kingdoms",
+      "genres": [
+        "fantasy",
+        "drama",
+        "adventure"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "GoT universe"
+    },
+    {
+      "id": "fallout",
+      "title": "Fallout",
+      "genres": [
+        "sciencefiction",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": false,
+        "anime": false,
+        "scifi": true
+      },
+      "total": 0.8221,
+      "preference": 0.5498,
+      "similarity": 0.2722,
+      "semantic": 0,
+      "note": "scifi — no fantasy"
+    },
+    {
+      "id": "hdm",
+      "title": "His Dark Materials",
+      "genres": [
+        "fantasy",
+        "adventure",
+        "drama",
+        "family"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "live-action fantasy"
+    },
+    {
+      "id": "monarch",
+      "title": "Monarch: Legacy of Monsters",
+      "genres": [
+        "sciencefiction",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": false,
+        "anime": false,
+        "scifi": true
+      },
+      "total": 0.8221,
+      "preference": 0.5498,
+      "similarity": 0.2722,
+      "semantic": 0,
+      "note": "scifi/kaiju"
+    },
+    {
+      "id": "pendragon",
+      "title": "The Pendragon Cycle",
+      "genres": [
+        "fantasy",
+        "drama",
+        "adventure"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "Arthurian fantasy"
+    },
+    {
+      "id": "winterking",
+      "title": "The Winter King",
+      "genres": [
+        "drama",
+        "fantasy",
+        "adventure",
+        "war"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "Arthurian fantasy"
+    },
+    {
+      "id": "bloodorigin",
+      "title": "The Witcher: Blood Origin",
+      "genres": [
+        "fantasy",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5759,
+      "preference": 1.1259,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "Witcher universe"
+    },
+    {
+      "id": "blackclover",
+      "title": "Black Clover",
+      "genres": [
+        "anime",
+        "animation",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": true,
+        "scifi": false
+      },
+      "total": 1.2543,
+      "preference": 0.9805,
+      "similarity": 0.2738,
+      "semantic": 0,
+      "note": "anime fantasy"
+    },
+    {
+      "id": "daemons",
+      "title": "Daemons of the Shadow Realm",
+      "genres": [
+        "anime",
+        "fantasy",
+        "adventure",
+        "action"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": true,
+        "scifi": false
+      },
+      "total": 1.607,
+      "preference": 1.157,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "anime fantasy"
+    },
+    {
+      "id": "avatar",
+      "title": "Avatar: The Last Airbender (2024)",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "family"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.607,
+      "preference": 1.157,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "live-action adaptation"
+    },
+    {
+      "id": "jojo",
+      "title": "JoJo's Bizarre Adventure",
+      "genres": [
+        "anime",
+        "animation",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": true,
+        "scifi": false
+      },
+      "total": 1.2543,
+      "preference": 0.9805,
+      "similarity": 0.2738,
+      "semantic": 0,
+      "note": "anime fantasy"
+    },
+    {
+      "id": "maul",
+      "title": "Star Wars: Maul – Shadow Lord",
+      "genres": [
+        "sciencefiction",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": true
+      },
+      "total": 1.607,
+      "preference": 1.157,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": "scifi+fantasy hybrid"
+    }
+  ],
+  "discoverRerank": [
+    "avatar",
+    "daemons",
+    "maul",
+    "knight",
+    "hdm",
+    "merlin",
+    "pendragon",
+    "winterking",
+    "frieren",
+    "onepiece",
+    "bloodorigin",
+    "blackclover",
+    "jojo",
+    "fallout",
+    "monarch",
+    "starfleet"
+  ],
+  "watchlist": [
+    {
+      "id": "percy",
+      "title": "Percy Jackson and the Olympians",
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "family"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.607,
+      "preference": 1.157,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": ""
+    },
+    {
+      "id": "sab",
+      "title": "Shadow and Bone",
+      "genres": [
+        "drama",
+        "fantasy",
+        "action",
+        "adventure"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5759,
+      "preference": 1.1259,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": ""
+    },
+    {
+      "id": "wot",
+      "title": "The Wheel of Time",
+      "genres": [
+        "drama",
+        "fantasy",
+        "adventure"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5863,
+      "preference": 1.1363,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": ""
+    },
+    {
+      "id": "witcher",
+      "title": "The Witcher",
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "flags": {
+        "fantasy": true,
+        "anime": false,
+        "scifi": false
+      },
+      "total": 1.5759,
+      "preference": 1.1259,
+      "similarity": 0.45,
+      "semantic": 0,
+      "note": ""
+    }
+  ],
+  "watchlistRank": [
+    "percy",
+    "wot",
+    "sab",
+    "witcher"
+  ]
+}

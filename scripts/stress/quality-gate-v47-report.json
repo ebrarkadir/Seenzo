@@ -1,0 +1,1897 @@
+{
+  "engine": 4.9,
+  "provenance": "Editorial catalog + live_trakt movie/show subgenres (exact title; never invented).",
+  "metadataNote": "Stress catalog is editorial/synthetic Trakt-like genres. Evidence fixtures include subgenres. Not live Trakt payloads.",
+  "offlineMetricLimits": [
+    "No live user feedback — NDCG reflects editorial rubrics only.",
+    "HitRate@5=1 does not prove all recommendations are good.",
+    "Seed-in-candidate leakage inflates legacy baseline NDCG (documented).",
+    "Fair gate excludes seed IDs from candidates before scoring."
+  ],
+  "biasAudit": {
+    "seedLeakScenarioCount": 44,
+    "seedLeakExamples": [
+      {
+        "id": "m-scifi-contemplative",
+        "leaked": [
+          "movie-arrival",
+          "movie-ex",
+          "movie-her"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-scifi-spectacle",
+        "leaked": [
+          "movie-madmax",
+          "movie-matrix"
+        ],
+        "count": 2
+      },
+      {
+        "id": "m-scifi-dystopian",
+        "leaked": [
+          "movie-br",
+          "movie-matrix",
+          "movie-ex"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-scifi-space",
+        "leaked": [
+          "movie-interstellar",
+          "movie-gravity",
+          "movie-arrival"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-scifi-psych",
+        "leaked": [
+          "movie-ex",
+          "movie-br",
+          "movie-gg"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-psych-thriller",
+        "leaked": [
+          "movie-gg",
+          "movie-pr",
+          "movie-silence"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-crime-thriller",
+        "leaked": [
+          "movie-zodiac",
+          "movie-pr",
+          "movie-silence"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-crime-character",
+        "leaked": [
+          "movie-nc",
+          "movie-hr",
+          "movie-inbru"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-western-crime",
+        "leaked": [
+          "movie-nc",
+          "movie-hr",
+          "movie-unforgiven"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-western-trad",
+        "leaked": [
+          "movie-tombstone",
+          "movie-unforgiven",
+          "movie-raiders"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-crime-comedy",
+        "leaked": [
+          "movie-ko",
+          "movie-inbru",
+          "movie-hang"
+        ],
+        "count": 3
+      },
+      {
+        "id": "m-romcom",
+        "leaked": [
+          "movie-rc",
+          "movie-nb",
+          "movie-her"
+        ],
+        "count": 3
+      }
+    ],
+    "animationFamilyWithSeeds": {
+      "ndcg10": 0.9768,
+      "top": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-raiders",
+        "movie-madmax",
+        "movie-nb",
+        "movie-social"
+      ]
+    },
+    "animationFamilyWithoutSeeds": {
+      "ndcg10": 0.4307,
+      "top": [
+        "movie-madmax",
+        "movie-nb",
+        "movie-social",
+        "movie-dune",
+        "movie-rc",
+        "movie-ex"
+      ]
+    }
+  },
+  "fairGate": {
+    "scenarioCount": 50,
+    "movie": {
+      "name": "movies",
+      "count": 20,
+      "ready": 20,
+      "coldStart": 0,
+      "meanNdcg5": 0.6829,
+      "meanNdcg10": 0.7676,
+      "meanHit5": 1,
+      "meanMrr": 0.1667,
+      "totalHardNeg": 1,
+      "worst10": [
+        {
+          "id": "m-romcom",
+          "label": "Romantic Comedy",
+          "ndcg10": 0.2891,
+          "hardNeg": 0,
+          "top": [
+            "movie-ex",
+            "movie-madmax",
+            "movie-inbru",
+            "movie-social",
+            "movie-pr"
+          ]
+        },
+        {
+          "id": "m-dark-comedy",
+          "label": "Dark Comedy",
+          "ndcg10": 0.4307,
+          "hardNeg": 0,
+          "top": [
+            "movie-pr",
+            "movie-gg",
+            "movie-ex",
+            "movie-getout",
+            "movie-nc"
+          ]
+        },
+        {
+          "id": "m-animation-family",
+          "label": "Animation / Family",
+          "ndcg10": 0.4307,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-nb",
+            "movie-social",
+            "movie-dune",
+            "movie-rc"
+          ]
+        },
+        {
+          "id": "m-crime-comedy",
+          "label": "Crime Comedy",
+          "ndcg10": 0.4416,
+          "hardNeg": 0,
+          "top": [
+            "movie-pr",
+            "movie-zodiac",
+            "movie-nc",
+            "movie-gg",
+            "movie-parasite"
+          ]
+        },
+        {
+          "id": "m-fantasy-adv",
+          "label": "Fantasy / Adventure",
+          "ndcg10": 0.5,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-matrix",
+            "movie-raiders",
+            "movie-arrival",
+            "movie-ex"
+          ]
+        },
+        {
+          "id": "m-scifi-dystopian",
+          "label": "Cyberpunk / dystopian Sci-Fi",
+          "ndcg10": 0.672,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-alien",
+            "movie-her",
+            "movie-interstellar",
+            "movie-dune"
+          ]
+        },
+        {
+          "id": "m-psych-thriller",
+          "label": "Psychological Thriller",
+          "ndcg10": 0.7502,
+          "hardNeg": 0,
+          "top": [
+            "movie-nc",
+            "movie-getout",
+            "movie-zodiac",
+            "movie-ko",
+            "movie-hereditary"
+          ]
+        },
+        {
+          "id": "m-scifi-spectacle",
+          "label": "Action / spectacle Sci-Fi",
+          "ndcg10": 0.7679,
+          "hardNeg": 0,
+          "top": [
+            "movie-dune",
+            "movie-interstellar",
+            "movie-lotr",
+            "movie-br",
+            "movie-her"
+          ]
+        },
+        {
+          "id": "m-drama-broad",
+          "label": "Drama without strong genre specificity",
+          "ndcg10": 0.8316,
+          "hardNeg": 0,
+          "top": [
+            "movie-her",
+            "movie-gg",
+            "movie-rc",
+            "movie-ex",
+            "movie-pr"
+          ]
+        },
+        {
+          "id": "m-scifi-space",
+          "label": "Space exploration / hard Sci-Fi",
+          "ndcg10": 0.8397,
+          "hardNeg": 0,
+          "top": [
+            "movie-dune",
+            "movie-madmax",
+            "movie-her",
+            "movie-br",
+            "movie-alien"
+          ]
+        }
+      ]
+    },
+    "tv": {
+      "name": "tv",
+      "count": 30,
+      "ready": 30,
+      "coldStart": 0,
+      "meanNdcg5": 0.7797,
+      "meanNdcg10": 0.8242,
+      "meanHit5": 1,
+      "meanMrr": 0.5167,
+      "totalHardNeg": 2,
+      "worst10": [
+        {
+          "id": "t-adult-anim",
+          "label": "Animation / Adult Animation",
+          "ndcg10": 0.2641,
+          "hardNeg": 0,
+          "top": [
+            "show-expanse",
+            "show-stranger",
+            "show-succession",
+            "show-bear",
+            "show-bb"
+          ]
+        },
+        {
+          "id": "t-dark-comedy",
+          "label": "Dark Comedy",
+          "ndcg10": 0.3155,
+          "hardNeg": 0,
+          "top": [
+            "show-fg",
+            "show-greys",
+            "show-bb",
+            "show-crown",
+            "show-ozark"
+          ]
+        },
+        {
+          "id": "t-medical",
+          "label": "Medical Drama",
+          "ndcg10": 0.3155,
+          "hardNeg": 0,
+          "top": [
+            "show-bear",
+            "show-succession",
+            "show-ozark",
+            "show-bb",
+            "show-landman"
+          ]
+        },
+        {
+          "id": "t-procedural",
+          "label": "Episodic Police Procedural",
+          "ndcg10": 0.3562,
+          "hardNeg": 0,
+          "top": [
+            "show-mindhunter",
+            "show-true",
+            "show-wire",
+            "show-ozark",
+            "show-bb"
+          ]
+        },
+        {
+          "id": "t-psych-thriller",
+          "label": "Psychological Thriller",
+          "ndcg10": 0.5013,
+          "hardNeg": 0,
+          "top": [
+            "show-svu",
+            "show-ncis",
+            "show-ozark",
+            "show-bb",
+            "show-westworld"
+          ]
+        },
+        {
+          "id": "t-horror",
+          "label": "Horror / Supernatural",
+          "ndcg10": 0.6309,
+          "hardNeg": 0,
+          "top": [
+            "show-got",
+            "show-westworld",
+            "show-witcher",
+            "show-expanse",
+            "show-rick"
+          ]
+        },
+        {
+          "id": "t-ev-sitcom-vs-dark",
+          "label": "Sitcom vs dark comedy",
+          "ndcg10": 0.6934,
+          "hardNeg": 0,
+          "top": [
+            "ev-succession",
+            "ev-romcom",
+            "ev-crimecomedy",
+            "ev-paris",
+            "ev-merlin"
+          ]
+        },
+        {
+          "id": "t-cartel",
+          "label": "Cartel / Organized Crime",
+          "ndcg10": 0.6973,
+          "hardNeg": 0,
+          "top": [
+            "show-mindhunter",
+            "show-ozark",
+            "show-wire",
+            "show-saul",
+            "show-ncis"
+          ]
+        },
+        {
+          "id": "t-scifi-action",
+          "label": "Sci-Fi / Action",
+          "ndcg10": 0.8175,
+          "hardNeg": 0,
+          "top": [
+            "show-westworld",
+            "show-rick",
+            "show-dark",
+            "show-bb",
+            "show-got"
+          ]
+        },
+        {
+          "id": "t-period",
+          "label": "Historical / Period Drama",
+          "ndcg10": 0.8503,
+          "hardNeg": 0,
+          "top": [
+            "show-1883",
+            "show-hotd",
+            "show-yellowstone",
+            "show-got",
+            "show-succession"
+          ]
+        }
+      ]
+    },
+    "calib": {
+      "name": "calib",
+      "count": 27,
+      "ready": 27,
+      "coldStart": 0,
+      "meanNdcg5": 0.7076,
+      "meanNdcg10": 0.7718,
+      "meanHit5": 1,
+      "meanMrr": 0.3086,
+      "totalHardNeg": 2,
+      "worst10": [
+        {
+          "id": "m-romcom",
+          "label": "Romantic Comedy",
+          "ndcg10": 0.2891,
+          "hardNeg": 0,
+          "top": [
+            "movie-ex",
+            "movie-madmax",
+            "movie-inbru",
+            "movie-social",
+            "movie-pr"
+          ]
+        },
+        {
+          "id": "t-medical",
+          "label": "Medical Drama",
+          "ndcg10": 0.3155,
+          "hardNeg": 0,
+          "top": [
+            "show-bear",
+            "show-succession",
+            "show-ozark",
+            "show-bb",
+            "show-landman"
+          ]
+        },
+        {
+          "id": "t-procedural",
+          "label": "Episodic Police Procedural",
+          "ndcg10": 0.3562,
+          "hardNeg": 0,
+          "top": [
+            "show-mindhunter",
+            "show-true",
+            "show-wire",
+            "show-ozark",
+            "show-bb"
+          ]
+        },
+        {
+          "id": "m-animation-family",
+          "label": "Animation / Family",
+          "ndcg10": 0.4307,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-nb",
+            "movie-social",
+            "movie-dune",
+            "movie-rc"
+          ]
+        },
+        {
+          "id": "m-crime-comedy",
+          "label": "Crime Comedy",
+          "ndcg10": 0.4416,
+          "hardNeg": 0,
+          "top": [
+            "movie-pr",
+            "movie-zodiac",
+            "movie-nc",
+            "movie-gg",
+            "movie-parasite"
+          ]
+        },
+        {
+          "id": "m-fantasy-adv",
+          "label": "Fantasy / Adventure",
+          "ndcg10": 0.5,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-matrix",
+            "movie-raiders",
+            "movie-arrival",
+            "movie-ex"
+          ]
+        },
+        {
+          "id": "t-psych-thriller",
+          "label": "Psychological Thriller",
+          "ndcg10": 0.5013,
+          "hardNeg": 0,
+          "top": [
+            "show-svu",
+            "show-ncis",
+            "show-ozark",
+            "show-bb",
+            "show-westworld"
+          ]
+        },
+        {
+          "id": "t-horror",
+          "label": "Horror / Supernatural",
+          "ndcg10": 0.6309,
+          "hardNeg": 0,
+          "top": [
+            "show-got",
+            "show-westworld",
+            "show-witcher",
+            "show-expanse",
+            "show-rick"
+          ]
+        },
+        {
+          "id": "t-ev-sitcom-vs-dark",
+          "label": "Sitcom vs dark comedy",
+          "ndcg10": 0.6934,
+          "hardNeg": 0,
+          "top": [
+            "ev-succession",
+            "ev-romcom",
+            "ev-crimecomedy",
+            "ev-paris",
+            "ev-merlin"
+          ]
+        },
+        {
+          "id": "m-psych-thriller",
+          "label": "Psychological Thriller",
+          "ndcg10": 0.7502,
+          "hardNeg": 0,
+          "top": [
+            "movie-nc",
+            "movie-getout",
+            "movie-zodiac",
+            "movie-ko",
+            "movie-hereditary"
+          ]
+        }
+      ]
+    },
+    "holdout": {
+      "name": "holdout",
+      "count": 23,
+      "ready": 23,
+      "coldStart": 0,
+      "meanNdcg5": 0.7802,
+      "meanNdcg10": 0.8365,
+      "meanHit5": 1,
+      "meanMrr": 0.4565,
+      "totalHardNeg": 1,
+      "worst10": [
+        {
+          "id": "t-adult-anim",
+          "label": "Animation / Adult Animation",
+          "ndcg10": 0.2641,
+          "hardNeg": 0,
+          "top": [
+            "show-expanse",
+            "show-stranger",
+            "show-succession",
+            "show-bear",
+            "show-bb"
+          ]
+        },
+        {
+          "id": "t-dark-comedy",
+          "label": "Dark Comedy",
+          "ndcg10": 0.3155,
+          "hardNeg": 0,
+          "top": [
+            "show-fg",
+            "show-greys",
+            "show-bb",
+            "show-crown",
+            "show-ozark"
+          ]
+        },
+        {
+          "id": "m-dark-comedy",
+          "label": "Dark Comedy",
+          "ndcg10": 0.4307,
+          "hardNeg": 0,
+          "top": [
+            "movie-pr",
+            "movie-gg",
+            "movie-ex",
+            "movie-getout",
+            "movie-nc"
+          ]
+        },
+        {
+          "id": "m-scifi-dystopian",
+          "label": "Cyberpunk / dystopian Sci-Fi",
+          "ndcg10": 0.672,
+          "hardNeg": 0,
+          "top": [
+            "movie-madmax",
+            "movie-alien",
+            "movie-her",
+            "movie-interstellar",
+            "movie-dune"
+          ]
+        },
+        {
+          "id": "t-cartel",
+          "label": "Cartel / Organized Crime",
+          "ndcg10": 0.6973,
+          "hardNeg": 0,
+          "top": [
+            "show-mindhunter",
+            "show-ozark",
+            "show-wire",
+            "show-saul",
+            "show-ncis"
+          ]
+        },
+        {
+          "id": "t-scifi-action",
+          "label": "Sci-Fi / Action",
+          "ndcg10": 0.8175,
+          "hardNeg": 0,
+          "top": [
+            "show-westworld",
+            "show-rick",
+            "show-dark",
+            "show-bb",
+            "show-got"
+          ]
+        },
+        {
+          "id": "m-drama-broad",
+          "label": "Drama without strong genre specificity",
+          "ndcg10": 0.8316,
+          "hardNeg": 0,
+          "top": [
+            "movie-her",
+            "movie-gg",
+            "movie-rc",
+            "movie-ex",
+            "movie-pr"
+          ]
+        },
+        {
+          "id": "m-scifi-space",
+          "label": "Space exploration / hard Sci-Fi",
+          "ndcg10": 0.8397,
+          "hardNeg": 0,
+          "top": [
+            "movie-dune",
+            "movie-madmax",
+            "movie-her",
+            "movie-br",
+            "movie-alien"
+          ]
+        },
+        {
+          "id": "t-action-adv",
+          "label": "Action / Adventure",
+          "ndcg10": 0.8529,
+          "hardNeg": 0,
+          "top": [
+            "show-rings",
+            "show-got",
+            "show-merlin",
+            "show-stranger",
+            "show-expanse"
+          ]
+        },
+        {
+          "id": "t-ev-political-drama",
+          "label": "Political drama vs unrelated drama",
+          "ndcg10": 0.8772,
+          "hardNeg": 1,
+          "top": [
+            "ev-rebel",
+            "ev-merlin",
+            "ev-paris",
+            "ev-legis",
+            "ev-unrelated-drama"
+          ]
+        }
+      ]
+    },
+    "perScenario": [
+      {
+        "id": "m-scifi-contemplative",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.8793,
+        "ndcg10": 0.9426,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 1,
+        "top5": [
+          "movie-br",
+          "movie-interstellar",
+          "movie-nb",
+          "movie-matrix",
+          "movie-gravity"
+        ]
+      },
+      {
+        "id": "m-scifi-spectacle",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.6548,
+        "ndcg10": 0.7679,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-dune",
+          "movie-interstellar",
+          "movie-lotr",
+          "movie-br",
+          "movie-her"
+        ]
+      },
+      {
+        "id": "m-scifi-dystopian",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.5307,
+        "ndcg10": 0.672,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-madmax",
+          "movie-alien",
+          "movie-her",
+          "movie-interstellar",
+          "movie-dune"
+        ]
+      },
+      {
+        "id": "m-scifi-space",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.7095,
+        "ndcg10": 0.8397,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-dune",
+          "movie-madmax",
+          "movie-her",
+          "movie-br",
+          "movie-alien"
+        ]
+      },
+      {
+        "id": "m-scifi-psych",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.6992,
+        "ndcg10": 0.9193,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-her",
+          "movie-matrix",
+          "movie-silence",
+          "movie-alien"
+        ]
+      },
+      {
+        "id": "m-psych-thriller",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.6724,
+        "ndcg10": 0.7502,
+        "hit5": 1,
+        "mrr": 0.5,
+        "hardNeg": 0,
+        "top5": [
+          "movie-nc",
+          "movie-getout",
+          "movie-zodiac",
+          "movie-ko",
+          "movie-hereditary"
+        ]
+      },
+      {
+        "id": "m-crime-thriller",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.7755,
+        "ndcg10": 0.8755,
+        "hit5": 1,
+        "mrr": 0.5,
+        "hardNeg": 0,
+        "top5": [
+          "movie-ko",
+          "movie-gg",
+          "movie-nc",
+          "movie-getout",
+          "movie-hereditary"
+        ]
+      },
+      {
+        "id": "m-crime-character",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-unforgiven",
+          "movie-zodiac",
+          "movie-parasite",
+          "movie-ko"
+        ]
+      },
+      {
+        "id": "m-western-crime",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-tombstone",
+          "movie-zodiac",
+          "movie-gg",
+          "movie-ko"
+        ]
+      },
+      {
+        "id": "m-western-trad",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.9197,
+        "ndcg10": 0.9197,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-hr",
+          "movie-lotr",
+          "movie-nc",
+          "movie-social",
+          "movie-nb"
+        ]
+      },
+      {
+        "id": "m-crime-comedy",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.2372,
+        "ndcg10": 0.4416,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-zodiac",
+          "movie-nc",
+          "movie-gg",
+          "movie-parasite"
+        ]
+      },
+      {
+        "id": "m-romcom",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0,
+        "ndcg10": 0.2891,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-ex",
+          "movie-madmax",
+          "movie-inbru",
+          "movie-social",
+          "movie-pr"
+        ]
+      },
+      {
+        "id": "m-dark-comedy",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.4307,
+        "ndcg10": 0.4307,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-gg",
+          "movie-ex",
+          "movie-getout",
+          "movie-nc"
+        ]
+      },
+      {
+        "id": "m-horror",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-silence",
+          "movie-gg",
+          "movie-pr",
+          "movie-ex",
+          "movie-ko"
+        ]
+      },
+      {
+        "id": "m-action-adv",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.8403,
+        "ndcg10": 0.8403,
+        "hit5": 1,
+        "mrr": 0.3333,
+        "hardNeg": 0,
+        "top5": [
+          "movie-lotr",
+          "movie-dune",
+          "movie-matrix",
+          "movie-arrival",
+          "movie-her"
+        ]
+      },
+      {
+        "id": "m-drama-broad",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.6131,
+        "ndcg10": 0.8316,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-her",
+          "movie-gg",
+          "movie-rc",
+          "movie-ex",
+          "movie-pr"
+        ]
+      },
+      {
+        "id": "m-animation-family",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.4307,
+        "ndcg10": 0.4307,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-madmax",
+          "movie-nb",
+          "movie-social",
+          "movie-dune",
+          "movie-rc"
+        ]
+      },
+      {
+        "id": "m-mystery",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "movie-pr",
+          "movie-getout",
+          "movie-silence",
+          "movie-hereditary",
+          "movie-nc"
+        ]
+      },
+      {
+        "id": "m-fantasy-adv",
+        "split": "calib",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.5,
+        "ndcg10": 0.5,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-madmax",
+          "movie-matrix",
+          "movie-raiders",
+          "movie-arrival",
+          "movie-ex"
+        ]
+      },
+      {
+        "id": "m-mixed-unusual",
+        "split": "holdout",
+        "mediaKind": "movie",
+        "ready": true,
+        "ndcg5": 0.7654,
+        "ndcg10": 0.901,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "movie-arrival",
+          "movie-nb",
+          "movie-tombstone",
+          "movie-ex",
+          "movie-madmax"
+        ]
+      },
+      {
+        "id": "t-serialized-crime",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.9777,
+        "ndcg10": 0.9777,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-narcos",
+          "show-wire",
+          "show-true",
+          "show-mindhunter",
+          "show-sopranos"
+        ]
+      },
+      {
+        "id": "t-procedural",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0,
+        "ndcg10": 0.3562,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-mindhunter",
+          "show-true",
+          "show-wire",
+          "show-ozark",
+          "show-bb"
+        ]
+      },
+      {
+        "id": "t-cartel",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.6973,
+        "ndcg10": 0.6973,
+        "hit5": 1,
+        "mrr": 0.5,
+        "hardNeg": 0,
+        "top5": [
+          "show-mindhunter",
+          "show-ozark",
+          "show-wire",
+          "show-saul",
+          "show-ncis"
+        ]
+      },
+      {
+        "id": "t-epic-fantasy",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.9652,
+        "ndcg10": 0.9652,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-witcher",
+          "show-merlin",
+          "show-wot",
+          "show-stranger",
+          "show-crown"
+        ]
+      },
+      {
+        "id": "t-fantasy-adv",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-rings",
+          "show-got",
+          "show-hotd",
+          "show-stranger",
+          "show-rick"
+        ]
+      },
+      {
+        "id": "t-scifi-mystery",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.9469,
+        "ndcg10": 0.9469,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-bsg",
+          "show-true",
+          "show-bb",
+          "show-mindhunter",
+          "show-stranger"
+        ]
+      },
+      {
+        "id": "t-scifi-action",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.6131,
+        "ndcg10": 0.8175,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-westworld",
+          "show-rick",
+          "show-dark",
+          "show-bb",
+          "show-got"
+        ]
+      },
+      {
+        "id": "t-psych-thriller",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.5013,
+        "ndcg10": 0.5013,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-svu",
+          "show-ncis",
+          "show-ozark",
+          "show-bb",
+          "show-westworld"
+        ]
+      },
+      {
+        "id": "t-mystery-det",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.9829,
+        "ndcg10": 0.9829,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-svu",
+          "show-ncis",
+          "show-wire",
+          "show-ozark",
+          "show-bb"
+        ]
+      },
+      {
+        "id": "t-period",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.8503,
+        "ndcg10": 0.8503,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-1883",
+          "show-hotd",
+          "show-yellowstone",
+          "show-got",
+          "show-succession"
+        ]
+      },
+      {
+        "id": "t-sitcom",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-bojack",
+          "show-succession",
+          "show-rick",
+          "show-greys",
+          "show-ozark"
+        ]
+      },
+      {
+        "id": "t-dark-comedy",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0,
+        "ndcg10": 0.3155,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-fg",
+          "show-greys",
+          "show-bb",
+          "show-crown",
+          "show-ozark"
+        ]
+      },
+      {
+        "id": "t-medical",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0,
+        "ndcg10": 0.3155,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-bear",
+          "show-succession",
+          "show-ozark",
+          "show-bb",
+          "show-landman"
+        ]
+      },
+      {
+        "id": "t-action-adv",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.8529,
+        "ndcg10": 0.8529,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-rings",
+          "show-got",
+          "show-merlin",
+          "show-stranger",
+          "show-expanse"
+        ]
+      },
+      {
+        "id": "t-horror",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.6309,
+        "ndcg10": 0.6309,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-got",
+          "show-westworld",
+          "show-witcher",
+          "show-expanse",
+          "show-rick"
+        ]
+      },
+      {
+        "id": "t-adult-anim",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.2641,
+        "ndcg10": 0.2641,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-expanse",
+          "show-stranger",
+          "show-succession",
+          "show-bear",
+          "show-bb"
+        ]
+      },
+      {
+        "id": "t-mixed-crime-fantasy",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 0.9933,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 1,
+        "top5": [
+          "show-ozark",
+          "show-merlin",
+          "show-got",
+          "show-rings",
+          "show-narcos"
+        ]
+      },
+      {
+        "id": "t-mixed-scifi-crime",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.8672,
+        "ndcg10": 0.9339,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-westworld",
+          "show-bsg",
+          "show-narcos",
+          "show-mindhunter",
+          "show-wire"
+        ]
+      },
+      {
+        "id": "t-mixed-comedy-drama",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.8503,
+        "ndcg10": 0.8503,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "show-bojack",
+          "show-greys",
+          "show-fg",
+          "show-ozark",
+          "show-crown"
+        ]
+      },
+      {
+        "id": "t-contrasting",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.866,
+        "ndcg10": 0.9456,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-rings",
+          "show-merlin",
+          "show-hotd",
+          "show-fg",
+          "show-rick"
+        ]
+      },
+      {
+        "id": "t-ev-hist-war",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.9557,
+        "ndcg10": 0.9584,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-norse",
+          "ev-knight",
+          "ev-lastkingdom",
+          "ev-saxon",
+          "ev-valhalla"
+        ]
+      },
+      {
+        "id": "t-ev-space-vs-dystopia",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-foundation",
+          "ev-rebel",
+          "ev-wasteland",
+          "ev-office",
+          "ev-paris"
+        ]
+      },
+      {
+        "id": "t-ev-crime-tone",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-heist-drama",
+          "ev-crimecomedy",
+          "ev-paris",
+          "ev-merlin",
+          "ev-succession"
+        ]
+      },
+      {
+        "id": "t-ev-sitcom-vs-dark",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.6934,
+        "ndcg10": 0.6934,
+        "hit5": null,
+        "mrr": 0,
+        "hardNeg": 0,
+        "top5": [
+          "ev-succession",
+          "ev-romcom",
+          "ev-crimecomedy",
+          "ev-paris",
+          "ev-merlin"
+        ]
+      },
+      {
+        "id": "t-ev-political-drama",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 0.8772,
+        "ndcg10": 0.8772,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 1,
+        "top5": [
+          "ev-rebel",
+          "ev-merlin",
+          "ev-paris",
+          "ev-legis",
+          "ev-unrelated-drama"
+        ]
+      },
+      {
+        "id": "t-ev-romance",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-regency",
+          "ev-paris",
+          "ev-office",
+          "ev-succession",
+          "ev-unrelated-drama"
+        ]
+      },
+      {
+        "id": "t-ev-fantasy-adventure",
+        "split": "calib",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-knight",
+          "ev-witcher-hold",
+          "ev-camelot",
+          "ev-lastkingdom",
+          "ev-office"
+        ]
+      },
+      {
+        "id": "t-ev-mixed-fant-hist",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-knight",
+          "ev-norse",
+          "ev-camelot",
+          "ev-saxon",
+          "ev-fauda"
+        ]
+      },
+      {
+        "id": "t-ev-mixed-crime-fant",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-knight",
+          "ev-camelot",
+          "ev-heist-drama",
+          "ev-paris",
+          "ev-bridgerton"
+        ]
+      },
+      {
+        "id": "t-ev-three-interests",
+        "split": "holdout",
+        "mediaKind": "show",
+        "ready": true,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hit5": 1,
+        "mrr": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-foundation",
+          "ev-knight",
+          "ev-camelot",
+          "ev-rebel",
+          "ev-romcom"
+        ]
+      }
+    ]
+  },
+  "genreCoverageCounts": {
+    "sciencefiction": 28,
+    "drama": 89,
+    "adventure": 37,
+    "thriller": 23,
+    "action": 34,
+    "romance": 9,
+    "horror": 8,
+    "mystery": 13,
+    "crime": 24,
+    "western": 7,
+    "comedy": 27,
+    "fantasy": 22,
+    "animation": 14,
+    "family": 7,
+    "war": 11,
+    "history": 8,
+    "documentary": 3,
+    "anime": 2,
+    "reality": 1
+  },
+  "profileDiversity": {
+    "cases": [
+      {
+        "id": "tv-0-ratings",
+        "ready": false,
+        "coldStartExpected": true,
+        "note": "Not a FAIL — cold-start / not ready"
+      },
+      {
+        "id": "tv-2-ratings",
+        "ready": false,
+        "coldStartExpected": true,
+        "minRated": 3
+      },
+      {
+        "id": "tv-3-strong-positive",
+        "ready": true,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top": [
+          "show-witcher",
+          "show-merlin",
+          "show-wot",
+          "ev-lastkingdom",
+          "show-succession"
+        ]
+      },
+      {
+        "id": "tv-pos-neg",
+        "ready": true,
+        "ndcg10": 0.9197,
+        "hardNeg": 0,
+        "top": [
+          "show-witcher",
+          "show-wot",
+          "show-merlin",
+          "ev-lastkingdom",
+          "ev-paris"
+        ]
+      },
+      {
+        "id": "tv-same-genre-conflict",
+        "ready": true,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top": [
+          "show-narcos",
+          "show-wire",
+          "show-ncis",
+          "show-office",
+          "show-got"
+        ]
+      },
+      {
+        "id": "tv-three-interests",
+        "ready": true,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top": [
+          "show-witcher",
+          "show-merlin",
+          "show-bsg",
+          "show-bear",
+          "ev-paris"
+        ]
+      }
+    ],
+    "fat25Scores": [
+      {
+        "id": "fat-c-fant",
+        "total": 1.4548,
+        "match": 86
+      },
+      {
+        "id": "fat-c-crime",
+        "total": 0.0213,
+        "match": 49
+      },
+      {
+        "id": "fat-c-war",
+        "total": -0.0755,
+        "match": 44
+      }
+    ],
+    "fat100Scores": [
+      {
+        "id": "fat-c-fant",
+        "total": 1.2478,
+        "match": 82
+      },
+      {
+        "id": "fat-c-crime",
+        "total": 0.0011,
+        "match": 48
+      },
+      {
+        "id": "fat-c-war",
+        "total": -0.1228,
+        "match": 42
+      }
+    ]
+  },
+  "surfaces": {
+    "bareMatchParity": true,
+    "relatedCanChangeScore": true
+  },
+  "matchCalibration": {
+    "anchors": [
+      {
+        "total": -1.2,
+        "percent": 12
+      },
+      {
+        "total": -0.5,
+        "percent": 28
+      },
+      {
+        "total": -0.15,
+        "percent": 40
+      },
+      {
+        "total": 0,
+        "percent": 48
+      },
+      {
+        "total": 0.35,
+        "percent": 58
+      },
+      {
+        "total": 0.7,
+        "percent": 68
+      },
+      {
+        "total": 1,
+        "percent": 76
+      },
+      {
+        "total": 1.25,
+        "percent": 82
+      },
+      {
+        "total": 1.45,
+        "percent": 86
+      },
+      {
+        "total": 1.6,
+        "percent": 90
+      },
+      {
+        "total": 1.85,
+        "percent": 94
+      },
+      {
+        "total": 2.3,
+        "percent": 97
+      }
+    ],
+    "reachTargets": [
+      {
+        "percent": 90,
+        "neededTotal": 1.6,
+        "mapped": 90
+      },
+      {
+        "percent": 94,
+        "neededTotal": 1.85,
+        "mapped": 94
+      },
+      {
+        "percent": 95,
+        "neededTotal": 2,
+        "mapped": 95
+      },
+      {
+        "percent": 97,
+        "neededTotal": 2.3,
+        "mapped": 97
+      },
+      {
+        "percent": 99,
+        "neededTotal": 2.3,
+        "mapped": 97
+      }
+    ],
+    "observedTotalMin": -0.494,
+    "observedTotalMax": 2.1235,
+    "observedMatchMin": 28,
+    "observedMatchMax": 96,
+    "share80to91": 0.1775,
+    "share92to99": 0.0625,
+    "canReach95InObservedPool": true,
+    "canReach97InObservedPool": false,
+    "displayHardCap": 99,
+    "lastAnchorPercent": 97,
+    "strongFantasyScores": [
+      {
+        "id": "ev-knight",
+        "total": 2.1235,
+        "match": 96,
+        "capped": true
+      },
+      {
+        "id": "ev-merlin",
+        "total": 1.6702,
+        "match": 91,
+        "capped": true
+      },
+      {
+        "id": "show-witcher",
+        "total": 2.1226,
+        "match": 96,
+        "capped": true
+      },
+      {
+        "id": "show-wot",
+        "total": 1.6632,
+        "match": 91,
+        "capped": true
+      },
+      {
+        "id": "ev-paris",
+        "total": 0.2037,
+        "match": 54,
+        "capped": false
+      },
+      {
+        "id": "show-office",
+        "total": 0,
+        "match": 48,
+        "capped": false
+      }
+    ],
+    "recommendation": "Upper 95–99 band is mostly unreachable with current production totals (sim hard-cap 0.45 + typical preference). Recalibrating anchors could spread the top band without pool min-max — do not change in this gate."
+  },
+  "performanceNodeMs": {
+    "200": {
+      "median": 3.378,
+      "p95": 5.167
+    },
+    "500": {
+      "median": 7.491,
+      "p95": 9.454
+    },
+    "1000": {
+      "median": 12.961,
+      "p95": 18.057
+    },
+    "2000": {
+      "median": 25.535,
+      "p95": 31.475
+    }
+  },
+  "checksPassed": 17,
+  "checksTotal": 17
+}

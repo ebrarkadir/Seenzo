@@ -1,0 +1,739 @@
+{
+  "generatedAt": "2026-11-30T00:24:31.001Z",
+  "provenance": "live_trakt_extended_full",
+  "trendingPopularCoverage": {
+    "sample": 36,
+    "fieldPresent": 36,
+    "nonempty": 36,
+    "nonemptyPct": 100,
+    "avgSubCount": 4.33
+  },
+  "fixtureLookupCoverage": {
+    "sample": 28,
+    "fieldPresent": 28,
+    "nonempty": 28,
+    "nonemptyPct": 100,
+    "avgSubCount": 5.32
+  },
+  "samples": [
+    {
+      "title": "You Can See Everything",
+      "genres": [
+        "documentary"
+      ],
+      "subgenres": [
+        "biographical-documentary",
+        "true-crime",
+        "crime-documentary",
+        "science-documentary"
+      ]
+    },
+    {
+      "title": "Street Fighter",
+      "genres": [
+        "action",
+        "fantasy"
+      ],
+      "subgenres": [
+        "kung-fu",
+        "martial-arts",
+        "wuxia"
+      ]
+    },
+    {
+      "title": "The Odyssey",
+      "genres": [
+        "adventure",
+        "fantasy",
+        "action"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "mythology",
+        "epic",
+        "dark-fantasy",
+        "peplum",
+        "quest"
+      ]
+    },
+    {
+      "title": "Heart of the Beast",
+      "genres": [
+        "adventure",
+        "thriller"
+      ],
+      "subgenres": [
+        "military",
+        "survival"
+      ]
+    },
+    {
+      "title": "Spider-Man: Brand New Day",
+      "genres": [
+        "science-fiction",
+        "action",
+        "adventure",
+        "superhero"
+      ],
+      "subgenres": [
+        "vigilante",
+        "one-man-army"
+      ]
+    },
+    {
+      "title": "Way of the Warrior Kid",
+      "genres": [
+        "drama",
+        "family"
+      ],
+      "subgenres": [
+        "coming-of-age"
+      ]
+    },
+    {
+      "title": "Resident Evil",
+      "genres": [
+        "horror",
+        "science-fiction",
+        "adventure"
+      ],
+      "subgenres": [
+        "monster",
+        "survival",
+        "dark-comedy",
+        "survival-horror",
+        "zombie",
+        "body-horror"
+      ]
+    },
+    {
+      "title": "Guarding Stars",
+      "genres": [
+        "comedy",
+        "holiday",
+        "romance"
+      ],
+      "subgenres": [
+        "christmas",
+        "romcom"
+      ]
+    },
+    {
+      "title": "The Hunger Games: Sunrise on the Reaping",
+      "genres": [
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "dystopia",
+        "post-apocalyptic-future",
+        "psychological-thriller",
+        "cyberpunk",
+        "young-adult",
+        "teen-fantasy"
+      ]
+    },
+    {
+      "title": "The Mosquito Bowl",
+      "genres": [
+        "history",
+        "drama",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "sports-drama",
+        "american-football"
+      ]
+    }
+  ],
+  "fixtureLookup": [
+    {
+      "query": "In Bruges",
+      "title": "In Bruges",
+      "year": 2008,
+      "traktId": 4120,
+      "genres": [
+        "comedy",
+        "crime",
+        "drama"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "neo-noir",
+        "psychological-thriller",
+        "psychological-drama",
+        "tragedy"
+      ],
+      "hasSubs": true,
+      "rating": 7.799006462097168,
+      "votes": 13448
+    },
+    {
+      "query": "Fargo",
+      "title": "Fargo",
+      "year": 1996,
+      "traktId": 231,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "absurd",
+        "dark-comedy",
+        "neo-noir",
+        "police-procedural",
+        "psychological-thriller",
+        "tragedy"
+      ],
+      "hasSubs": true,
+      "rating": 7.993135452270508,
+      "votes": 20116
+    },
+    {
+      "query": "Knives Out",
+      "title": "Wake Up Dead Man: A Knives Out Mystery",
+      "year": 2025,
+      "traktId": 646497,
+      "genres": [
+        "mystery",
+        "thriller",
+        "comedy"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "crime-investigation",
+        "murder-mystery"
+      ],
+      "hasSubs": true,
+      "rating": 7.766261577606201,
+      "votes": 25769
+    },
+    {
+      "query": "Parasite",
+      "title": "Parasite",
+      "year": 2019,
+      "traktId": 343180,
+      "genres": [
+        "comedy",
+        "thriller",
+        "drama"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "psychological-thriller",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.709310531616211,
+      "votes": 56420
+    },
+    {
+      "query": "Ex Machina",
+      "title": "Ex Machina",
+      "year": 2015,
+      "traktId": 163375,
+      "genres": [
+        "drama",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "psychological-drama",
+        "artificial-intelligence-a-i"
+      ],
+      "hasSubs": true,
+      "rating": 7.763612270355225,
+      "votes": 31789
+    },
+    {
+      "query": "Blade Runner 2049",
+      "title": "Blade Runner 2049",
+      "year": 2017,
+      "traktId": 216716,
+      "genres": [
+        "science-fiction",
+        "drama"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "epic",
+        "psychological-drama",
+        "cyberpunk",
+        "dystopia",
+        "artificial-intelligence-a-i",
+        "hacker"
+      ],
+      "hasSubs": true,
+      "rating": 7.919216632843018,
+      "votes": 39451
+    },
+    {
+      "query": "Mad Max Fury Road",
+      "title": "Mad Max: Fury Road",
+      "year": 2015,
+      "traktId": 56360,
+      "genres": [
+        "action",
+        "adventure",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "survival",
+        "post-apocalyptic-future",
+        "road-trip",
+        "epic",
+        "quest"
+      ],
+      "hasSubs": true,
+      "rating": 8.085195541381836,
+      "votes": 46168
+    },
+    {
+      "query": "The Matrix",
+      "title": "The Matrix",
+      "year": 1999,
+      "traktId": 481,
+      "genres": [
+        "action",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "martial-arts",
+        "epic",
+        "cyberpunk",
+        "artificial-intelligence-a-i"
+      ],
+      "hasSubs": true,
+      "rating": 8.785482406616211,
+      "votes": 62747
+    },
+    {
+      "query": "Arrival",
+      "title": "Arrival",
+      "year": 2016,
+      "traktId": 210803,
+      "genres": [
+        "science-fiction",
+        "drama",
+        "mystery"
+      ],
+      "subgenres": [
+        "military",
+        "epic",
+        "alien-invasion",
+        "science-fiction",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.031676292419434,
+      "votes": 52314
+    },
+    {
+      "query": "Her",
+      "title": "Bring Her Back",
+      "year": 2025,
+      "traktId": 927248,
+      "genres": [
+        "horror"
+      ],
+      "subgenres": [
+        "psychological-horror",
+        "supernatural",
+        "supernatural-horror",
+        "witch",
+        "tragedy",
+        "body-horror",
+        "folk-horror"
+      ],
+      "hasSubs": true,
+      "rating": 7.425159931182861,
+      "votes": 12969
+    },
+    {
+      "query": "District 9",
+      "title": "District 9",
+      "year": 2009,
+      "traktId": 10803,
+      "genres": [
+        "science-fiction"
+      ],
+      "subgenres": [
+        "satire",
+        "psychological-thriller",
+        "epic",
+        "alien-invasion",
+        "dystopia",
+        "found-footage",
+        "tragedy",
+        "alternate-history",
+        "political-drama",
+        "political-thriller"
+      ],
+      "hasSubs": true,
+      "rating": 7.772791385650635,
+      "votes": 23451
+    },
+    {
+      "query": "Edge of Tomorrow",
+      "title": "Edge of Tomorrow",
+      "year": 2014,
+      "traktId": 92230,
+      "genres": [
+        "action",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "time-travel",
+        "epic",
+        "alien-invasion"
+      ],
+      "hasSubs": true,
+      "rating": 8.024761199951172,
+      "votes": 39620
+    },
+    {
+      "query": "Prisoners",
+      "title": "Prisoners",
+      "year": 2013,
+      "traktId": 96797,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "detective",
+        "murder-mystery",
+        "neo-noir",
+        "psychological-thriller",
+        "vigilante",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.353338241577148,
+      "votes": 30020
+    },
+    {
+      "query": "Zodiac",
+      "title": "Zodiac",
+      "year": 2007,
+      "traktId": 1320,
+      "genres": [
+        "crime",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "detective",
+        "murder-mystery",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer",
+        "true-crime",
+        "docudrama",
+        "epic",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 7.812432289123535,
+      "votes": 25178
+    },
+    {
+      "query": "The Silence of the Lambs",
+      "title": "The Silence of the Lambs",
+      "year": 1991,
+      "traktId": 230,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "neo-noir",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer",
+        "cannibal",
+        "psychological-horror",
+        "psychological-drama",
+        "prison"
+      ],
+      "hasSubs": true,
+      "rating": 8.584736824035645,
+      "votes": 36628
+    },
+    {
+      "query": "Gone Girl",
+      "title": "Gone Girl",
+      "year": 2014,
+      "traktId": 130355,
+      "genres": [
+        "drama",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "murder-mystery",
+        "psychological-thriller",
+        "tragedy",
+        "erotic-thriller",
+        "revenge-thriller",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.176918029785156,
+      "votes": 38759
+    },
+    {
+      "query": "The Grand Budapest Hotel",
+      "title": "The Grand Budapest Hotel",
+      "year": 2014,
+      "traktId": 83614,
+      "genres": [
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.16496753692627,
+      "votes": 29720
+    },
+    {
+      "query": "Interstellar",
+      "title": "Interstellar",
+      "year": 2014,
+      "traktId": 102156,
+      "genres": [
+        "science-fiction",
+        "drama",
+        "adventure"
+      ],
+      "subgenres": [
+        "dystopia",
+        "time-travel",
+        "epic",
+        "space-opera",
+        "space-travel",
+        "artificial-intelligence-a-i"
+      ],
+      "hasSubs": true,
+      "rating": 8.893468856811523,
+      "votes": 88724
+    },
+    {
+      "query": "Dune",
+      "title": "Dune",
+      "year": 2021,
+      "traktId": 287071,
+      "genres": [
+        "science-fiction",
+        "adventure"
+      ],
+      "subgenres": [
+        "dystopia",
+        "epic",
+        "space-opera"
+      ],
+      "hasSubs": true,
+      "rating": 8.176084518432617,
+      "votes": 67947
+    },
+    {
+      "query": "Alien",
+      "title": "Alien",
+      "year": 1979,
+      "traktId": 295,
+      "genres": [
+        "horror",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "monster",
+        "alien-invasion",
+        "cyberpunk",
+        "dystopia",
+        "space-opera",
+        "space-travel"
+      ],
+      "hasSubs": true,
+      "rating": 8.393746376037598,
+      "votes": 32765
+    },
+    {
+      "query": "John Wick",
+      "title": "John Wick",
+      "year": 2014,
+      "traktId": 149640,
+      "genres": [
+        "action",
+        "thriller"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "mafia",
+        "one-man-army"
+      ],
+      "hasSubs": true,
+      "rating": 8.055423736572266,
+      "votes": 53852
+    },
+    {
+      "query": "How to Train Your Dragon",
+      "title": "How to Train Your Dragon",
+      "year": 2025,
+      "traktId": 873974,
+      "genres": [
+        "fantasy",
+        "family",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "teen-drama",
+        "teen-comedy",
+        "teen-fantasy"
+      ],
+      "hasSubs": true,
+      "rating": 8.35722827911377,
+      "votes": 20124
+    },
+    {
+      "query": "Coco",
+      "title": "Coco",
+      "year": 2017,
+      "traktId": 222605,
+      "genres": [
+        "animation",
+        "family",
+        "adventure",
+        "music",
+        "holiday"
+      ],
+      "subgenres": [
+        "supernatural",
+        "dark-comedy",
+        "epic",
+        "psychological-drama",
+        "computer-animation"
+      ],
+      "hasSubs": true,
+      "rating": 8.592472076416016,
+      "votes": 40106
+    },
+    {
+      "query": "The Notebook",
+      "title": "The Notebook",
+      "year": 2004,
+      "traktId": 6173,
+      "genres": [
+        "drama",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom",
+        "epic",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 8.092564582824707,
+      "votes": 20596
+    },
+    {
+      "query": "Crazy Rich Asians",
+      "title": "Crazy Rich Asians",
+      "year": 2018,
+      "traktId": 301543,
+      "genres": [
+        "comedy",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom"
+      ],
+      "hasSubs": true,
+      "rating": 7.4681267738342285,
+      "votes": 13428
+    },
+    {
+      "query": "Get Out",
+      "title": "Get Out",
+      "year": 2017,
+      "traktId": 264623,
+      "genres": [
+        "thriller",
+        "mystery",
+        "horror"
+      ],
+      "subgenres": [
+        "satire",
+        "dark-comedy",
+        "psychological-horror",
+        "psychological-thriller",
+        "murder-mystery",
+        "body-horror",
+        "folk-horror"
+      ],
+      "hasSubs": true,
+      "rating": 8.022151947021484,
+      "votes": 43534
+    },
+    {
+      "query": "Hereditary",
+      "title": "Hereditary",
+      "year": 2018,
+      "traktId": 340974,
+      "genres": [
+        "horror",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "family-drama",
+        "demon",
+        "possession",
+        "psychological-horror",
+        "psychological-thriller",
+        "supernatural",
+        "supernatural-horror",
+        "witch",
+        "tragedy",
+        "folk-horror",
+        "psychological-drama"
+      ],
+      "hasSubs": true,
+      "rating": 7.459451198577881,
+      "votes": 25127
+    },
+    {
+      "query": "No Country for Old Men",
+      "title": "No Country for Old Men",
+      "year": 2007,
+      "traktId": 3798,
+      "genres": [
+        "crime",
+        "thriller",
+        "western"
+      ],
+      "subgenres": [
+        "neo-noir",
+        "psychological-thriller",
+        "serial-killer",
+        "neo-western",
+        "drug-crime"
+      ],
+      "hasSubs": true,
+      "rating": 8.051108360290527,
+      "votes": 28689
+    }
+  ]
+}

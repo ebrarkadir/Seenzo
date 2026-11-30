@@ -19,7 +19,10 @@ function loadModules(relativePaths, returned) {
 const api = loadModules(
   [
     'src/tracking/status.js',
+    'src/tracking/itemSimilarity.js',
+    'src/tracking/semanticRelevance.js',
     'src/tracking/preferenceProfile.js',
+    'src/tracking/seenzoMatchScore.js',
     'src/data/labels.js',
     'src/tracking/watchlistOrder.js',
     'src/tracking/watchlistSort.js',
@@ -98,7 +101,7 @@ function showWithEps(id, title, genres, episodes, extra = {}) {
   };
 }
 
-expect('engine version 3', api.PREFERENCE_ENGINE_VERSION, 3);
+expect('engine version 4.7', api.PREFERENCE_ENGINE_VERSION, 4.7);
 
 // --- Progress interest unit cases ---
 const progressCases = [

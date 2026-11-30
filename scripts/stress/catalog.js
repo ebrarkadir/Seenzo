@@ -1,0 +1,358 @@
+/**
+ * Stress-test catalog for Seenzo V4.3.
+ * Genres are Trakt-normalized style labels only. Overviews are editorial plot
+ * summaries for documentation — they are NOT used as ranking features when
+ * overview weight is 0 (current V4.3).
+ *
+ * Provenance: publicly known titles/plots; not live Trakt payloads.
+ */
+
+function m(id, title, genres, overview) {
+  return { id, title, genres, overview, mediaKind: 'movie' };
+}
+function s(id, title, genres, overview) {
+  return { id, title, genres, overview, mediaKind: 'show' };
+}
+
+const MOVIES = {
+  // Sci-Fi
+  'movie-arrival': m('movie-arrival', 'Arrival', ['sciencefiction', 'drama'],
+    'A linguist communicates with alien visitors to prevent global conflict.'),
+  'movie-interstellar': m('movie-interstellar', 'Interstellar', ['sciencefiction', 'drama', 'adventure'],
+    'Explorers travel through a wormhole seeking a new home for humanity.'),
+  'movie-ex': m('movie-ex', 'Ex Machina', ['sciencefiction', 'thriller'],
+    'A programmer administers a Turing test to an advanced humanoid AI.'),
+  'movie-br': m('movie-br', 'Blade Runner 2049', ['sciencefiction', 'thriller'],
+    'A replicant blade runner uncovers a secret that could destabilize society.'),
+  'movie-dune': m('movie-dune', 'Dune', ['sciencefiction', 'adventure'],
+    'A noble house wars for control of a desert planet and its spice.'),
+  'movie-madmax': m('movie-madmax', 'Mad Max Fury Road', ['action', 'adventure', 'sciencefiction'],
+    'Rebels flee a tyrant across a post-apocalyptic desert in a high-speed chase.'),
+  'movie-matrix': m('movie-matrix', 'The Matrix', ['sciencefiction', 'action'],
+    'A hacker discovers reality is a simulation and joins a rebellion.'),
+  'movie-gravity': m('movie-gravity', 'Gravity', ['sciencefiction', 'thriller', 'drama'],
+    'Astronauts struggle to survive after debris destroys their shuttle.'),
+  'movie-her': m('movie-her', 'Her', ['sciencefiction', 'drama', 'romance'],
+    'A lonely writer forms a relationship with an intelligent operating system.'),
+  'movie-alien': m('movie-alien', 'Alien', ['sciencefiction', 'horror', 'thriller'],
+    'A commercial starship crew fights a deadly extraterrestrial organism.'),
+  // Thriller / Crime
+  'movie-gg': m('movie-gg', 'Gone Girl', ['thriller', 'mystery', 'drama'],
+    'A disappearance turns into a media circus and marital psychological war.'),
+  'movie-pr': m('movie-pr', 'Prisoners', ['thriller', 'mystery', 'crime'],
+    'A desperate father and a detective hunt for two missing girls.'),
+  'movie-zodiac': m('movie-zodiac', 'Zodiac', ['crime', 'drama', 'mystery'],
+    'Investigators pursue the Zodiac Killer across decades of dead ends.'),
+  'movie-silence': m('movie-silence', 'Silence of the Lambs', ['crime', 'thriller', 'horror'],
+    'An FBI trainee consults a brilliant captive killer to catch another murderer.'),
+  'movie-nc': m('movie-nc', 'No Country for Old Men', ['crime', 'thriller', 'western'],
+    'A hunter takes drug money and is pursued by a remorseless killer.'),
+  'movie-hr': m('movie-hr', 'Hell or High Water', ['crime', 'western', 'drama'],
+    'Brothers rob banks across West Texas to save their family ranch.'),
+  'movie-tombstone': m('movie-tombstone', 'Tombstone', ['western', 'action'],
+    'Wyatt Earp confronts outlaw gangs in a classic Western showdown.'),
+  'movie-unforgiven': m('movie-unforgiven', 'Unforgiven', ['western', 'drama'],
+    'A retired gunslinger takes one last job with moral consequences.'),
+  // Comedy
+  'movie-hang': m('movie-hang', 'The Hangover', ['comedy'],
+    'Friends reconstruct a chaotic Las Vegas bachelor party.'),
+  'movie-rc': m('movie-rc', 'Crazy Rich Asians', ['comedy', 'romance'],
+    'A professor meets her boyfriend ultra-wealthy family in Singapore.'),
+  'movie-nb': m('movie-nb', 'The Notebook', ['drama', 'romance'],
+    'A poor man and rich woman fall in love in the 1940s South.'),
+  'movie-ko': m('movie-ko', 'Knives Out', ['mystery', 'comedy', 'crime'],
+    'A detective investigates a patriarch death amid family secrets.'),
+  'movie-inbru': m('movie-inbru', 'In Bruges', ['comedy', 'crime', 'drama'],
+    'Hitmen hide out in Bruges after a job goes wrong.'),
+  'movie-superbad': m('movie-superbad', 'Superbad', ['comedy'],
+    'Teen friends attempt to throw a party before graduating.'),
+  // Horror / Action / Other
+  'movie-hereditary': m('movie-hereditary', 'Hereditary', ['horror', 'drama', 'thriller'],
+    'A family unravels after a tragedy reveals occult secrets.'),
+  'movie-getout': m('movie-getout', 'Get Out', ['horror', 'mystery', 'thriller'],
+    'A young Black man uncovers a terrifying secret at his girlfriend family estate.'),
+  'movie-johnwick': m('movie-johnwick', 'John Wick', ['action', 'thriller'],
+    'A retired hitman returns after criminals kill his dog.'),
+  'movie-raiders': m('movie-raiders', 'Raiders of the Lost Ark', ['action', 'adventure'],
+    'An archaeologist races Nazis for a powerful ancient artifact.'),
+  'movie-lotr': m('movie-lotr', 'The Fellowship of the Ring', ['fantasy', 'adventure', 'action'],
+    'A hobbit begins a quest to destroy a powerful ring.'),
+  'movie-howto': m('movie-howto', 'How to Train Your Dragon', ['animation', 'adventure', 'fantasy', 'family'],
+    'A young Viking befriends a dragon and challenges his tribe.'),
+  'movie-parasite': m('movie-parasite', 'Parasite', ['drama', 'thriller', 'comedy'],
+    'A poor family infiltrates a wealthy household with escalating consequences.'),
+  'movie-social': m('movie-social', 'The Social Network', ['drama'],
+    'The founding of a social network sparks betrayal and lawsuits.'),
+  // Fair-eval holdouts (not used as seeds in cross-genre pack)
+  'movie-coco': m('movie-coco', 'Coco', ['animation', 'adventure', 'family', 'fantasy'],
+    'A boy enters the Land of the Dead to find his musical ancestor.'),
+  'movie-encanto': m('movie-encanto', 'Encanto', ['animation', 'comedy', 'family', 'fantasy'],
+    'A magical family faces a fading miracle in rural Colombia.'),
+  'movie-up': m('movie-up', 'Up', ['animation', 'adventure', 'comedy', 'family'],
+    'An elderly widower flies his house to South America with a scout.'),
+  'movie-grandbudapest': m('movie-grandbudapest', 'The Grand Budapest Hotel', ['comedy', 'drama'],
+    'A concierge and lobby boy become involved in a murder mystery.'),
+  'movie-fargo': m('movie-fargo', 'Fargo', ['crime', 'drama', 'comedy', 'thriller'],
+    'A botched kidnapping spirals into Midwest crime farce.'),
+  'movie-contact': m('movie-contact', 'Contact', ['sciencefiction', 'drama', 'mystery'],
+    'A scientist receives a message from extraterrestrial intelligence.'),
+  'movie-moon': m('movie-moon', 'Moon', ['sciencefiction', 'drama', 'mystery'],
+    'A lunar miner discovers he may not be alone on the base.'),
+  'movie-edge': m('movie-edge', 'Edge of Tomorrow', ['sciencefiction', 'action'],
+    'A soldier relives a battle against alien invaders in a time loop.'),
+  'movie-district9': m('movie-district9', 'District 9', ['sciencefiction', 'action', 'thriller'],
+    'Aliens stranded in Johannesburg become the target of exploitation.'),
+  'movie-dunkirk': m('movie-dunkirk', 'Dunkirk', ['war', 'action', 'drama', 'history'],
+    'Allied soldiers evacuate under siege during World War II.'),
+  'movie-1917': m('movie-1917', '1917', ['war', 'drama', 'action', 'history'],
+    'Two British soldiers race across enemy lines with a vital message.'),
+  'movie-saving': m('movie-saving', 'Saving Private Ryan', ['war', 'drama', 'action', 'history'],
+    'A squad searches for a missing paratrooper after D-Day.'),
+  'movie-apollo': m('movie-apollo', 'Apollo 13', ['drama', 'history', 'adventure'],
+    'Astronauts fight to survive after an oxygen tank explosion.'),
+  'movie-doc': m('movie-doc', 'Free Solo', ['documentary'],
+    'A climber attempts a free solo of El Capitan.'),
+  'movie-doc2': m('movie-doc2', 'Wont You Be My Neighbor', ['documentary'],
+    'A portrait of Fred Rogers and his television legacy.'),
+  'movie-rom-hold': m('movie-rom-hold', 'Pride and Prejudice', ['drama', 'romance'],
+    'Elizabeth Bennet navigates love and class in Regency England.'),
+  'movie-horror-hold': m('movie-horror-hold', 'The Witch', ['horror', 'drama', 'mystery'],
+    'A Puritan family confronts superstition and evil in the wilderness.'),
+  'movie-anime-hold': m('movie-anime-hold', 'Spirited Away', ['animation', 'adventure', 'fantasy'],
+    'A girl navigates a spirit bathhouse to save her parents.'),
+  'movie-reality-adj': m('movie-reality-adj', 'The Truman Show', ['comedy', 'drama'],
+    'A man discovers his entire life is a televised reality show.'),
+};
+
+const SHOWS = {
+  'show-bb': s('show-bb', 'Breaking Bad', ['crime', 'drama', 'thriller'],
+    'A chemistry teacher manufactures drugs and descends into crime.'),
+  'show-saul': s('show-saul', 'Better Call Saul', ['crime', 'drama'],
+    'A struggling lawyer becomes entangled with cartel criminals.'),
+  'show-ozark': s('show-ozark', 'Ozark', ['crime', 'drama', 'thriller'],
+    'A planner launders cartel money in the Missouri Ozarks.'),
+  'show-narcos': s('show-narcos', 'Narcos', ['crime', 'drama'],
+    'Lawmen pursue Colombian drug cartels and Pablo Escobar.'),
+  'show-wire': s('show-wire', 'The Wire', ['crime', 'drama'],
+    'Baltimore institutions collide with drug organizations.'),
+  'show-sopranos': s('show-sopranos', 'The Sopranos', ['crime', 'drama'],
+    'A mob boss balances family life and organized crime.'),
+  'show-svu': s('show-svu', 'Law and Order SVU', ['drama', 'crime'],
+    'Detectives investigate sexually based crimes each week.'),
+  'show-ncis': s('show-ncis', 'NCIS', ['drama', 'crime', 'action'],
+    'Naval criminal investigators solve cases of the week.'),
+  'show-got': s('show-got', 'Game of Thrones', ['fantasy', 'drama', 'adventure'],
+    'Noble houses war for a throne amid political intrigue and ancient threats.'),
+  'show-hotd': s('show-hotd', 'House of the Dragon', ['fantasy', 'drama', 'action'],
+    'A royal dynasty fractures over succession and dragons.'),
+  'show-witcher': s('show-witcher', 'The Witcher', ['fantasy', 'action', 'adventure'],
+    'A monster hunter navigates kings, magic, and destiny.'),
+  'show-wot': s('show-wot', 'The Wheel of Time', ['fantasy', 'adventure'],
+    'Villagers discover they are tied to an ancient prophetic struggle.'),
+  'show-rings': s('show-rings', 'The Rings of Power', ['fantasy', 'action', 'adventure'],
+    'Middle-earth heroes confront rising darkness and forged rings.'),
+  'show-merlin': s('show-merlin', 'Merlin', ['fantasy', 'adventure', 'drama'],
+    'A young warlock hides magic while serving a prince in Camelot.'),
+  'show-expanse': s('show-expanse', 'The Expanse', ['sciencefiction', 'drama', 'thriller'],
+    'A conspiracy threatens war across a colonized solar system.'),
+  'show-bsg': s('show-bsg', 'Battlestar Galactica', ['sciencefiction', 'action', 'drama'],
+    'Survivors flee machines that destroyed their civilization.'),
+  'show-westworld': s('show-westworld', 'Westworld', ['sciencefiction', 'drama', 'thriller'],
+    'Guests and hosts blur lines of free will in a futuristic park.'),
+  'show-dark': s('show-dark', 'Dark', ['sciencefiction', 'mystery', 'thriller', 'drama'],
+    'A German town reveals time-travel secrets after children vanish.'),
+  'show-true': s('show-true', 'True Detective', ['crime', 'drama', 'mystery'],
+    'Detectives investigate haunting crimes across years.'),
+  'show-mindhunter': s('show-mindhunter', 'Mindhunter', ['crime', 'drama', 'thriller'],
+    'FBI agents interview serial killers to understand their minds.'),
+  'show-greys': s('show-greys', 'Greys Anatomy', ['drama'],
+    'Surgeons navigate medical crises and personal relationships.'),
+  'show-er': s('show-er', 'ER', ['drama'],
+    'Emergency room staff handle urgent medical cases.'),
+  'show-office': s('show-office', 'The Office', ['comedy'],
+    'Employees endure awkward days at a paper company.'),
+  'show-succession': s('show-succession', 'Succession', ['drama', 'comedy'],
+    'A media dynasty battles for control of an empire.'),
+  'show-bear': s('show-bear', 'The Bear', ['drama', 'comedy'],
+    'A chef tries to transform a chaotic family sandwich shop.'),
+  'show-stranger': s('show-stranger', 'Stranger Things', ['horror', 'sciencefiction', 'drama', 'fantasy'],
+    'Kids face supernatural threats from a parallel dimension.'),
+  'show-walking': s('show-walking', 'The Walking Dead', ['horror', 'drama', 'action'],
+    'Survivors navigate a world overrun by the undead.'),
+  'show-rick': s('show-rick', 'Rick and Morty', ['animation', 'comedy', 'sciencefiction'],
+    'A scientist and grandson travel chaotic dimensions.'),
+  'show-bojack': s('show-bojack', 'BoJack Horseman', ['animation', 'comedy', 'drama'],
+    'A washed-up sitcom horse confronts depression and fame.'),
+  'show-crown': s('show-crown', 'The Crown', ['drama'],
+    'The reign of Queen Elizabeth II unfolds across decades.'),
+  'show-bridgerton': s('show-bridgerton', 'Bridgerton', ['drama', 'romance'],
+    'Regency society gossip and romance among noble families.'),
+  'show-yellowstone': s('show-yellowstone', 'Yellowstone', ['western', 'drama'],
+    'A ranching dynasty fights to keep control of their land.'),
+  'show-1883': s('show-1883', '1883', ['western', 'drama'],
+    'Settlers endure a brutal wagon journey across the frontier.'),
+  'show-landman': s('show-landman', 'Landman', ['drama'],
+    'Oil-patch crisis managers navigate dangerous West Texas work.'),
+  'show-gilded': s('show-gilded', 'The Gilded Age', ['drama'],
+    'Old money and new wealth clash in 19th-century New York.'),
+  'show-fg': s('show-fg', 'Family Guy', ['animation', 'comedy'],
+    'A dysfunctional suburban family deals with absurd mishaps.'),
+  'show-bluey': s('show-bluey', 'Bluey', ['animation', 'comedy', 'family'],
+    'A Blue Heeler puppy explores the world with her family through play.'),
+  'show-avatar': s('show-avatar', 'Avatar The Last Airbender', ['animation', 'adventure', 'fantasy', 'family'],
+    'A young airbender must master the elements to restore balance.'),
+};
+
+/** V4.7 evidence fixtures — separate IDs so genre-only scenarios stay unchanged. */
+function se(id, title, genres, subgenres, overview) {
+  return {
+    id, title, genres, subgenres, overview, mediaKind: 'show',
+  };
+}
+const EVIDENCE_SHOWS = {
+  'ev-got': se('ev-got', 'GoT Evidence', ['fantasy', 'drama', 'action', 'adventure'],
+    ['sword-and-sorcery', 'epic', 'dark-fantasy'], 'Houses fight for a throne.'),
+  'ev-hotd': se('ev-hotd', 'HotD Evidence', ['drama', 'action', 'adventure', 'fantasy'],
+    ['sword-and-sorcery', 'epic', 'dark-fantasy', 'political-drama'], 'Dynasty succession war.'),
+  'ev-rop': se('ev-rop', 'RoP Evidence', ['fantasy', 'action', 'adventure', 'drama'],
+    ['magic', 'sword-and-sorcery', 'epic', 'high-fantasy'], 'Ancient rings and rising evil.'),
+  'ev-vikings': se('ev-vikings', 'Vikings Evidence', ['drama', 'action', 'adventure', 'war'],
+    ['historical-drama', 'mythology', 'historical-epic', 'epic'], 'Norse raiders and kings.'),
+  'ev-lastkingdom': se('ev-lastkingdom', 'Last Kingdom Evidence', ['action', 'adventure', 'drama', 'history', 'war'],
+    ['historical-drama', 'epic', 'historical-epic'], 'Saxon-Dane wars for England.'),
+  'ev-valhalla': se('ev-valhalla', 'Valhalla Evidence', ['action', 'drama', 'adventure', 'war', 'history'],
+    ['historical-drama', 'survival', 'epic', 'historical-epic'], 'Viking age sequel conflicts.'),
+  'ev-paris': se('ev-paris', 'Paris Fallen Evidence', ['action', 'adventure', 'war'],
+    ['political-drama'], 'Modern counterterror action in Paris.'),
+  'ev-fauda': se('ev-fauda', 'Fauda Evidence', ['drama', 'war', 'action', 'adventure'],
+    ['spy', 'undercover', 'docudrama', 'epic', 'political-thriller'], 'Modern undercover conflict unit.'),
+  'ev-merlin': se('ev-merlin', 'Merlin Evidence', ['drama', 'action', 'adventure', 'fantasy'],
+    ['magic', 'sword-and-sorcery', 'mythology', 'epic'], 'Warlock serves a prince.'),
+  'ev-knight': se('ev-knight', 'Knight Evidence', ['drama', 'fantasy', 'action', 'adventure'],
+    ['sword-and-sorcery', 'epic', 'dark-fantasy'], 'Westeros hedge knight travels.'),
+  'ev-expanse': se('ev-expanse', 'Expanse Evidence', ['sciencefiction', 'drama', 'adventure'],
+    ['space-opera', 'space-travel', 'political-thriller'], 'Solar system conspiracy.'),
+  'ev-andor': se('ev-andor', 'Andor Evidence', ['sciencefiction', 'action', 'adventure', 'drama'],
+    ['political-thriller', 'spy', 'space-opera'], 'Rebellion espionage thriller.'),
+  'ev-wasteland': se('ev-wasteland', 'Wasteland Evidence', ['sciencefiction', 'action', 'adventure'],
+    ['post-apocalyptic-future', 'survival', 'dystopia'], 'Desert chase spectacle.'),
+  'ev-wire': se('ev-wire', 'Wire Evidence', ['drama', 'crime'],
+    ['police-procedural', 'organized-crime', 'tragedy'], 'Institutional crime drama.'),
+  'ev-soprano': se('ev-soprano', 'Soprano Evidence', ['drama', 'crime'],
+    ['organized-crime', 'psychological-drama', 'tragedy'], 'Mob boss family drama.'),
+  'ev-crimecomedy': se('ev-crimecomedy', 'Crime Comedy Evidence', ['comedy', 'crime'],
+    ['dark-comedy', 'heist'], 'Light heist antics.'),
+  'ev-office': se('ev-office', 'Office Evidence', ['comedy'],
+    ['sitcom', 'mockumentary'], 'Workplace sitcom.'),
+  'ev-succession': se('ev-succession', 'Succession Evidence', ['drama', 'comedy'],
+    ['dark-comedy', 'political-drama', 'satire'], 'Dark media-family comedy.'),
+  'ev-bridgerton': se('ev-bridgerton', 'Bridgerton Evidence', ['drama', 'romance'],
+    ['period-drama', 'romance'], 'Regency romance.'),
+  'ev-romcom': se('ev-romcom', 'Romcom Evidence', ['comedy', 'romance'],
+    ['romantic-comedy'], 'Modern romantic comedy.'),
+  'ev-political': se('ev-political', 'Political Evidence', ['drama'],
+    ['political-drama'], 'Legislative political drama.'),
+  'ev-unrelated-drama': se('ev-unrelated-drama', 'Hospital Drama Evidence', ['drama'],
+    ['medical'], 'Hospital workplace drama.'),
+  // Holdout twins (same taste family as seeds, different IDs — fair seed-excluded eval)
+  'ev-foundation': se('ev-foundation', 'Foundation Evidence', ['sciencefiction', 'drama', 'adventure'],
+    ['space-opera', 'epic', 'political-thriller'], 'Galactic political space opera.'),
+  'ev-rebel': se('ev-rebel', 'Rebel Spy Evidence', ['sciencefiction', 'action', 'drama'],
+    ['political-thriller', 'spy', 'space-opera'], 'Rebellion spy thriller.'),
+  'ev-camelot': se('ev-camelot', 'Camelot Evidence', ['drama', 'fantasy', 'adventure'],
+    ['magic', 'mythology', 'sword-and-sorcery', 'epic'], 'Arthurian magic adventure.'),
+  'ev-witcher-hold': se('ev-witcher-hold', 'Witcher Hold Evidence', ['fantasy', 'action', 'adventure'],
+    ['magic', 'monster', 'sword-and-sorcery', 'dark-fantasy'], 'Monster hunter fantasy.'),
+  'ev-saxon': se('ev-saxon', 'Saxon Wars Evidence', ['action', 'adventure', 'drama', 'war', 'history'],
+    ['historical-drama', 'historical-epic', 'epic'], 'Early medieval kingdom wars.'),
+  'ev-norse': se('ev-norse', 'Norse Saga Evidence', ['drama', 'action', 'adventure', 'war'],
+    ['historical-drama', 'mythology', 'historical-epic', 'epic'], 'Norse historical epic.'),
+  'ev-legis': se('ev-legis', 'Legislature Evidence', ['drama'],
+    ['political-drama'], 'Capitol political drama.'),
+  'ev-heist-drama': se('ev-heist-drama', 'Heist Drama Evidence', ['drama', 'crime'],
+    ['organized-crime', 'tragedy'], 'Serious crime drama.'),
+  'ev-regency': se('ev-regency', 'Regency Hold Evidence', ['drama', 'romance'],
+    ['period-drama', 'romance'], 'Another regency romance holdout.'),
+  // Cross-genre fair holdouts
+  'ev-adult-anim-hold': se('ev-adult-anim-hold', 'Adult Anim Hold', ['animation', 'comedy', 'drama'],
+    ['satire', 'dark-comedy'], 'Adult animated character satire.'),
+  'ev-adult-anim-hold2': se('ev-adult-anim-hold2', 'Adult Anim Hold 2', ['animation', 'comedy', 'sciencefiction'],
+    ['satire', 'dark-comedy'], 'Absurd adult animated sci-fi comedy.'),
+  'ev-dark-com-hold': se('ev-dark-com-hold', 'Dark Comedy Hold', ['drama', 'comedy'],
+    ['dark-comedy', 'satire'], 'Bitter family dark comedy.'),
+  'ev-crime-com-hold': se('ev-crime-com-hold', 'Crime Comedy Hold', ['comedy', 'crime'],
+    ['dark-comedy', 'heist'], 'Light crime comedy heist.'),
+  'ev-psych-scifi-hold': se('ev-psych-scifi-hold', 'Psych SciFi Hold', ['sciencefiction', 'mystery', 'thriller', 'drama'],
+    ['psychological-drama', 'time-travel'], 'Mind-bending psychological sci-fi.'),
+  'ev-scifi-action-hold': se('ev-scifi-action-hold', 'SciFi Action Hold', ['sciencefiction', 'action', 'adventure'],
+    ['space-opera', 'post-apocalyptic-future'], 'Military sci-fi action survival.'),
+  'ev-doc-hold': se('ev-doc-hold', 'Doc Hold', ['documentary'],
+    ['true-crime'], 'Investigative documentary series.'),
+  'ev-anime-hold': se('ev-anime-hold', 'Anime Hold', ['anime', 'animation', 'adventure', 'fantasy'],
+    ['magic', 'epic'], 'Epic anime fantasy adventure.'),
+  'ev-anime-hold2': se('ev-anime-hold2', 'Anime Hold 2', ['anime', 'animation', 'drama', 'fantasy'],
+    ['magic', 'coming-of-age'], 'Coming-of-age anime fantasy.'),
+  'ev-war-hold': se('ev-war-hold', 'War Hold', ['war', 'drama', 'history'],
+    ['historical-drama', 'war'], '20th-century war drama.'),
+  'ev-western-hold': se('ev-western-hold', 'Western Hold', ['western', 'drama'],
+    ['historical-drama'], 'Frontier western drama.'),
+  'ev-family-hold': se('ev-family-hold', 'Family Hold', ['family', 'comedy', 'adventure'],
+    ['coming-of-age'], 'Wholesome family adventure.'),
+  'ev-reality-hold': se('ev-reality-hold', 'Reality Hold', ['reality'],
+    ['competition'], 'Competition reality series.'),
+  'ev-horror-hold': se('ev-horror-hold', 'Horror Hold', ['horror', 'drama', 'thriller'],
+    ['psychological-horror', 'supernatural'], 'Psychological supernatural horror.'),
+  'ev-mystery-hold': se('ev-mystery-hold', 'Mystery Hold', ['mystery', 'crime', 'drama'],
+    ['detective', 'psychological-drama'], 'Prestige mystery detective.'),
+  'ev-thriller-hold': se('ev-thriller-hold', 'Thriller Hold', ['thriller', 'drama', 'mystery'],
+    ['psychological-thriller'], 'Tight psychological thriller.'),
+  'ev-romance-hold': se('ev-romance-hold', 'Romance Hold', ['drama', 'romance'],
+    ['romance', 'period-drama'], 'Period romantic drama.'),
+};
+
+const ALL_SHOWS = { ...SHOWS, ...EVIDENCE_SHOWS };
+
+/** Live Trakt subgenres for catalog titles (exact-title fetch). Never invents. */
+function enrichWithLiveSubgenres(items, jsonPath) {
+  let live = null;
+  try {
+    // eslint-disable-next-line global-require, import/no-unresolved
+    live = require(jsonPath);
+  } catch {
+    return items;
+  }
+  const byId = live?.byId || {};
+  const out = { ...items };
+  Object.keys(out).forEach((id) => {
+    const row = byId[id];
+    if (!row || !Array.isArray(row.subgenres) || !row.subgenres.length) {
+      return;
+    }
+    if (Array.isArray(out[id].subgenres) && out[id].subgenres.length) {
+      return;
+    }
+    out[id] = {
+      ...out[id],
+      subgenres: row.subgenres.slice(),
+      subgenreProvenance: row.provenance || 'live_trakt',
+      traktId: row.traktId ?? out[id].traktId,
+    };
+  });
+  return out;
+}
+
+const MOVIES_ENRICHED = enrichWithLiveSubgenres(MOVIES, './movie-subgenres-from-trakt-v48.json');
+const SHOWS_ENRICHED = enrichWithLiveSubgenres(ALL_SHOWS, './show-subgenres-from-trakt-v49.json');
+const ALL_ENRICHED = { ...MOVIES_ENRICHED, ...SHOWS_ENRICHED };
+
+module.exports = {
+  MOVIES: MOVIES_ENRICHED,
+  SHOWS: SHOWS_ENRICHED,
+  EVIDENCE_SHOWS,
+  ALL: ALL_ENRICHED,
+  movieList: Object.values(MOVIES_ENRICHED),
+  showList: Object.values(SHOWS_ENRICHED),
+  PROVENANCE: 'Editorial catalog + live_trakt movie/show subgenres (exact title; never invented).',
+  MOVIE_SUBGENRE_SOURCE: 'scripts/stress/movie-subgenres-from-trakt-v48.json',
+  SHOW_SUBGENRE_SOURCE: 'scripts/stress/show-subgenres-from-trakt-v49.json',
+};

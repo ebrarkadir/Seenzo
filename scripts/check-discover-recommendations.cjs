@@ -15,7 +15,10 @@ function loadModules(relativePaths, returned) {
 const api = loadModules(
   [
     'src/tracking/status.js',
+    'src/tracking/itemSimilarity.js',
+    'src/tracking/semanticRelevance.js',
     'src/tracking/preferenceProfile.js',
+    'src/tracking/seenzoMatchScore.js',
     'src/data/labels.js',
     'src/tracking/watchlistOrder.js',
     'src/tracking/watchlistSort.js',
@@ -29,6 +32,9 @@ const api = loadModules(
     'recommendationReasonKey',
     'isMovieExcludedFromDiscover',
     'isShowExcludedFromDiscover',
+    'discoverMediaIdAliases',
+    'rankCandidates',
+    'WATCHLIST_SORT_FOR_YOU',
     'formatGenreLabel',
     'mediaGenreLine',
     'mediaGenreLabels',
@@ -164,6 +170,211 @@ const showRecs = api.buildDiscoverRecommendations(showCandidates, {
 });
 expect('caught-up/completed show excluded', showRecs.items.every((row) => row.id !== 'trakt-show-3'), true);
 
+// --- P0 Discover exclusion correctness ---
+const exclusionShow = {
+  id: 'trakt-show-99',
+  traktId: '99',
+  title: 'Tracked Show',
+  genres: ['drama'],
+  seasons: [{
+    season: 1,
+    episodes: [
+      { id: 'trakt-episode-99-1', season: 1, number: 1, airDate: '2020-01-01' },
+      { id: 'trakt-episode-99-2', season: 1, number: 2, airDate: '2020-01-08' },
+    ],
+  }],
+  releaseStatus: 'returning series',
+};
+const exclusionMovie = {
+  id: 'trakt-movie-99',
+  traktId: '99',
+  title: 'Tracked Movie',
+  genres: ['drama'],
+};
+
+expect(
+  'watching show excluded',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    { [exclusionShow.id]: { intent: 'watching', watchedEpisodeIds: ['trakt-episode-99-1'], rating: null } },
+    () => exclusionShow
+  ),
+  true
+);
+expect(
+  'caught up show excluded',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    {
+      [exclusionShow.id]: {
+        intent: 'watching',
+        watchedEpisodeIds: ['trakt-episode-99-1', 'trakt-episode-99-2'],
+        rating: null,
+      },
+    },
+    () => exclusionShow
+  ),
+  true
+);
+expect(
+  'completed show excluded',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    {
+      [exclusionShow.id]: {
+        intent: 'watching',
+        watchedEpisodeIds: ['trakt-episode-99-1', 'trakt-episode-99-2'],
+        rating: 8,
+      },
+    },
+    () => ({ ...exclusionShow, releaseStatus: 'ended' })
+  ),
+  true
+);
+expect(
+  'dropped show excluded',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    { [exclusionShow.id]: { intent: 'dropped', watchedEpisodeIds: [], rating: 2 } },
+    () => exclusionShow
+  ),
+  true
+);
+expect(
+  'plan-only show excluded from new discovery',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    { [exclusionShow.id]: { intent: 'plan', watchedEpisodeIds: [], rating: null } },
+    () => exclusionShow
+  ),
+  true
+);
+expect(
+  'rated show excluded even when resolveShow missing',
+  api.isShowExcludedFromDiscover(
+    exclusionShow.id,
+    { [exclusionShow.id]: { intent: 'watching', watchedEpisodeIds: [], rating: 9 } },
+    () => null
+  ),
+  true
+);
+expect(
+  'ratings-only leftover excluded without show entry',
+  api.isShowExcludedFromDiscover('trakt-show-77', {}, () => null, { 'trakt-show-77': 7 }),
+  true
+);
+expect(
+  'untracked show not excluded',
+  api.isShowExcludedFromDiscover('trakt-show-free', {}, () => null, {}),
+  false
+);
+expect(
+  'watched movie excluded helper',
+  api.isMovieExcludedFromDiscover(exclusionMovie.id, {
+    [exclusionMovie.id]: { saved: true, watched: true, rating: 8 },
+  }),
+  true
+);
+expect(
+  'plan-only movie excluded from new discovery',
+  api.isMovieExcludedFromDiscover(exclusionMovie.id, {
+    [exclusionMovie.id]: { saved: true, watched: false, rating: null },
+  }),
+  true
+);
+expect(
+  'rated consumed movie excluded',
+  api.isMovieExcludedFromDiscover(exclusionMovie.id, {
+    [exclusionMovie.id]: { saved: false, watched: false, rating: 9 },
+  }),
+  true
+);
+expect(
+  'untracked movie not excluded',
+  api.isMovieExcludedFromDiscover('trakt-movie-free', {}),
+  false
+);
+expect(
+  'numeric trakt id alias excludes show',
+  api.isShowExcludedFromDiscover(
+    '99',
+    { 'trakt-show-99': { intent: 'watching', watchedEpisodeIds: [], rating: 8 } },
+    () => null
+  ),
+  true
+);
+expect(
+  'media.traktId alias excludes movie',
+  api.isMovieExcludedFromDiscover('other-key', {
+    'trakt-movie-99': { saved: true, watched: false, rating: null },
+  }, exclusionMovie),
+  true
+);
+expect(
+  'discoverMediaIdAliases covers prefixed and numeric',
+  api.discoverMediaIdAliases('trakt-show-12', 'show').sort(),
+  ['12', 'trakt-show-12'].sort()
+);
+
+const planOnlyCandidates = [exclusionShow, { id: 'trakt-show-fresh', title: 'Fresh', genres: ['drama'] }];
+const planOnlyRecs = api.buildDiscoverRecommendations(planOnlyCandidates, {
+  profile: showProfile,
+  mediaKind: 'show',
+  showsState: {
+    [exclusionShow.id]: { intent: 'plan', watchedEpisodeIds: [], rating: null },
+  },
+  resolveShow: (id) => (id === exclusionShow.id ? exclusionShow : { id, title: id, genres: ['drama'] }),
+  t,
+});
+expect('plan-only filtered from discover builder', planOnlyRecs.items.every((row) => row.id !== exclusionShow.id), true);
+expect('fresh show remains in discover', planOnlyRecs.items.some((row) => row.id === 'trakt-show-fresh'), true);
+
+// Plan-only still ranks in Watchlist For You (not Discover).
+const planWatchlist = [
+  { id: exclusionShow.id, show: exclusionShow, entry: { intent: 'plan' } },
+  { id: 'trakt-show-fresh', show: { id: 'trakt-show-fresh', title: 'Fresh', genres: ['crime', 'drama'] }, entry: { intent: 'plan' } },
+];
+const planForYou = api.rankCandidates(planWatchlist, {
+  profile: showProfile,
+  mode: api.WATCHLIST_SORT_FOR_YOU,
+  getId: (item) => item.id,
+  getTitle: (item) => item.show.title,
+  getMedia: (item) => item.show,
+});
+expect('plan-only remains available to watchlist for you', planForYou.some((item) => item.id === exclusionShow.id), true);
+
+const railExcluded = api.buildDiscoverRecommendations([
+  exclusionMovie,
+  { id: 'trakt-movie-fresh', title: 'Fresh Movie', genres: ['science-fiction'] },
+], {
+  profile: movieProfile,
+  mediaKind: 'movie',
+  moviesState: {
+    [exclusionMovie.id]: { saved: true, watched: false, rating: null },
+  },
+  limit: api.DISCOVER_RECOMMEND_RAIL_LIMIT,
+  t,
+});
+const seeAllExcluded = api.buildDiscoverRecommendations([
+  exclusionMovie,
+  { id: 'trakt-movie-fresh', title: 'Fresh Movie', genres: ['science-fiction'] },
+], {
+  profile: movieProfile,
+  mediaKind: 'movie',
+  moviesState: {
+    [exclusionMovie.id]: { saved: true, watched: false, rating: null },
+  },
+  limit: api.DISCOVER_RECOMMEND_SEE_ALL_LIMIT,
+  t,
+});
+expect('rail excludes plan movie', railExcluded.items.every((row) => row.id !== exclusionMovie.id), true);
+expect('see-all excludes plan movie', seeAllExcluded.items.every((row) => row.id !== exclusionMovie.id), true);
+expect(
+  'rail and see-all exclusion consistent',
+  railExcluded.items.map((row) => row.id),
+  seeAllExcluded.items.map((row) => row.id)
+);
+
 expect('genre labels unlimited for detail', api.mediaGenreLabels(t, {
   genres: ['science-fiction', 'thriller', 'drama', 'action'],
 }).length, 4);
@@ -213,8 +424,11 @@ expect('discover shows rail gated', discoverSource.includes('recommendedShows') 
 expect('discover see all route', discoverSource.includes('/discover/recommendations'), true);
 expect('see all screen exists', fs.existsSync(path.join(__dirname, '..', 'src/app/discover/recommendations.js')), true);
 const seeAllSource = fs.readFileSync(path.join(__dirname, '..', 'src/app/discover/recommendations.js'), 'utf8');
-expect('see all uses expanded pool', seeAllSource.includes('trendingPages: 3') && seeAllSource.includes('DISCOVER_RECOMMEND_SEE_ALL_LIMIT'), true);
+expect('see all uses expanded pool', seeAllSource.includes('trendingPages: 2') && seeAllSource.includes('DISCOVER_RECOMMEND_SEE_ALL_LIMIT'), true);
+expect('rail pool prefers interest coverage', discoverSource.includes('trendingPages: 1') && discoverSource.includes('popularPages: 1'), true);
 expect('see all uses same builder', seeAllSource.includes('buildDiscoverRecommendations'), true);
+expect('discover rail passes showRatings for exclusion', discoverSource.includes('showRatings'), true);
+expect('see all passes showRatings for exclusion', seeAllSource.includes('showRatings'), true);
 expect('popular endpoints present', catalogSource.includes('/movies/popular') && catalogSource.includes('/shows/popular'), true);
 expect('show card genres', showCard.includes('mediaGenreLine'), true);
 expect('show detail genres', showDetail.includes('mediaGenreLabels'), true);

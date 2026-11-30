@@ -64,7 +64,7 @@ Screen: `src/app/insights.js` → `buildInsightsDashboard` (`src/insights/calcul
 
 | Feature | Status | Current behavior | Missing | Key files | Data | Priority | Effort |
 |---------|--------|------------------|---------|-----------|------|----------|--------|
-| Sizin İçin Önerilenler | **IMPLEMENTED** (V3 hybrid) | Discover category rails + See All; **Hybrid Taste Profile V3**: rating-first Bayesian affinity + pair co-occurrence + specificity (V2 core) plus capped weak signals from unrated progress/watched + plan/watchlist; confidence `ratings` \| `history` \| none; honest history copy; candidate pool = trending/popular + related(top-rated) + genre-popular (non-drama) | AI; friends; OAuth `/recommendations`; deep semantic similarity | `preferenceProfile.js`, `discoverRecommendations.js`, `catalog.js` related/genre pools, Discover UI | Local + Trakt public lists | — | — |
+| Sizin İçin Önerilenler | **IMPLEMENTED** (V3.1 hybrid) | Discover category rails + See All; **Hybrid Taste Profile V3.1**: rating-first Bayesian affinity + pair co-occurrence + specificity; **TV ratingConfidence** from released progress (movies full weight); capped weak unrated/watchlist signals; confidence `ratings` \| `history` \| none; candidate pool = trending/popular + related + up to 3 distinctive genre-popular pages (`preferenceGenrePoolSlugs`, skips drama) | AI; friends; OAuth `/recommendations`; deep semantic similarity | `preferenceProfile.js`, `discoverRecommendations.js`, `catalog.js` related/genre pools, Discover UI | Local + Trakt public lists | — | — |
 | Bu Akşam Ne İzlesem? | **NOT** | TV/Movie segment + search only | Mood, runtime, duration filters | `discover.js` | — | P2 | Medium |
 | Gizli Kalmış Cevherler | **NOT** | No low-popularity / gems feed | Ranking + discovery source | — | Trakt? | P2 | Large |
 | İzlediklerine Benzer | **NOT** | No similar/related API or UI | Endpoint + UI | Trakt related **unverified in client** | Trakt | P1 | Medium |
@@ -207,6 +207,8 @@ Do not re-pitch these as new work without checking:
 **Done (2026-11-27):** TV Watching UX correction; Smart Watchlist V2.1; genre labels on Movies/TV cards+detail; Discover **Recommended For You V1** (movie/show rails). **Production must apply watchlist migrations manually** (`watchlist_order_*`, `watchlist_added_at`).
 
 **Done (2026-11-28):** Recommendation Engine **V3 Hybrid Taste Profile** — unrated progress/watched + watchlist interest with caps; self-reinforcement guard; history-confidence cold start (`check-hybrid-preference-v3.cjs`).
+
+**Done (2026-11-29):** Recommendation Engine **V3.1 TV ratingConfidence** — explicit TV ratings scaled by √(ratio×evidence) with floor ~0.72; missing metadata keeps full weight; movies unchanged (`check-rating-confidence-v31.cjs`). Fantasy genre-pool fix retained.
 
 **Next suggested:** jump-to-**last**-watched — not idle-days stalled until watch-date semantics are product-trusted.
 

@@ -1,0 +1,925 @@
+{
+  "generatedAt": "2026-11-30T00:26:41.583Z",
+  "matched": 49,
+  "catalogSize": 51,
+  "misses": [
+    {
+      "id": "movie-lotr",
+      "title": "The Fellowship of the Ring",
+      "reason": "no_exact_title_match"
+    },
+    {
+      "id": "movie-doc2",
+      "title": "Wont You Be My Neighbor",
+      "reason": "no_exact_title_match"
+    }
+  ],
+  "byId": {
+    "movie-arrival": {
+      "fixtureTitle": "Arrival",
+      "title": "Arrival",
+      "year": 2016,
+      "traktId": 210803,
+      "genres": [
+        "science-fiction",
+        "drama",
+        "mystery"
+      ],
+      "subgenres": [
+        "military",
+        "epic",
+        "alien-invasion",
+        "science-fiction",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-interstellar": {
+      "fixtureTitle": "Interstellar",
+      "title": "Interstellar",
+      "year": 2014,
+      "traktId": 102156,
+      "genres": [
+        "science-fiction",
+        "drama",
+        "adventure"
+      ],
+      "subgenres": [
+        "dystopia",
+        "time-travel",
+        "epic",
+        "space-opera",
+        "space-travel",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-ex": {
+      "fixtureTitle": "Ex Machina",
+      "title": "Ex Machina",
+      "year": 2015,
+      "traktId": 163375,
+      "genres": [
+        "drama",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "psychological-drama",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-br": {
+      "fixtureTitle": "Blade Runner 2049",
+      "title": "Blade Runner 2049",
+      "year": 2017,
+      "traktId": 216716,
+      "genres": [
+        "science-fiction",
+        "drama"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "epic",
+        "psychological-drama",
+        "cyberpunk",
+        "dystopia",
+        "artificial-intelligence-a-i",
+        "hacker"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-dune": {
+      "fixtureTitle": "Dune",
+      "title": "Dune",
+      "year": 2021,
+      "traktId": 287071,
+      "genres": [
+        "science-fiction",
+        "adventure"
+      ],
+      "subgenres": [
+        "dystopia",
+        "epic",
+        "space-opera"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-madmax": {
+      "fixtureTitle": "Mad Max Fury Road",
+      "title": "Mad Max: Fury Road",
+      "year": 2015,
+      "traktId": 56360,
+      "genres": [
+        "action",
+        "adventure",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "survival",
+        "post-apocalyptic-future",
+        "road-trip",
+        "epic",
+        "quest"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-matrix": {
+      "fixtureTitle": "The Matrix",
+      "title": "The Matrix",
+      "year": 1999,
+      "traktId": 481,
+      "genres": [
+        "action",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "martial-arts",
+        "epic",
+        "cyberpunk",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-gravity": {
+      "fixtureTitle": "Gravity",
+      "title": "Gravity",
+      "year": 2013,
+      "traktId": 34093,
+      "genres": [
+        "drama",
+        "science-fiction",
+        "thriller"
+      ],
+      "subgenres": [
+        "epic",
+        "disaster",
+        "space-opera",
+        "survival"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-her": {
+      "fixtureTitle": "Her",
+      "title": "Her",
+      "year": 2013,
+      "traktId": 99919,
+      "genres": [
+        "drama",
+        "science-fiction",
+        "romance"
+      ],
+      "subgenres": [
+        "satire",
+        "epic",
+        "psychological-drama",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-alien": {
+      "fixtureTitle": "Alien",
+      "title": "Alien",
+      "year": 1979,
+      "traktId": 295,
+      "genres": [
+        "horror",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "monster",
+        "alien-invasion",
+        "cyberpunk",
+        "dystopia",
+        "space-opera",
+        "space-travel"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-gg": {
+      "fixtureTitle": "Gone Girl",
+      "title": "Gone Girl",
+      "year": 2014,
+      "traktId": 130355,
+      "genres": [
+        "drama",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "murder-mystery",
+        "psychological-thriller",
+        "tragedy",
+        "erotic-thriller",
+        "revenge-thriller",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-pr": {
+      "fixtureTitle": "Prisoners",
+      "title": "Prisoners",
+      "year": 2013,
+      "traktId": 96797,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "detective",
+        "murder-mystery",
+        "neo-noir",
+        "psychological-thriller",
+        "vigilante",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-zodiac": {
+      "fixtureTitle": "Zodiac",
+      "title": "Zodiac",
+      "year": 2007,
+      "traktId": 1320,
+      "genres": [
+        "crime",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "detective",
+        "murder-mystery",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer",
+        "true-crime",
+        "docudrama",
+        "epic",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-silence": {
+      "fixtureTitle": "Silence of the Lambs",
+      "title": "The Silence of the Lambs",
+      "year": 1991,
+      "traktId": 230,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "neo-noir",
+        "police-procedural",
+        "psychological-thriller",
+        "serial-killer",
+        "cannibal",
+        "psychological-horror",
+        "psychological-drama",
+        "prison"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-nc": {
+      "fixtureTitle": "No Country for Old Men",
+      "title": "No Country for Old Men",
+      "year": 2007,
+      "traktId": 3798,
+      "genres": [
+        "crime",
+        "thriller",
+        "western"
+      ],
+      "subgenres": [
+        "neo-noir",
+        "psychological-thriller",
+        "serial-killer",
+        "neo-western",
+        "drug-crime"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-hr": {
+      "fixtureTitle": "Hell or High Water",
+      "title": "Hell or High Water",
+      "year": 2016,
+      "traktId": 230569,
+      "genres": [
+        "crime",
+        "drama",
+        "western"
+      ],
+      "subgenres": [
+        "heist",
+        "police-procedural",
+        "road-trip",
+        "tragedy",
+        "neo-western"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-tombstone": {
+      "fixtureTitle": "Tombstone",
+      "title": "Tombstone",
+      "year": 1993,
+      "traktId": 6982,
+      "genres": [
+        "western",
+        "action"
+      ],
+      "subgenres": [
+        "docudrama",
+        "epic"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-unforgiven": {
+      "fixtureTitle": "Unforgiven",
+      "title": "Unforgiven",
+      "year": 1992,
+      "traktId": 27,
+      "genres": [
+        "western"
+      ],
+      "subgenres": [
+        "epic",
+        "psychological-drama",
+        "tragedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-hang": {
+      "fixtureTitle": "The Hangover",
+      "title": "The Hangover",
+      "year": 2009,
+      "traktId": 11534,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "adult-humor",
+        "absurd",
+        "slapstick-comedy",
+        "buddy-comedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-rc": {
+      "fixtureTitle": "Crazy Rich Asians",
+      "title": "Crazy Rich Asians",
+      "year": 2018,
+      "traktId": 301543,
+      "genres": [
+        "comedy",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-nb": {
+      "fixtureTitle": "The Notebook",
+      "title": "The Notebook",
+      "year": 2004,
+      "traktId": 6173,
+      "genres": [
+        "drama",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom",
+        "epic",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-ko": {
+      "fixtureTitle": "Knives Out",
+      "title": "Knives Out",
+      "year": 2019,
+      "traktId": 396788,
+      "genres": [
+        "comedy",
+        "crime",
+        "mystery"
+      ],
+      "subgenres": [
+        "detective",
+        "satire",
+        "murder-mystery",
+        "neo-noir"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-inbru": {
+      "fixtureTitle": "In Bruges",
+      "title": "In Bruges",
+      "year": 2008,
+      "traktId": 4120,
+      "genres": [
+        "comedy",
+        "crime",
+        "drama"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "neo-noir",
+        "psychological-thriller",
+        "psychological-drama",
+        "tragedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-superbad": {
+      "fixtureTitle": "Superbad",
+      "title": "Superbad",
+      "year": 2007,
+      "traktId": 4151,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "adult-humor",
+        "coming-of-age",
+        "dark-comedy",
+        "buddy-comedy",
+        "teen-comedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-hereditary": {
+      "fixtureTitle": "Hereditary",
+      "title": "Hereditary",
+      "year": 2018,
+      "traktId": 340974,
+      "genres": [
+        "horror",
+        "mystery",
+        "thriller"
+      ],
+      "subgenres": [
+        "family-drama",
+        "demon",
+        "possession",
+        "psychological-horror",
+        "psychological-thriller",
+        "supernatural",
+        "supernatural-horror",
+        "witch",
+        "tragedy",
+        "folk-horror",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-getout": {
+      "fixtureTitle": "Get Out",
+      "title": "Get Out",
+      "year": 2017,
+      "traktId": 264623,
+      "genres": [
+        "thriller",
+        "mystery",
+        "horror"
+      ],
+      "subgenres": [
+        "satire",
+        "dark-comedy",
+        "psychological-horror",
+        "psychological-thriller",
+        "murder-mystery",
+        "body-horror",
+        "folk-horror"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-johnwick": {
+      "fixtureTitle": "John Wick",
+      "title": "John Wick",
+      "year": 2014,
+      "traktId": 149640,
+      "genres": [
+        "action",
+        "thriller"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "mafia",
+        "one-man-army"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-raiders": {
+      "fixtureTitle": "Raiders of the Lost Ark",
+      "title": "Raiders of the Lost Ark",
+      "year": 1981,
+      "traktId": 54,
+      "genres": [
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "treasure-hunt",
+        "epic",
+        "quest"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-howto": {
+      "fixtureTitle": "How to Train Your Dragon",
+      "title": "How to Train Your Dragon",
+      "year": 2025,
+      "traktId": 873974,
+      "genres": [
+        "fantasy",
+        "family",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "teen-drama",
+        "teen-comedy",
+        "teen-fantasy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-parasite": {
+      "fixtureTitle": "Parasite",
+      "title": "Parasite",
+      "year": 2019,
+      "traktId": 343180,
+      "genres": [
+        "comedy",
+        "thriller",
+        "drama"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "psychological-thriller",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-social": {
+      "fixtureTitle": "The Social Network",
+      "title": "The Social Network",
+      "year": 2010,
+      "traktId": 24279,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "docudrama",
+        "historical-drama",
+        "epic",
+        "psychological-drama",
+        "legal-drama",
+        "workplace",
+        "hacker"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-coco": {
+      "fixtureTitle": "Coco",
+      "title": "Coco",
+      "year": 2017,
+      "traktId": 222605,
+      "genres": [
+        "animation",
+        "family",
+        "adventure",
+        "music",
+        "holiday"
+      ],
+      "subgenres": [
+        "supernatural",
+        "dark-comedy",
+        "epic",
+        "psychological-drama",
+        "computer-animation"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-encanto": {
+      "fixtureTitle": "Encanto",
+      "title": "Encanto",
+      "year": 2021,
+      "traktId": 419442,
+      "genres": [
+        "animation",
+        "family",
+        "fantasy",
+        "comedy",
+        "musical"
+      ],
+      "subgenres": [
+        "magic",
+        "supernatural",
+        "computer-animation"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-up": {
+      "fixtureTitle": "Up",
+      "title": "Up",
+      "year": 2009,
+      "traktId": 8476,
+      "genres": [
+        "adventure",
+        "animation",
+        "comedy",
+        "family"
+      ],
+      "subgenres": [
+        "coming-of-age",
+        "epic",
+        "buddy-comedy",
+        "computer-animation",
+        "quest"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-grandbudapest": {
+      "fixtureTitle": "The Grand Budapest Hotel",
+      "title": "The Grand Budapest Hotel",
+      "year": 2014,
+      "traktId": 83614,
+      "genres": [
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-fargo": {
+      "fixtureTitle": "Fargo",
+      "title": "Fargo",
+      "year": 1996,
+      "traktId": 231,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "absurd",
+        "dark-comedy",
+        "neo-noir",
+        "police-procedural",
+        "psychological-thriller",
+        "tragedy"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-contact": {
+      "fixtureTitle": "Contact",
+      "title": "Contact",
+      "year": 1997,
+      "traktId": 558,
+      "genres": [
+        "drama",
+        "mystery",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "epic",
+        "psychological-thriller",
+        "space-opera",
+        "tragedy",
+        "psychological-drama",
+        "workplace"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-moon": {
+      "fixtureTitle": "Moon",
+      "title": "Moon",
+      "year": 2009,
+      "traktId": 10655,
+      "genres": [
+        "drama",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "psychological-drama",
+        "dystopia",
+        "space-opera",
+        "artificial-intelligence-a-i"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-edge": {
+      "fixtureTitle": "Edge of Tomorrow",
+      "title": "Edge of Tomorrow",
+      "year": 2014,
+      "traktId": 92230,
+      "genres": [
+        "action",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "dystopia",
+        "time-travel",
+        "epic",
+        "alien-invasion"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-district9": {
+      "fixtureTitle": "District 9",
+      "title": "District 9",
+      "year": 2009,
+      "traktId": 10803,
+      "genres": [
+        "science-fiction"
+      ],
+      "subgenres": [
+        "satire",
+        "psychological-thriller",
+        "epic",
+        "alien-invasion",
+        "dystopia",
+        "found-footage",
+        "tragedy",
+        "alternate-history",
+        "political-drama",
+        "political-thriller"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-dunkirk": {
+      "fixtureTitle": "Dunkirk",
+      "title": "Dunkirk",
+      "year": 2017,
+      "traktId": 224641,
+      "genres": [
+        "war",
+        "action",
+        "history"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "military",
+        "survival",
+        "epic",
+        "historical-epic"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-1917": {
+      "fixtureTitle": "1917",
+      "title": "1917",
+      "year": 2019,
+      "traktId": 382862,
+      "genres": [
+        "war",
+        "history",
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "survival"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-saving": {
+      "fixtureTitle": "Saving Private Ryan",
+      "title": "Saving Private Ryan",
+      "year": 1998,
+      "traktId": 700,
+      "genres": [
+        "drama",
+        "history",
+        "war"
+      ],
+      "subgenres": [
+        "epic",
+        "tragedy",
+        "military"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-apollo": {
+      "fixtureTitle": "Apollo 13",
+      "title": "Apollo 13",
+      "year": 1995,
+      "traktId": 448,
+      "genres": [
+        "drama",
+        "history"
+      ],
+      "subgenres": [
+        "docudrama",
+        "survival",
+        "disaster"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-doc": {
+      "fixtureTitle": "Free Solo",
+      "title": "Free Solo",
+      "year": 2018,
+      "traktId": 363422,
+      "genres": [
+        "documentary",
+        "adventure"
+      ],
+      "subgenres": [
+        "sports-documentary",
+        "mountaineering",
+        "extreme-sports"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-rom-hold": {
+      "fixtureTitle": "Pride and Prejudice",
+      "title": "Pride and Prejudice",
+      "year": 2003,
+      "traktId": 11059,
+      "genres": [
+        "comedy",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-horror-hold": {
+      "fixtureTitle": "The Witch",
+      "title": "The Witch",
+      "year": 2016,
+      "traktId": 196130,
+      "genres": [
+        "horror",
+        "fantasy",
+        "mystery"
+      ],
+      "subgenres": [
+        "magic",
+        "supernatural",
+        "witch",
+        "dark-fantasy",
+        "possession",
+        "psychological-horror",
+        "psychological-thriller",
+        "supernatural-horror",
+        "murder-mystery",
+        "folk-horror",
+        "psychological-drama"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-anime-hold": {
+      "fixtureTitle": "Spirited Away",
+      "title": "Spirited Away",
+      "year": 2001,
+      "traktId": 97,
+      "genres": [
+        "fantasy",
+        "family",
+        "anime"
+      ],
+      "subgenres": [
+        "fairy-tale",
+        "magic",
+        "supernatural",
+        "witch",
+        "coming-of-age",
+        "isekai",
+        "hand-drawn-animation"
+      ],
+      "provenance": "live_trakt_exact_title"
+    },
+    "movie-reality-adj": {
+      "fixtureTitle": "The Truman Show",
+      "title": "The Truman Show",
+      "year": 1998,
+      "traktId": 23734,
+      "genres": [
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "dystopia",
+        "dark-comedy",
+        "satire",
+        "psychological-drama",
+        "show-business",
+        "hidden-camera"
+      ],
+      "provenance": "live_trakt_exact_title"
+    }
+  }
+}

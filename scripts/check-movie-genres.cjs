@@ -13,7 +13,7 @@ function loadModules(relativePaths, returned) {
 }
 
 const api = loadModules(
-  ['src/tracking/preferenceProfile.js', 'src/data/labels.js'],
+  ['src/tracking/itemSimilarity.js', 'src/tracking/semanticRelevance.js', 'src/tracking/preferenceProfile.js', 'src/data/labels.js'],
   ['formatGenreLabel', 'mediaGenreLine', 'normalizeGenre', 'mediaGenres'].join(', ')
 );
 

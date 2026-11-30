@@ -60,6 +60,7 @@ export default function DiscoverRecommendRail({
           renderItem={({ item: row }) => {
             const watch = typeof getWatchState === 'function' ? getWatchState(row) : {};
             const metaParts = [row.media?.year, row.genreLine].filter(Boolean);
+            const matchAvailable = Boolean(row.match?.available) && row.matchPercent != null;
             return (
               <View style={styles.card}>
                 <PosterTile
@@ -78,6 +79,8 @@ export default function DiscoverRecommendRail({
                   )}
                   onBookmark={watch.bookmark ? () => onBookmark?.(row) : null}
                   onPress={() => onOpen?.(row)}
+                  matchPercent={row.matchPercent}
+                  matchAvailable={matchAvailable}
                 />
               </View>
             );

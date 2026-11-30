@@ -1,0 +1,1980 @@
+{
+  "provenance": "Editorial catalog for stress testing; Trakt-like genres; not live API data.",
+  "engine": 4.7,
+  "coverage": {
+    "total": 50,
+    "movies": 20,
+    "tv": 30,
+    "calib": 27,
+    "holdout": 23
+  },
+  "movieSummary": {
+    "name": "movies",
+    "count": 20,
+    "scored": 20,
+    "meanNdcg5": 0.8011,
+    "meanNdcg10": 0.8737,
+    "meanHit5": 1,
+    "meanRecall10": 1,
+    "totalHardNeg": 11,
+    "worst": {
+      "id": "m-crime-comedy",
+      "ndcg10": 0.6139,
+      "top": [
+        "movie-pr",
+        "movie-zodiac",
+        "movie-ko",
+        "movie-inbru",
+        "movie-nc"
+      ]
+    }
+  },
+  "tvSummary": {
+    "name": "tv",
+    "count": 30,
+    "scored": 30,
+    "meanNdcg5": 0.8052,
+    "meanNdcg10": 0.8863,
+    "meanHit5": 1,
+    "meanRecall10": 0.9625,
+    "totalHardNeg": 21,
+    "worst": {
+      "id": "t-ev-sitcom-vs-dark",
+      "ndcg10": 0.6934,
+      "top": [
+        "ev-succession",
+        "ev-romcom",
+        "ev-crimecomedy",
+        "ev-paris",
+        "ev-merlin"
+      ]
+    }
+  },
+  "calibSummary": {
+    "name": "calib",
+    "count": 27,
+    "scored": 27,
+    "meanNdcg5": 0.8164,
+    "meanNdcg10": 0.8886,
+    "meanHit5": 1,
+    "meanRecall10": 0.9583,
+    "totalHardNeg": 16,
+    "worst": {
+      "id": "m-crime-comedy",
+      "ndcg10": 0.6139,
+      "top": [
+        "movie-pr",
+        "movie-zodiac",
+        "movie-ko",
+        "movie-inbru",
+        "movie-nc"
+      ]
+    }
+  },
+  "holdoutSummary": {
+    "name": "holdout",
+    "count": 23,
+    "scored": 23,
+    "meanNdcg5": 0.7885,
+    "meanNdcg10": 0.8727,
+    "meanHit5": 1,
+    "meanRecall10": 1,
+    "totalHardNeg": 16,
+    "worst": {
+      "id": "t-ev-political-drama",
+      "ndcg10": 0.6934,
+      "top": [
+        "ev-merlin",
+        "ev-rebel",
+        "ev-legis",
+        "ev-paris",
+        "ev-unrelated-drama"
+      ]
+    }
+  },
+  "movieResults": [
+    {
+      "id": "m-scifi-contemplative",
+      "label": "Serious / contemplative Sci-Fi",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-gravity",
+        "movie-alien",
+        "movie-br",
+        "movie-her",
+        "movie-ex",
+        "movie-arrival",
+        "movie-interstellar",
+        "movie-nb",
+        "movie-matrix",
+        "movie-dune"
+      ],
+      "ndcg5": 0.893,
+      "ndcg10": 0.9571,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:sciencefiction",
+        "pair:romance|sciencefiction",
+        "pair:sciencefiction|thriller"
+      ],
+      "seeds": [
+        "movie-arrival",
+        "movie-ex",
+        "movie-her"
+      ]
+    },
+    {
+      "id": "m-scifi-spectacle",
+      "label": "Action / spectacle Sci-Fi",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-dune",
+        "movie-interstellar",
+        "movie-madmax",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-lotr",
+        "movie-br",
+        "movie-ex",
+        "movie-her",
+        "movie-alien"
+      ],
+      "ndcg5": 0.6248,
+      "ndcg10": 0.7288,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|sciencefiction",
+        "genre:sciencefiction",
+        "genre:adventure"
+      ],
+      "seeds": [
+        "movie-madmax",
+        "movie-matrix",
+        "movie-raiders"
+      ]
+    },
+    {
+      "id": "m-scifi-dystopian",
+      "label": "Cyberpunk / dystopian Sci-Fi",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-alien",
+        "movie-br",
+        "movie-ex",
+        "movie-madmax",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-dune",
+        "movie-her",
+        "movie-interstellar",
+        "movie-johnwick"
+      ],
+      "ndcg5": 0.7945,
+      "ndcg10": 0.866,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 1,
+      "clusters": [
+        "pair:sciencefiction|thriller",
+        "genre:sciencefiction"
+      ],
+      "seeds": [
+        "movie-br",
+        "movie-matrix",
+        "movie-ex"
+      ]
+    },
+    {
+      "id": "m-scifi-space",
+      "label": "Space exploration / hard Sci-Fi",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-dune",
+        "movie-madmax",
+        "movie-interstellar",
+        "movie-br",
+        "movie-ex",
+        "movie-alien",
+        "movie-gravity",
+        "movie-arrival",
+        "movie-her",
+        "movie-matrix"
+      ],
+      "ndcg5": 0.5547,
+      "ndcg10": 0.7751,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 3,
+      "clusters": [
+        "pair:adventure|sciencefiction",
+        "pair:sciencefiction|thriller",
+        "genre:sciencefiction"
+      ],
+      "seeds": [
+        "movie-interstellar",
+        "movie-gravity",
+        "movie-arrival"
+      ]
+    },
+    {
+      "id": "m-scifi-psych",
+      "label": "Sci-Fi + psychological mystery",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-alien",
+        "movie-br",
+        "movie-ex",
+        "movie-pr",
+        "movie-gg",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-madmax",
+        "movie-johnwick",
+        "movie-her"
+      ],
+      "ndcg5": 0.6824,
+      "ndcg10": 0.672,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:sciencefiction|thriller",
+        "pair:mystery|thriller"
+      ],
+      "seeds": [
+        "movie-ex",
+        "movie-br",
+        "movie-gg"
+      ]
+    },
+    {
+      "id": "m-psych-thriller",
+      "label": "Psychological Thriller",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-pr",
+        "movie-gg",
+        "movie-getout",
+        "movie-nc",
+        "movie-silence",
+        "movie-zodiac",
+        "movie-hereditary",
+        "movie-ko",
+        "movie-johnwick",
+        "movie-br"
+      ],
+      "ndcg5": 0.8539,
+      "ndcg10": 0.9268,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:mystery|thriller",
+        "pair:crime|thriller"
+      ],
+      "seeds": [
+        "movie-gg",
+        "movie-pr",
+        "movie-silence"
+      ]
+    },
+    {
+      "id": "m-crime-thriller",
+      "label": "Detective / Crime Thriller",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-pr",
+        "movie-zodiac",
+        "movie-ko",
+        "movie-gg",
+        "movie-nc",
+        "movie-silence",
+        "movie-getout",
+        "movie-hr",
+        "movie-hereditary",
+        "movie-johnwick"
+      ],
+      "ndcg5": 0.9093,
+      "ndcg10": 0.9739,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:crime|mystery",
+        "pair:mystery|thriller",
+        "pair:crime|thriller"
+      ],
+      "seeds": [
+        "movie-zodiac",
+        "movie-pr",
+        "movie-silence"
+      ]
+    },
+    {
+      "id": "m-crime-character",
+      "label": "Character-driven Crime Drama",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-nc",
+        "movie-hr",
+        "movie-pr",
+        "movie-unforgiven",
+        "movie-inbru",
+        "movie-zodiac",
+        "movie-ko",
+        "movie-tombstone",
+        "movie-parasite",
+        "movie-johnwick"
+      ],
+      "ndcg5": 0.9777,
+      "ndcg10": 0.9748,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:crime|thriller",
+        "pair:crime|western",
+        "genre:crime"
+      ],
+      "seeds": [
+        "movie-nc",
+        "movie-hr",
+        "movie-inbru"
+      ]
+    },
+    {
+      "id": "m-western-crime",
+      "label": "Western + Crime",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-nc",
+        "movie-hr",
+        "movie-pr",
+        "movie-unforgiven",
+        "movie-zodiac",
+        "movie-tombstone",
+        "movie-ko",
+        "movie-johnwick",
+        "movie-gg",
+        "movie-social"
+      ],
+      "ndcg5": 0.9102,
+      "ndcg10": 0.9803,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:crime|thriller",
+        "pair:crime|western",
+        "genre:western"
+      ],
+      "seeds": [
+        "movie-nc",
+        "movie-hr",
+        "movie-unforgiven"
+      ]
+    },
+    {
+      "id": "m-western-trad",
+      "label": "Traditional Western",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-tombstone",
+        "movie-unforgiven",
+        "movie-hr",
+        "movie-nc",
+        "movie-madmax",
+        "movie-lotr",
+        "movie-raiders",
+        "movie-social",
+        "movie-gg",
+        "movie-nb"
+      ],
+      "ndcg5": 0.9155,
+      "ndcg10": 0.9883,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:western",
+        "genre:adventure"
+      ],
+      "seeds": [
+        "movie-tombstone",
+        "movie-unforgiven",
+        "movie-raiders"
+      ]
+    },
+    {
+      "id": "m-crime-comedy",
+      "label": "Crime Comedy",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-pr",
+        "movie-zodiac",
+        "movie-ko",
+        "movie-inbru",
+        "movie-nc",
+        "movie-gg",
+        "movie-parasite",
+        "movie-superbad",
+        "movie-hang",
+        "movie-rc"
+      ],
+      "ndcg5": 0.4065,
+      "ndcg10": 0.6139,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 4,
+      "clusters": [
+        "pair:crime|mystery",
+        "genre:crime",
+        "genre:comedy"
+      ],
+      "seeds": [
+        "movie-ko",
+        "movie-inbru",
+        "movie-hang"
+      ]
+    },
+    {
+      "id": "m-romcom",
+      "label": "Romantic Comedy",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-rc",
+        "movie-nb",
+        "movie-her",
+        "movie-superbad",
+        "movie-hang",
+        "movie-ko",
+        "movie-inbru",
+        "movie-social",
+        "movie-ex",
+        "movie-madmax"
+      ],
+      "ndcg5": 0.8973,
+      "ndcg10": 0.8973,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:romance",
+        "pair:romance|sciencefiction"
+      ],
+      "seeds": [
+        "movie-rc",
+        "movie-nb",
+        "movie-her"
+      ]
+    },
+    {
+      "id": "m-dark-comedy",
+      "label": "Dark Comedy",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-ko",
+        "movie-pr",
+        "movie-inbru",
+        "movie-gg",
+        "movie-johnwick",
+        "movie-parasite",
+        "movie-nc",
+        "movie-ex",
+        "movie-getout",
+        "movie-social"
+      ],
+      "ndcg5": 0.6393,
+      "ndcg10": 0.8553,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 1,
+      "clusters": [
+        "genre:crime",
+        "genre:thriller",
+        "pair:crime|mystery"
+      ],
+      "seeds": [
+        "movie-inbru",
+        "movie-parasite",
+        "movie-ko"
+      ]
+    },
+    {
+      "id": "m-horror",
+      "label": "Horror / Psychological Horror",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-hereditary",
+        "movie-getout",
+        "movie-silence",
+        "movie-alien",
+        "movie-gg",
+        "movie-pr",
+        "movie-ex",
+        "movie-johnwick",
+        "movie-ko",
+        "movie-social"
+      ],
+      "ndcg5": 0.9864,
+      "ndcg10": 0.9864,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:horror|thriller",
+        "pair:horror|mystery",
+        "pair:horror|sciencefiction"
+      ],
+      "seeds": [
+        "movie-hereditary",
+        "movie-getout",
+        "movie-alien"
+      ]
+    },
+    {
+      "id": "m-action-adv",
+      "label": "Action / Adventure",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-dune",
+        "movie-madmax",
+        "movie-raiders",
+        "movie-lotr",
+        "movie-matrix",
+        "movie-ex",
+        "movie-johnwick",
+        "movie-gg",
+        "movie-howto",
+        "movie-arrival"
+      ],
+      "ndcg5": 0.8106,
+      "ndcg10": 0.875,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:adventure",
+        "genre:thriller",
+        "pair:adventure|sciencefiction"
+      ],
+      "seeds": [
+        "movie-raiders",
+        "movie-johnwick",
+        "movie-madmax"
+      ]
+    },
+    {
+      "id": "m-drama-broad",
+      "label": "Drama without strong genre specificity",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-her",
+        "movie-gg",
+        "movie-nb",
+        "movie-parasite",
+        "movie-rc",
+        "movie-johnwick",
+        "movie-arrival",
+        "movie-unforgiven",
+        "movie-social",
+        "movie-ex"
+      ],
+      "ndcg5": 0.5633,
+      "ndcg10": 0.744,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 1,
+      "clusters": [
+        "genre:drama",
+        "genre:romance",
+        "genre:thriller"
+      ],
+      "seeds": [
+        "movie-social",
+        "movie-nb",
+        "movie-parasite"
+      ]
+    },
+    {
+      "id": "m-animation-family",
+      "label": "Animation / Family",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-raiders",
+        "movie-madmax",
+        "movie-dune",
+        "movie-johnwick",
+        "movie-rc",
+        "movie-ex",
+        "movie-getout",
+        "movie-gg"
+      ],
+      "ndcg5": 0.9895,
+      "ndcg10": 0.9895,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|animation",
+        "genre:adventure",
+        "pair:adventure|fantasy"
+      ],
+      "seeds": [
+        "movie-howto",
+        "movie-lotr",
+        "movie-raiders"
+      ]
+    },
+    {
+      "id": "m-mystery",
+      "label": "Mystery",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-ko",
+        "movie-pr",
+        "movie-zodiac",
+        "movie-getout",
+        "movie-gg",
+        "movie-hereditary",
+        "movie-nc",
+        "movie-silence",
+        "movie-johnwick",
+        "movie-ex"
+      ],
+      "ndcg5": 0.992,
+      "ndcg10": 0.9856,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:crime|mystery",
+        "pair:mystery|thriller"
+      ],
+      "seeds": [
+        "movie-ko",
+        "movie-zodiac",
+        "movie-gg"
+      ]
+    },
+    {
+      "id": "m-fantasy-adv",
+      "label": "Fantasy / Adventure",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-madmax",
+        "movie-raiders",
+        "movie-dune",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-ex",
+        "movie-johnwick",
+        "movie-gg"
+      ],
+      "ndcg5": 0.9518,
+      "ndcg10": 0.9518,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "pair:adventure|animation",
+        "pair:adventure|sciencefiction"
+      ],
+      "seeds": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-dune"
+      ]
+    },
+    {
+      "id": "m-mixed-unusual",
+      "label": "Mixed genres unusual prefs",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-arrival",
+        "movie-nb",
+        "movie-her",
+        "movie-tombstone",
+        "movie-unforgiven",
+        "movie-nc",
+        "movie-rc",
+        "movie-ex",
+        "movie-madmax",
+        "movie-ko"
+      ],
+      "ndcg5": 0.6703,
+      "ndcg10": 0.7327,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 1,
+      "clusters": [
+        "pair:romance|sciencefiction",
+        "genre:western",
+        "pair:crime|mystery"
+      ],
+      "seeds": [
+        "movie-her",
+        "movie-unforgiven",
+        "movie-ko"
+      ]
+    }
+  ],
+  "tvResults": [
+    {
+      "id": "t-serialized-crime",
+      "label": "Serialized Crime Drama",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bb",
+        "show-mindhunter",
+        "show-ozark",
+        "show-saul",
+        "show-svu",
+        "show-narcos",
+        "show-ncis",
+        "show-sopranos",
+        "show-wire",
+        "show-true"
+      ],
+      "ndcg5": 0.7618,
+      "ndcg10": 0.9268,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 5,
+      "clusters": [
+        "pair:crime|thriller",
+        "genre:crime"
+      ],
+      "seeds": [
+        "show-bb",
+        "show-ozark",
+        "show-saul"
+      ]
+    },
+    {
+      "id": "t-procedural",
+      "label": "Episodic Police Procedural",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-svu",
+        "show-wire",
+        "show-ncis",
+        "show-bb",
+        "show-mindhunter",
+        "show-ozark",
+        "show-true",
+        "show-er",
+        "show-crown",
+        "show-greys"
+      ],
+      "ndcg5": 0.7156,
+      "ndcg10": 0.8597,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:crime",
+        "genre:drama"
+      ],
+      "seeds": [
+        "show-svu",
+        "show-ncis",
+        "show-greys"
+      ]
+    },
+    {
+      "id": "t-cartel",
+      "label": "Cartel / Organized Crime",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-mindhunter",
+        "show-ozark",
+        "show-saul",
+        "show-svu",
+        "show-narcos",
+        "show-ncis",
+        "show-sopranos",
+        "show-wire",
+        "show-true",
+        "show-bb"
+      ],
+      "ndcg5": 0.5148,
+      "ndcg10": 0.735,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 5,
+      "clusters": [
+        "genre:crime",
+        "pair:crime|thriller"
+      ],
+      "seeds": [
+        "show-narcos",
+        "show-sopranos",
+        "show-bb"
+      ]
+    },
+    {
+      "id": "t-epic-fantasy",
+      "label": "Epic / Political Fantasy",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-got",
+        "show-merlin",
+        "show-wot",
+        "show-rings",
+        "show-witcher",
+        "show-hotd",
+        "show-stranger",
+        "show-ncis",
+        "show-walking",
+        "show-greys"
+      ],
+      "ndcg5": 0.893,
+      "ndcg10": 0.9561,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "genre:fantasy"
+      ],
+      "seeds": [
+        "show-got",
+        "show-hotd",
+        "show-rings"
+      ]
+    },
+    {
+      "id": "t-fantasy-adv",
+      "label": "Fantasy Adventure",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-rings",
+        "show-witcher",
+        "show-wot",
+        "show-got",
+        "show-merlin",
+        "show-hotd",
+        "show-stranger",
+        "show-walking",
+        "show-greys",
+        "show-crown"
+      ],
+      "ndcg5": 0.992,
+      "ndcg10": 0.9925,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy"
+      ],
+      "seeds": [
+        "show-witcher",
+        "show-wot",
+        "show-merlin"
+      ]
+    },
+    {
+      "id": "t-scifi-mystery",
+      "label": "Sci-Fi / Mystery",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-dark",
+        "show-expanse",
+        "show-westworld",
+        "show-bsg",
+        "show-bb",
+        "show-mindhunter",
+        "show-stranger",
+        "show-true",
+        "show-rick",
+        "show-greys"
+      ],
+      "ndcg5": 0.9238,
+      "ndcg10": 0.9827,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:sciencefiction|thriller",
+        "pair:mystery|sciencefiction"
+      ],
+      "seeds": [
+        "show-dark",
+        "show-westworld",
+        "show-expanse"
+      ]
+    },
+    {
+      "id": "t-scifi-action",
+      "label": "Sci-Fi / Action",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-dark",
+        "show-westworld",
+        "show-expanse",
+        "show-bsg",
+        "show-stranger",
+        "show-bb",
+        "show-rick",
+        "show-walking",
+        "show-ncis",
+        "show-got"
+      ],
+      "ndcg5": 0.643,
+      "ndcg10": 0.7051,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:sciencefiction",
+        "pair:sciencefiction|thriller",
+        "pair:horror|sciencefiction"
+      ],
+      "seeds": [
+        "show-bsg",
+        "show-expanse",
+        "show-stranger"
+      ]
+    },
+    {
+      "id": "t-psych-thriller",
+      "label": "Psychological Thriller",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bb",
+        "show-ozark",
+        "show-mindhunter",
+        "show-svu",
+        "show-ncis",
+        "show-true",
+        "show-expanse",
+        "show-westworld",
+        "show-dark",
+        "show-stranger"
+      ],
+      "ndcg5": 0.3937,
+      "ndcg10": 0.7146,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 4,
+      "clusters": [
+        "pair:crime|thriller",
+        "pair:crime|mystery",
+        "pair:mystery|sciencefiction"
+      ],
+      "seeds": [
+        "show-mindhunter",
+        "show-true",
+        "show-dark"
+      ]
+    },
+    {
+      "id": "t-mystery-det",
+      "label": "Mystery / Detective",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bb",
+        "show-ozark",
+        "show-true",
+        "show-svu",
+        "show-ncis",
+        "show-wire",
+        "show-mindhunter",
+        "show-expanse",
+        "show-dark",
+        "show-greys"
+      ],
+      "ndcg5": 0.5547,
+      "ndcg10": 0.7701,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:crime|mystery",
+        "pair:crime|thriller",
+        "pair:mystery|sciencefiction"
+      ],
+      "seeds": [
+        "show-true",
+        "show-mindhunter",
+        "show-dark"
+      ]
+    },
+    {
+      "id": "t-period",
+      "label": "Historical / Period Drama",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bridgerton",
+        "show-greys",
+        "show-gilded",
+        "show-crown",
+        "show-succession",
+        "show-1883",
+        "show-svu",
+        "show-yellowstone",
+        "show-bb",
+        "show-got"
+      ],
+      "ndcg5": 0.8364,
+      "ndcg10": 0.9065,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:drama",
+        "genre:romance"
+      ],
+      "seeds": [
+        "show-crown",
+        "show-bridgerton",
+        "show-gilded"
+      ]
+    },
+    {
+      "id": "t-sitcom",
+      "label": "Sitcom",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bojack",
+        "show-rick",
+        "show-fg",
+        "show-succession",
+        "show-bear",
+        "show-office",
+        "show-greys",
+        "show-crown",
+        "show-bridgerton",
+        "show-svu"
+      ],
+      "ndcg5": 0.5906,
+      "ndcg10": 0.7461,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:comedy",
+        "genre:animation",
+        "genre:drama"
+      ],
+      "seeds": [
+        "show-office",
+        "show-fg",
+        "show-bear"
+      ]
+    },
+    {
+      "id": "t-dark-comedy",
+      "label": "Dark Comedy",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-bear",
+        "show-fg",
+        "show-succession",
+        "show-bojack",
+        "show-rick",
+        "show-greys",
+        "show-crown",
+        "show-office",
+        "show-bridgerton",
+        "show-svu"
+      ],
+      "ndcg5": 0.8229,
+      "ndcg10": 0.8901,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 2,
+      "clusters": [
+        "genre:drama",
+        "genre:animation"
+      ],
+      "seeds": [
+        "show-succession",
+        "show-bear",
+        "show-bojack"
+      ]
+    },
+    {
+      "id": "t-medical",
+      "label": "Medical Drama",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-er",
+        "show-landman",
+        "show-crown",
+        "show-greys",
+        "show-bridgerton",
+        "show-svu",
+        "show-succession",
+        "show-bear",
+        "show-bb",
+        "show-got"
+      ],
+      "ndcg5": 0.8017,
+      "ndcg10": 0.8867,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:drama"
+      ],
+      "seeds": [
+        "show-greys",
+        "show-er",
+        "show-crown"
+      ]
+    },
+    {
+      "id": "t-action-adv",
+      "label": "Action / Adventure",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-rings",
+        "show-got",
+        "show-merlin",
+        "show-witcher",
+        "show-stranger",
+        "show-walking",
+        "show-expanse",
+        "show-bsg",
+        "show-ncis",
+        "show-rick"
+      ],
+      "ndcg5": 0.4426,
+      "ndcg10": 0.7221,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "genre:horror",
+        "genre:sciencefiction"
+      ],
+      "seeds": [
+        "show-witcher",
+        "show-walking",
+        "show-bsg"
+      ]
+    },
+    {
+      "id": "t-horror",
+      "label": "Horror / Supernatural",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-stranger",
+        "show-walking",
+        "show-got",
+        "show-expanse",
+        "show-westworld",
+        "show-dark",
+        "show-witcher",
+        "show-rick",
+        "show-ncis",
+        "show-bb"
+      ],
+      "ndcg5": 0.7776,
+      "ndcg10": 0.9294,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:horror|sciencefiction",
+        "genre:horror",
+        "pair:mystery|sciencefiction"
+      ],
+      "seeds": [
+        "show-stranger",
+        "show-walking",
+        "show-dark"
+      ]
+    },
+    {
+      "id": "t-adult-anim",
+      "label": "Animation / Adult Animation",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-rick",
+        "show-fg",
+        "show-bojack",
+        "show-succession",
+        "show-bear",
+        "show-expanse",
+        "show-stranger",
+        "show-greys",
+        "show-crown",
+        "show-bb"
+      ],
+      "ndcg5": 0.8774,
+      "ndcg10": 0.8774,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:animation",
+        "pair:animation|sciencefiction"
+      ],
+      "seeds": [
+        "show-bojack",
+        "show-rick",
+        "show-fg"
+      ]
+    },
+    {
+      "id": "t-mixed-crime-fantasy",
+      "label": "Mixed Crime + Fantasy",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-ozark",
+        "show-wot",
+        "show-got",
+        "show-merlin",
+        "show-rings",
+        "show-bb",
+        "show-saul",
+        "show-svu",
+        "show-narcos",
+        "show-sopranos"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 0.8951,
+      "hit5": 1,
+      "recall10": 0.875,
+      "hardNeg": 3,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "pair:crime|thriller",
+        "genre:crime",
+        "genre:fantasy"
+      ],
+      "seeds": [
+        "show-bb",
+        "show-saul",
+        "show-witcher",
+        "show-hotd",
+        "show-fg"
+      ]
+    },
+    {
+      "id": "t-mixed-scifi-crime",
+      "label": "Mixed Sci-Fi + Crime",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-dark",
+        "show-expanse",
+        "show-westworld",
+        "show-bb",
+        "show-mindhunter",
+        "show-ozark",
+        "show-bsg",
+        "show-svu",
+        "show-narcos",
+        "show-wire"
+      ],
+      "ndcg5": 0.8688,
+      "ndcg10": 0.8983,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 2,
+      "clusters": [
+        "pair:crime|thriller",
+        "pair:sciencefiction|thriller",
+        "pair:mystery|sciencefiction"
+      ],
+      "seeds": [
+        "show-expanse",
+        "show-dark",
+        "show-bb",
+        "show-ozark"
+      ]
+    },
+    {
+      "id": "t-mixed-comedy-drama",
+      "label": "Mixed Comedy + Drama",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-succession",
+        "show-bear",
+        "show-bojack",
+        "show-greys",
+        "show-landman",
+        "show-crown",
+        "show-office",
+        "show-fg",
+        "show-bridgerton",
+        "show-svu"
+      ],
+      "ndcg5": 0.7406,
+      "ndcg10": 0.942,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:drama",
+        "genre:comedy"
+      ],
+      "seeds": [
+        "show-bear",
+        "show-succession",
+        "show-office"
+      ]
+    },
+    {
+      "id": "t-contrasting",
+      "label": "Strongly contrasting preferences",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "show-rings",
+        "show-merlin",
+        "show-fg",
+        "show-rick",
+        "show-office",
+        "show-hotd",
+        "show-got",
+        "show-succession",
+        "show-bear",
+        "show-greys"
+      ],
+      "ndcg5": 0.6179,
+      "ndcg10": 0.8668,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:comedy",
+        "pair:adventure|fantasy"
+      ],
+      "seeds": [
+        "show-office",
+        "show-got",
+        "show-bb"
+      ]
+    },
+    {
+      "id": "t-ev-hist-war",
+      "label": "Historical epic vs modern war/action",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-lastkingdom",
+        "ev-norse",
+        "ev-saxon",
+        "ev-valhalla",
+        "ev-camelot",
+        "ev-knight",
+        "ev-fauda",
+        "ev-paris",
+        "ev-wasteland",
+        "ev-wire"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "pair:adventure|war"
+      ],
+      "seeds": [
+        "ev-vikings",
+        "ev-got",
+        "ev-hotd"
+      ]
+    },
+    {
+      "id": "t-ev-space-vs-dystopia",
+      "label": "Space opera vs dystopian spectacle",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-foundation",
+        "ev-rebel",
+        "ev-wasteland",
+        "ev-wire",
+        "ev-paris",
+        "ev-office",
+        "ev-merlin"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|sciencefiction"
+      ],
+      "seeds": [
+        "ev-expanse",
+        "ev-andor",
+        "ev-got"
+      ]
+    },
+    {
+      "id": "t-ev-crime-tone",
+      "label": "Serious crime vs crime comedy",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-heist-drama",
+        "ev-crimecomedy",
+        "ev-merlin",
+        "ev-succession",
+        "ev-paris",
+        "ev-office"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:crime"
+      ],
+      "seeds": [
+        "ev-wire",
+        "ev-soprano",
+        "ev-office"
+      ]
+    },
+    {
+      "id": "t-ev-sitcom-vs-dark",
+      "label": "Sitcom vs dark comedy",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-succession",
+        "ev-romcom",
+        "ev-crimecomedy",
+        "ev-paris",
+        "ev-merlin",
+        "ev-wire"
+      ],
+      "ndcg5": 0.6934,
+      "ndcg10": 0.6934,
+      "hit5": null,
+      "recall10": 0,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:comedy"
+      ],
+      "seeds": [
+        "ev-office",
+        "ev-bridgerton",
+        "ev-wire"
+      ]
+    },
+    {
+      "id": "t-ev-political-drama",
+      "label": "Political drama vs unrelated drama",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-merlin",
+        "ev-rebel",
+        "ev-legis",
+        "ev-paris",
+        "ev-unrelated-drama",
+        "ev-wire",
+        "ev-office"
+      ],
+      "ndcg5": 0.6934,
+      "ndcg10": 0.6934,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:drama",
+        "pair:adventure|fantasy",
+        "pair:adventure|sciencefiction"
+      ],
+      "seeds": [
+        "ev-political",
+        "ev-hotd",
+        "ev-andor"
+      ]
+    },
+    {
+      "id": "t-ev-romance",
+      "label": "Romantic drama vs unrelated romance-adjacent",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-regency",
+        "ev-office",
+        "ev-succession",
+        "ev-paris",
+        "ev-unrelated-drama",
+        "ev-merlin",
+        "ev-wire"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:romance"
+      ],
+      "seeds": [
+        "ev-bridgerton",
+        "ev-romcom",
+        "ev-wire"
+      ]
+    },
+    {
+      "id": "t-ev-fantasy-adventure",
+      "label": "Fantasy adventure vs unrelated adventure",
+      "split": "calib",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-knight",
+        "ev-witcher-hold",
+        "ev-camelot",
+        "ev-lastkingdom",
+        "ev-paris",
+        "ev-wasteland",
+        "ev-wire",
+        "ev-office"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy"
+      ],
+      "seeds": [
+        "ev-got",
+        "ev-merlin",
+        "ev-rop"
+      ]
+    },
+    {
+      "id": "t-ev-mixed-fant-hist",
+      "label": "Mixed fantasy + historical",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-knight",
+        "ev-camelot",
+        "ev-norse",
+        "ev-saxon",
+        "ev-fauda",
+        "ev-paris",
+        "ev-wasteland",
+        "ev-wire"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "pair:adventure|war"
+      ],
+      "seeds": [
+        "ev-got",
+        "ev-vikings",
+        "ev-office"
+      ]
+    },
+    {
+      "id": "t-ev-mixed-crime-fant",
+      "label": "Mixed crime + fantasy",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-camelot",
+        "ev-knight",
+        "ev-heist-drama",
+        "ev-crimecomedy",
+        "ev-paris",
+        "ev-bridgerton",
+        "ev-office"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "genre:crime"
+      ],
+      "seeds": [
+        "ev-got",
+        "ev-wire",
+        "ev-office"
+      ]
+    },
+    {
+      "id": "t-ev-three-interests",
+      "label": "Three unrelated positive interests",
+      "split": "holdout",
+      "mediaKind": "show",
+      "ready": true,
+      "top": [
+        "ev-knight",
+        "ev-camelot",
+        "ev-foundation",
+        "ev-rebel",
+        "ev-romcom",
+        "ev-crimecomedy",
+        "ev-paris",
+        "ev-heist-drama"
+      ],
+      "ndcg5": 1,
+      "ndcg10": 1,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|fantasy",
+        "genre:comedy",
+        "pair:adventure|sciencefiction"
+      ],
+      "seeds": [
+        "ev-got",
+        "ev-office",
+        "ev-expanse",
+        "ev-wire"
+      ]
+    }
+  ],
+  "scifiDeepDive": [
+    {
+      "id": "m-scifi-contemplative",
+      "label": "Serious / contemplative Sci-Fi",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-gravity",
+        "movie-alien",
+        "movie-br",
+        "movie-her",
+        "movie-ex",
+        "movie-arrival",
+        "movie-interstellar",
+        "movie-nb",
+        "movie-matrix",
+        "movie-dune"
+      ],
+      "ndcg5": 0.893,
+      "ndcg10": 0.9571,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "genre:sciencefiction",
+        "pair:romance|sciencefiction",
+        "pair:sciencefiction|thriller"
+      ],
+      "seeds": [
+        "movie-arrival",
+        "movie-ex",
+        "movie-her"
+      ]
+    },
+    {
+      "id": "m-scifi-spectacle",
+      "label": "Action / spectacle Sci-Fi",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-dune",
+        "movie-interstellar",
+        "movie-madmax",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-lotr",
+        "movie-br",
+        "movie-ex",
+        "movie-her",
+        "movie-alien"
+      ],
+      "ndcg5": 0.6248,
+      "ndcg10": 0.7288,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:adventure|sciencefiction",
+        "genre:sciencefiction",
+        "genre:adventure"
+      ],
+      "seeds": [
+        "movie-madmax",
+        "movie-matrix",
+        "movie-raiders"
+      ]
+    },
+    {
+      "id": "m-scifi-dystopian",
+      "label": "Cyberpunk / dystopian Sci-Fi",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-alien",
+        "movie-br",
+        "movie-ex",
+        "movie-madmax",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-dune",
+        "movie-her",
+        "movie-interstellar",
+        "movie-johnwick"
+      ],
+      "ndcg5": 0.7945,
+      "ndcg10": 0.866,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 1,
+      "clusters": [
+        "pair:sciencefiction|thriller",
+        "genre:sciencefiction"
+      ],
+      "seeds": [
+        "movie-br",
+        "movie-matrix",
+        "movie-ex"
+      ]
+    },
+    {
+      "id": "m-scifi-space",
+      "label": "Space exploration / hard Sci-Fi",
+      "split": "holdout",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-dune",
+        "movie-madmax",
+        "movie-interstellar",
+        "movie-br",
+        "movie-ex",
+        "movie-alien",
+        "movie-gravity",
+        "movie-arrival",
+        "movie-her",
+        "movie-matrix"
+      ],
+      "ndcg5": 0.5547,
+      "ndcg10": 0.7751,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 3,
+      "clusters": [
+        "pair:adventure|sciencefiction",
+        "pair:sciencefiction|thriller",
+        "genre:sciencefiction"
+      ],
+      "seeds": [
+        "movie-interstellar",
+        "movie-gravity",
+        "movie-arrival"
+      ]
+    },
+    {
+      "id": "m-scifi-psych",
+      "label": "Sci-Fi + psychological mystery",
+      "split": "calib",
+      "mediaKind": "movie",
+      "ready": true,
+      "top": [
+        "movie-alien",
+        "movie-br",
+        "movie-ex",
+        "movie-pr",
+        "movie-gg",
+        "movie-matrix",
+        "movie-arrival",
+        "movie-madmax",
+        "movie-johnwick",
+        "movie-her"
+      ],
+      "ndcg5": 0.6824,
+      "ndcg10": 0.672,
+      "hit5": 1,
+      "recall10": 1,
+      "hardNeg": 0,
+      "clusters": [
+        "pair:sciencefiction|thriller",
+        "pair:mystery|thriller"
+      ],
+      "seeds": [
+        "movie-ex",
+        "movie-br",
+        "movie-gg"
+      ]
+    }
+  ],
+  "budgets": {
+    "railBudget": {
+      "trending": 1,
+      "popular": 1,
+      "related": 4,
+      "genrePopular": 3,
+      "total": 9
+    },
+    "seeAllBudget": {
+      "trending": 2,
+      "popular": 2,
+      "related": 4,
+      "genrePopular": 3,
+      "total": 11
+    },
+    "relatedLimit": 4,
+    "singleLimit": 3
+  },
+  "perf": {
+    "10": {
+      "median": 0.064,
+      "p95": 0.179,
+      "max": 0.355
+    },
+    "50": {
+      "median": 0.341,
+      "p95": 0.459,
+      "max": 0.583
+    },
+    "100": {
+      "median": 0.638,
+      "p95": 0.856,
+      "max": 0.871
+    },
+    "200": {
+      "median": 1.349,
+      "p95": 1.698,
+      "max": 1.736
+    },
+    "500": {
+      "median": 3.157,
+      "p95": 3.889,
+      "max": 5.115
+    },
+    "1000": {
+      "median": 5.647,
+      "p95": 7.46,
+      "max": 8.478
+    },
+    "2000": {
+      "median": 11.431,
+      "p95": 12.369,
+      "max": 12.369
+    },
+    "fat1000": {
+      "median": 6.234,
+      "p95": 7.018,
+      "max": 7.018
+    }
+  },
+  "env": {
+    "node": "v26.13.1",
+    "platform": "win32",
+    "arch": "x64"
+  }
+}

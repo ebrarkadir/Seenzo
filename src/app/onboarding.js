@@ -12,7 +12,7 @@ import { episodeTitle, mediaTitle } from '../data/labels';
 import { rememberMovie, rememberShow } from '../data/mediaLibrary';
 import { colors, radii, spacing, typography } from '../theme';
 import { getTraktConfigStatus } from '../services/trakt/config';
-import { hydrateShow, searchMoviesPage, searchShowsPage } from '../services/trakt/catalog';
+import { hydrateMovie, hydrateShow, searchMoviesPage, searchShowsPage } from '../services/trakt/catalog';
 import { useTracking } from '../tracking/TrackingContext';
 import { episodeCode, releasedEpisodes } from '../tracking/status';
 
@@ -169,17 +169,29 @@ export default function OnboardingScreen() {
           searchError={searchError}
           configured={config.ready}
           selected={selectedMovies}
-          onToggle={(movie) => {
-            setSelectedMovies((current) => {
-              const next = { ...current };
-              if (next[movie.id]) {
+          onToggle={async (movie) => {
+            if (selectedMovies[movie.id]) {
+              setSelectedMovies((current) => {
+                const next = { ...current };
                 delete next[movie.id];
-              } else {
-                rememberMovie(movie);
-                next[movie.id] = movie;
-              }
-              return next;
-            });
+                return next;
+              });
+              return;
+            }
+            setSearching(true);
+            try {
+              const full = movie.traktId ? await hydrateMovie(movie.traktId) : null;
+              const record = full || movie;
+              rememberMovie(record);
+              setSelectedMovies((current) => ({
+                ...current,
+                [movie.id]: record,
+              }));
+            } catch (requestError) {
+              setSearchError(requestError);
+            } finally {
+              setSearching(false);
+            }
           }}
           onBack={() => setStep(2)}
           onSkip={() => finish([])}

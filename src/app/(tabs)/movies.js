@@ -21,8 +21,9 @@ import {
   PREFERENCE_CONFIDENCE_HISTORY,
   WATCHLIST_SORT_FOR_YOU,
   buildPreferenceProfile,
-  rankCandidates,
+  rankCandidatesDetailed,
 } from '../../tracking/preferenceProfile';
+import { buildMatchScoreFromTotal } from '../../tracking/seenzoMatchScore';
 import {
   MY_LIST_SORT_MY_ORDER,
   sortWatchlistItems,
@@ -90,18 +91,33 @@ export default function MoviesScreen() {
     getAddedAt: (item) => item.entry?.watchlistAddedAt,
   }), [listSort, movieWatchlistOrder, t, toWatchBase]);
 
-  const forYouItems = useMemo(() => {
+  const forYouRanked = useMemo(() => {
     if (!preferenceProfile?.ready) {
-      return sortItemsByWatchlistOrder(toWatchBase, movieWatchlistOrder, (item) => item.id);
+      const items = sortItemsByWatchlistOrder(toWatchBase, movieWatchlistOrder, (item) => item.id);
+      return { items, matchById: new Map() };
     }
-    return rankCandidates(toWatchBase, {
+    const detailed = rankCandidatesDetailed(toWatchBase, {
       profile: preferenceProfile,
       mode: WATCHLIST_SORT_FOR_YOU,
       getId: (item) => item.id,
       getTitle: (item) => mediaTitle(t, item.movie),
       getMedia: (item) => item.movie,
     });
+    const matchById = new Map();
+    detailed.forEach((row) => {
+      matchById.set(
+        String(row.id),
+        buildMatchScoreFromTotal(row.score, {
+          profile: preferenceProfile,
+          media: row.media,
+        })
+      );
+    });
+    return { items: detailed.map((row) => row.item), matchById };
   }, [movieWatchlistOrder, preferenceProfile, t, toWatchBase]);
+
+  const forYouItems = forYouRanked.items;
+  const forYouMatchById = forYouRanked.matchById;
 
   const visibleItems = useMemo(() => {
     const source = mainMode === MAIN_FOR_YOU ? forYouItems : orderedForMyList;
@@ -209,6 +225,9 @@ export default function MoviesScreen() {
 
   const renderRow = ({ item, drag, isActive }) => {
     const position = positionById.get(item.id) || 0;
+    const match = mainMode === MAIN_FOR_YOU
+      ? forYouMatchById.get(String(item.id))
+      : null;
     return (
       <WatchlistOrderRow
         item={item}
@@ -222,6 +241,8 @@ export default function MoviesScreen() {
         onPress={() => router.push(`/movie/${item.movie.id}`)}
         onMoveToPosition={(row, nextPosition) => moveMovieWatchlistOrder(row.id, nextPosition)}
         genreLine={mediaGenreLine(t, item.movie)}
+        matchPercent={match?.percent ?? null}
+        matchAvailable={Boolean(match?.available)}
         trailing={(
           <Text
             accessibilityRole="button"

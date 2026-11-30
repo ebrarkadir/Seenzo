@@ -17,6 +17,10 @@ import { ProfileProvider } from '../profile/ProfileContext';
 import { ReviewsProvider } from '../reviews/ReviewsContext';
 import { TrackingProvider, useTracking } from '../tracking/TrackingContext';
 import PrimaryButton from '../components/ui/PrimaryButton';
+import RootErrorBoundary from '../components/ui/RootErrorBoundary';
+
+// Pair with SplashScreen.hide() once auth/tracking/catalog gates open.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootStack() {
   const { t } = useTranslation();
@@ -152,12 +156,21 @@ function RootStack() {
         // Fade leaves a full-window overlay View on Android Fabric that
         // intercepts touches while the gateway remains visible underneath.
         animation: 'none',
+        animationTypeForReplace: 'pop',
       }}
     >
-      <Stack.Screen name="index" options={{ headerShown: false, animation: 'none' }} />
+      <Stack.Screen
+        name="index"
+        options={{
+          headerShown: false,
+          animation: 'none',
+          // Transparent so a stuck index host cannot paint over (tabs).
+          contentStyle: { backgroundColor: 'transparent' },
+        }}
+      />
       <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false, animation: 'none' }} />
-      <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false, animation: 'none' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: 'none' }} />
       <Stack.Screen name="profile" options={{ headerShown: false }} />
       <Stack.Screen name="upcoming" options={{ title: t('upcoming.title') }} />
       <Stack.Screen name="discover/recommendations" options={{ title: t('discover.recommendedMovies') }} />
@@ -233,7 +246,9 @@ export default function RootLayout() {
             <ProfileProvider>
               <ReviewsProvider>
                 <StatusBar style="light" />
-                <RootStack />
+                <RootErrorBoundary>
+                  <RootStack />
+                </RootErrorBoundary>
               </ReviewsProvider>
             </ProfileProvider>
           </TrackingProvider>

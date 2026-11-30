@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,7 +7,16 @@ import PosterGrid from '../../components/media/PosterGrid';
 import PosterTile from '../../components/media/PosterTile';
 import EmptyState from '../../components/ui/EmptyState';
 import { mediaGenreLine } from '../../data/labels';
-import { rememberMovie, rememberShow, resolveMovie, resolveShow } from '../../data/mediaLibrary';
+import {
+  rememberMovie,
+  rememberMovieBatch,
+  rememberShow,
+  rememberShowBatch,
+  resolveMovie,
+  resolveShow,
+  useMediaRevision,
+} from '../../data/mediaLibrary';
+import { beginDiscoverLoad } from '../../diagnostics/discoverLoad';
 import { useProfile } from '../../profile/ProfileContext';
 import {
   recommendationMoviePool,
@@ -20,9 +29,11 @@ import {
   buildDiscoverRecommendations,
   discoverPreferenceMessage,
 } from '../../tracking/discoverRecommendations';
+import { logDiscoverRanking } from '../../tracking/discoverDiagnostics';
 import {
   PREFERENCE_CONFIDENCE_HISTORY,
   buildPreferenceProfile,
+  preferenceGenrePoolSlugs,
 } from '../../tracking/preferenceProfile';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
@@ -39,7 +50,8 @@ function formatCommunityRating(value) {
   return Number(value.toFixed(1));
 }
 
-const SEE_ALL_POOL = { trendingPages: 3, popularPages: 3 };
+/** See All: modest base catalog + multi-interest related/genre expansion (≤11 uncached). */
+const SEE_ALL_POOL = { trendingPages: 2, popularPages: 2 };
 
 export default function DiscoverRecommendationsScreen() {
   const { t } = useTranslation();
@@ -56,10 +68,18 @@ export default function DiscoverRecommendationsScreen() {
     toggleMovieWatchlist,
   } = useTracking();
   const { favorites } = useProfile();
+  const mediaRevision = useMediaRevision();
   const [pool, setPool] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [poolMediaKind, setPoolMediaKind] = useState(mediaKind);
+  const poolRunId = useRef(0);
   // Keep loading true until the first pool response for this media kind.
+  if (poolMediaKind !== mediaKind) {
+    setPoolMediaKind(mediaKind);
+    setPool([]);
+    setLoading(true);
+  }
 
   const title = mediaKind === 'show'
     ? t('discover.recommendedShows')
@@ -75,6 +95,9 @@ export default function DiscoverRecommendationsScreen() {
   }, [favorites, mediaKind]);
 
   const profile = useMemo(() => {
+    if (mediaRevision < 0) {
+      return { ready: false, reason: 'boot' };
+    }
     if (mediaKind === 'show') {
       return buildPreferenceProfile(
         { shows: trackedShows, showRatings },
@@ -93,17 +116,27 @@ export default function DiscoverRecommendationsScreen() {
         favoriteMovieIds: favoriteIds,
       }
     );
-  }, [favoriteIds, mediaKind, showRatings, trackedMovies, trackedShows]);
+  }, [favoriteIds, mediaKind, mediaRevision, showRatings, trackedMovies, trackedShows]);
 
   const poolKey = profile.ready
-    ? `${mediaKind}:${(profile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${(profile.topPositiveGenres || []).join(',')}`
+    ? `${mediaKind}:${(profile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(profile).join(',')}`
     : `${mediaKind}:base`;
 
   useEffect(() => {
     if (!config.ready) {
       return undefined;
     }
-    let active = true;
+    const runId = poolRunId.current + 1;
+    poolRunId.current = runId;
+    let cancelled = false;
+    // First mount starts loading=true; later poolKey refreshes keep prior grid.
+    const load = beginDiscoverLoad({
+      surface: 'see-all',
+      mediaKind,
+      poolKey,
+      mediaRevision,
+      profileReady: profile.ready,
+    });
     const task = mediaKind === 'show'
       ? recommendationShowPool({
         ...SEE_ALL_POOL,
@@ -115,49 +148,75 @@ export default function DiscoverRecommendationsScreen() {
       });
     task
       .then((items) => {
-        if (!active) {
+        if (cancelled || poolRunId.current !== runId) {
+          load.end({ ok: true, cancelled: true, poolSize: items?.length ?? null });
           return;
         }
         setPool(items);
         setError(null);
-        items.forEach((item) => {
-          if (mediaKind === 'show') {
-            rememberShow(item);
-          } else {
-            rememberMovie(item);
-          }
-        });
+        if (mediaKind === 'show') {
+          rememberShowBatch(items);
+        } else {
+          rememberMovieBatch(items);
+        }
+        load.end({ ok: true, poolSize: items?.length ?? 0 });
       })
       .catch((requestError) => {
-        if (active) {
-          setError(requestError);
-          setPool([]);
+        if (cancelled || poolRunId.current !== runId) {
+          load.end({
+            ok: false,
+            cancelled: true,
+            errorCode: requestError?.code || 'error',
+          });
+          return;
         }
+        setError(requestError);
+        setPool([]);
+        load.end({
+          ok: false,
+          errorCode: requestError?.code || 'error',
+        });
       })
       .finally(() => {
-        if (active) {
-          setLoading(false);
+        if (cancelled || poolRunId.current !== runId) {
+          return;
         }
+        setLoading(false);
       });
     return () => {
-      active = false;
+      cancelled = true;
     };
     // poolKey captures seed/genre expansion; profile object identity changes every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [config.ready, mediaKind, poolKey]);
 
-  const recommendations = useMemo(
-    () => buildDiscoverRecommendations(pool, {
+  const recommendations = useMemo(() => {
+    const next = buildDiscoverRecommendations(pool, {
       profile,
       mediaKind,
       moviesState: trackedMovies,
       showsState: trackedShows,
+      showRatings,
       resolveShow,
       limit: DISCOVER_RECOMMEND_SEE_ALL_LIMIT,
       t,
-    }),
-    [mediaKind, pool, profile, t, trackedMovies, trackedShows]
-  );
+    });
+    logDiscoverRanking({
+      mediaKind,
+      surface: 'see-all',
+      profile,
+      recommendations: next,
+      pool,
+      limit: 20,
+    });
+    if (typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.log(
+        '[seenzo:discover-diag] see-all poolKey',
+        JSON.stringify({ poolKey, genreSlugs: preferenceGenrePoolSlugs(profile) })
+      );
+    }
+    return next;
+  }, [mediaKind, pool, poolKey, profile, showRatings, t, trackedMovies, trackedShows]);
 
   const openRow = (row) => {
     const item = row.media || row.item;
@@ -246,6 +305,7 @@ export default function DiscoverRecommendationsScreen() {
             genreLine,
             rating != null ? t('trakt.communityRating', { rating }) : null,
           ].filter(Boolean).join(' · ');
+          const matchAvailable = Boolean(row.match?.available) && row.matchPercent != null;
           return (
             <PosterTile
               posterPath={row.media?.posterPath}
@@ -263,6 +323,8 @@ export default function DiscoverRecommendationsScreen() {
               )}
               onBookmark={bookmark ? () => bookmarkRow(row) : null}
               onPress={() => openRow(row)}
+              matchPercent={row.matchPercent}
+              matchAvailable={matchAvailable}
             />
           );
         }}

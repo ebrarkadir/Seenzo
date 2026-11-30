@@ -1,0 +1,732 @@
+{
+  "engine": 4.6,
+  "profileReady": true,
+  "confidence": "ratings",
+  "topPositiveGenres": [
+    "action",
+    "adventure",
+    "drama",
+    "fantasy"
+  ],
+  "genreAffinity": {
+    "fantasy": 0.475,
+    "drama": 0.475,
+    "action": 0.475,
+    "adventure": 0.475
+  },
+  "subgenreAffinity": {
+    "swordandsorcery": 0.4458333333333333,
+    "epic": 0.4458333333333333,
+    "darkfantasy": 0.475,
+    "politicaldrama": 0.21875,
+    "magic": 0.075,
+    "highfantasy": 0.075,
+    "politicalthriller": 0.075
+  },
+  "subgenreCounts": {
+    "swordandsorcery": 3,
+    "epic": 3,
+    "darkfantasy": 2,
+    "politicaldrama": 1,
+    "magic": 1,
+    "highfantasy": 1,
+    "politicalthriller": 1
+  },
+  "interestClusters": [
+    {
+      "key": "pair:adventure|fantasy",
+      "distinctive": [
+        "fantasy",
+        "adventure"
+      ],
+      "genres": [
+        "action",
+        "adventure",
+        "drama",
+        "fantasy"
+      ],
+      "seedIds": [
+        "trakt-show-1390",
+        "trakt-show-154574",
+        "trakt-show-150900"
+      ],
+      "strength": 9.5
+    }
+  ],
+  "seeds": [
+    {
+      "key": "got",
+      "rating": 10,
+      "title": "Game of Thrones",
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy"
+      ],
+      "thematicSubgenres": [
+        "swordandsorcery",
+        "epic",
+        "darkfantasy"
+      ],
+      "overviewSnippet": "Seven noble families fight for control of the mythical land of Westeros. Friction between the houses leads to full-scale war. All while a very ancient evil awak"
+    },
+    {
+      "key": "hotd",
+      "rating": 9,
+      "title": "House of the Dragon",
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "political-drama"
+      ],
+      "thematicSubgenres": [
+        "swordandsorcery",
+        "epic",
+        "darkfantasy",
+        "politicaldrama"
+      ],
+      "overviewSnippet": "The Targaryen dynasty is at the absolute apex of its power, with more than 15 dragons under their yoke. Most empires crumble from such heights. In the case of t"
+    },
+    {
+      "key": "rop",
+      "rating": 7,
+      "title": "The Lord of the Rings: The Rings of Power",
+      "genres": [
+        "fantasy",
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "high-fantasy",
+        "political-thriller"
+      ],
+      "thematicSubgenres": [
+        "magic",
+        "swordandsorcery",
+        "epic",
+        "highfantasy",
+        "politicalthriller"
+      ],
+      "overviewSnippet": "Beginning in a time of relative peace, we follow an ensemble cast of characters as they confront the re-emergence of evil to Middle-earth. From the darkest dept"
+    }
+  ],
+  "ranked": [
+    {
+      "key": "knight",
+      "title": "A Knight of the Seven Kingdoms",
+      "year": 2026,
+      "traktId": 204141,
+      "genres": [
+        "drama",
+        "fantasy",
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "romcom",
+        "epic",
+        "dark-fantasy"
+      ],
+      "thematicSubgenres": [
+        "swordandsorcery",
+        "romcom",
+        "epic",
+        "darkfantasy"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "A century before the events of Game of Thrones, two unlikely heroes wandered Westeros: a young, naive but courageous knight, Ser Duncan the Tall, and his diminutive squire, Egg. Se",
+      "overlap": {
+        "sharedGenres": [
+          "drama",
+          "fantasy",
+          "action",
+          "adventure"
+        ],
+        "sharedSubgenres": [
+          "swordandsorcery",
+          "epic",
+          "darkfantasy"
+        ],
+        "candidateOnlyGenres": [
+          "sciencefiction"
+        ],
+        "candidateOnlySubgenres": [
+          "romcom"
+        ],
+        "seedOnlySubgenresSample": [
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 1.1579,
+        "similarity": 0.45,
+        "semantic": 0,
+        "total": 1.6079,
+        "matchPercent": 90,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.7389,
+        "subgenreContribution": 0.049,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "swordandsorcery",
+          "romcom",
+          "epic",
+          "darkfantasy"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.45,
+        "raw": 0.6883,
+        "capped": true,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.6667,
+        "pair": 0.6,
+        "subgenre": 0.75,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "winterking",
+      "title": "The Winter King",
+      "year": 2023,
+      "traktId": 193513,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "sword-and-sorcery"
+      ],
+      "thematicSubgenres": [
+        "swordandsorcery"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "Bastard son Arthur returns to the land he's been banished from to find a kingdom in chaos. Seeking the aid of his oldest confidants, Arthur aims to right Britain's path as he faces",
+      "overlap": {
+        "sharedGenres": [
+          "drama",
+          "action",
+          "adventure",
+          "fantasy"
+        ],
+        "sharedSubgenres": [
+          "swordandsorcery"
+        ],
+        "candidateOnlyGenres": [
+          "sciencefiction"
+        ],
+        "candidateOnlySubgenres": [],
+        "seedOnlySubgenresSample": [
+          "epic",
+          "darkfantasy",
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 1.1429,
+        "similarity": 0.45,
+        "semantic": 0,
+        "total": 1.5929,
+        "matchPercent": 90,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.7389,
+        "subgenreContribution": 0.034,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "swordandsorcery"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.45,
+        "raw": 0.5133,
+        "capped": true,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.6667,
+        "pair": 0.6,
+        "subgenre": 0.3333,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "frieren",
+      "title": "Frieren: Beyond Journey's End",
+      "year": 2023,
+      "traktId": 198225,
+      "genres": [
+        "anime",
+        "adventure",
+        "drama",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "combat",
+        "adult-animation",
+        "iyashikei",
+        "shounen",
+        "slice-of-life",
+        "high-fantasy",
+        "hand-drawn-animation"
+      ],
+      "thematicSubgenres": [
+        "magic",
+        "swordandsorcery",
+        "epic",
+        "combat",
+        "iyashikei",
+        "shounen",
+        "sliceoflife",
+        "highfantasy"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "After the party of heroes defeated the Demon King, they restored peace to the land and returned to lives of solitude. Generations pass, and the elven mage Frieren comes face to fac",
+      "overlap": {
+        "sharedGenres": [
+          "adventure",
+          "drama",
+          "fantasy"
+        ],
+        "sharedSubgenres": [
+          "magic",
+          "swordandsorcery",
+          "epic",
+          "highfantasy"
+        ],
+        "candidateOnlyGenres": [
+          "anime"
+        ],
+        "candidateOnlySubgenres": [
+          "combat",
+          "iyashikei",
+          "shounen",
+          "sliceoflife"
+        ],
+        "seedOnlySubgenresSample": [
+          "darkfantasy",
+          "politicaldrama",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 1.1429,
+        "similarity": 0.4467,
+        "semantic": 0,
+        "total": 1.5895,
+        "matchPercent": 90,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.7389,
+        "subgenreContribution": 0.034,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "magic",
+          "swordandsorcery",
+          "epic",
+          "combat",
+          "iyashikei",
+          "shounen",
+          "sliceoflife",
+          "highfantasy"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.4467,
+        "raw": 0.4467,
+        "capped": false,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.6667,
+        "pair": 0.5,
+        "subgenre": 0.2222,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "fallout",
+      "title": "Fallout",
+      "year": 2024,
+      "traktId": 163965,
+      "genres": [
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction",
+        "drama"
+      ],
+      "subgenres": [
+        "dystopia",
+        "survival",
+        "dark-comedy",
+        "post-apocalyptic-future",
+        "alternate-history"
+      ],
+      "thematicSubgenres": [
+        "dystopia",
+        "survival",
+        "darkcomedy",
+        "postapocalypticfuture",
+        "alternatehistory"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "The story of haves and have-nots in a world in which there's almost nothing left to have. 200 years after the apocalypse, the gentle denizens of luxury fallout shelters are forced ",
+      "overlap": {
+        "sharedGenres": [
+          "action",
+          "adventure",
+          "fantasy",
+          "drama"
+        ],
+        "sharedSubgenres": [],
+        "candidateOnlyGenres": [
+          "sciencefiction"
+        ],
+        "candidateOnlySubgenres": [
+          "dystopia",
+          "survival",
+          "darkcomedy",
+          "postapocalypticfuture",
+          "alternatehistory"
+        ],
+        "seedOnlySubgenresSample": [
+          "swordandsorcery",
+          "epic",
+          "darkfantasy",
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 1.1089,
+        "similarity": 0.3733,
+        "semantic": 0,
+        "total": 1.4822,
+        "matchPercent": 87,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.7389,
+        "subgenreContribution": 0,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "dystopia",
+          "survival",
+          "darkcomedy",
+          "postapocalypticfuture",
+          "alternatehistory"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.3733,
+        "raw": 0.3733,
+        "capped": false,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.6667,
+        "pair": 0.6,
+        "subgenre": 0,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "starfleet",
+      "title": "Star Trek: Starfleet Academy",
+      "year": 2026,
+      "traktId": 203632,
+      "genres": [
+        "fantasy",
+        "science-fiction",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "coming-of-age",
+        "space-opera",
+        "space-travel"
+      ],
+      "thematicSubgenres": [
+        "comingofage",
+        "spaceopera",
+        "spacetravel"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "A young group of cadets come together to pursue a common dream of hope and optimism. Under the watchful and demanding eyes of their instructors, they will discover what it takes to",
+      "overlap": {
+        "sharedGenres": [
+          "fantasy",
+          "action",
+          "adventure"
+        ],
+        "sharedSubgenres": [],
+        "candidateOnlyGenres": [
+          "sciencefiction"
+        ],
+        "candidateOnlySubgenres": [
+          "comingofage",
+          "spaceopera",
+          "spacetravel"
+        ],
+        "seedOnlySubgenresSample": [
+          "swordandsorcery",
+          "epic",
+          "darkfantasy",
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 1.1089,
+        "similarity": 0.3533,
+        "semantic": 0,
+        "total": 1.4622,
+        "matchPercent": 86,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.7389,
+        "subgenreContribution": 0,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "comingofage",
+          "spaceopera",
+          "spacetravel"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.3533,
+        "raw": 0.3533,
+        "capped": false,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.6667,
+        "pair": 0.5,
+        "subgenre": 0,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "vikings",
+      "title": "Vikings",
+      "year": 2013,
+      "traktId": 43973,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "mythology",
+        "historical-epic",
+        "epic"
+      ],
+      "thematicSubgenres": [
+        "historicaldrama",
+        "mythology",
+        "historicalepic",
+        "epic"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "The adventures of Ragnar Lothbrok, the greatest hero of his age. The series tells the sagas of Ragnar's band of Viking brothers and his family, as he rises to become King of the Vi",
+      "overlap": {
+        "sharedGenres": [
+          "drama",
+          "action",
+          "adventure"
+        ],
+        "sharedSubgenres": [
+          "epic"
+        ],
+        "candidateOnlyGenres": [
+          "war"
+        ],
+        "candidateOnlySubgenres": [
+          "historicaldrama",
+          "mythology",
+          "historicalepic"
+        ],
+        "seedOnlySubgenresSample": [
+          "swordandsorcery",
+          "darkfantasy",
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 0.5854,
+        "similarity": 0.2967,
+        "semantic": 0,
+        "total": 0.882,
+        "matchPercent": 73,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.4064,
+        "subgenreContribution": 0.034,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "historicaldrama",
+          "mythology",
+          "historicalepic",
+          "epic"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.2967,
+        "raw": 0.2967,
+        "capped": false,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.3333,
+        "pair": 0.5,
+        "subgenre": 0.1667,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    },
+    {
+      "key": "lastkingdom",
+      "title": "The Last Kingdom",
+      "year": 2015,
+      "traktId": 100688,
+      "genres": [
+        "action",
+        "adventure",
+        "drama",
+        "history",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "historical-epic"
+      ],
+      "thematicSubgenres": [
+        "historicaldrama",
+        "epic",
+        "historicalepic"
+      ],
+      "missingSubgenres": false,
+      "overviewSnippet": "A show of heroic deeds and epic battles with a thematic depth that embraces politics, religion, warfare, courage, love, loyalty and our universal search for identity. Combining rea",
+      "overlap": {
+        "sharedGenres": [
+          "action",
+          "adventure",
+          "drama"
+        ],
+        "sharedSubgenres": [
+          "epic"
+        ],
+        "candidateOnlyGenres": [
+          "history",
+          "war"
+        ],
+        "candidateOnlySubgenres": [
+          "historicaldrama",
+          "historicalepic"
+        ],
+        "seedOnlySubgenresSample": [
+          "swordandsorcery",
+          "darkfantasy",
+          "politicaldrama",
+          "magic",
+          "highfantasy",
+          "politicalthriller"
+        ]
+      },
+      "scores": {
+        "preference": 0.5854,
+        "similarity": 0.239,
+        "semantic": 0,
+        "total": 0.8244,
+        "matchPercent": 71,
+        "matchAvailable": true
+      },
+      "preferenceParts": {
+        "genreContribution": null,
+        "pairContribution": 0.4064,
+        "subgenreContribution": 0.034,
+        "negativeContribution": 0,
+        "subgenresUsed": [
+          "historicaldrama",
+          "epic",
+          "historicalepic"
+        ]
+      },
+      "similarityParts": {
+        "delta": 0.239,
+        "raw": 0.239,
+        "capped": false,
+        "bestSeedId": "trakt-show-1390",
+        "genre": 0.25,
+        "pair": 0.3,
+        "subgenre": 0.2,
+        "usedSubgenreBlend": true,
+        "negativeContribution": 0
+      }
+    }
+  ],
+  "incidentalSubgenresFiltered": [
+    "adultanimation",
+    "adultumor",
+    "cartoon",
+    "christmas",
+    "handdrawnanimation",
+    "stopmotion",
+    "cgi",
+    "liveaction"
+  ],
+  "subgenreBlendWeights": {
+    "genre": 0.38,
+    "subgenre": 0.42,
+    "pair": 0.2
+  }
+}

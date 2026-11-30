@@ -1,0 +1,3289 @@
+{
+  "generatedAt": "2026-11-30T00:17:03.443Z",
+  "engine": 4.7,
+  "productionScoringChanged": false,
+  "decision": "PARTIAL",
+  "decisionReasons": [
+    "severe weak profile(s) or genre min NDCG@10 < 0.55 (not hidden by averages)",
+    "reality/documentary lack fair holdout depth — synthetic success not claimed"
+  ],
+  "provenance": {
+    "syntheticCatalog": "Editorial catalog for stress testing; Trakt-like genres; not live API data.",
+    "crossScenarios": "scripts/stress/crossGenreScenarios.js",
+    "legacyScenarios": "scripts/stress/scenarios.js (fair-stripped at eval)",
+    "liveTrakt": "bounded sample"
+  },
+  "catalogMeta": {
+    "movieCount": 51,
+    "showCount": 84,
+    "movieSubgenreCoverage": 0,
+    "showSubgenreCoverage": 0.571
+  },
+  "infrastructure": {
+    "crossSeedLeak": 0,
+    "legacyEvalSeedLeak": 0,
+    "legacyRawSeedLeakItems": 123,
+    "discoverExclusionLeak": 0,
+    "usesProductionScorer": true,
+    "rubricsFromModelScores": false,
+    "calibHoldoutSeparated": true
+  },
+  "legacyFairCheck": {
+    "movieNdcg10": 0.9088,
+    "tvNdcg10": 0.9212,
+    "valid": 21,
+    "invalidAfterStrip": 29,
+    "note": "Prior ~0.79/0.80 mixed leaky + fair paths. After fair strip only 21/50 legacy scenarios remain scorable; mean rises by selection bias — do not treat as improvement."
+  },
+  "crossGenre": {
+    "genresCovered": 19,
+    "genreList": [
+      "action",
+      "animation",
+      "anime",
+      "comedy",
+      "crime",
+      "documentary",
+      "drama",
+      "family",
+      "fantasy",
+      "history",
+      "horror",
+      "mixed",
+      "mystery",
+      "reality",
+      "romance",
+      "sciencefiction",
+      "thriller",
+      "war",
+      "western"
+    ],
+    "movie": {
+      "name": "movies",
+      "count": 16,
+      "scored": 16,
+      "invalid": 0,
+      "coldStart": 0,
+      "seedLeakTotal": 0,
+      "meanNdcg5": 0.8245,
+      "meanNdcg10": 0.8788,
+      "meanHit5": 1,
+      "meanMrr": 0.7969,
+      "meanRecall10": 1,
+      "totalHardNeg": 14,
+      "worst10": [
+        {
+          "id": "cg-m-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.5147,
+          "hardNeg": 6,
+          "top": [
+            "movie-zodiac",
+            "movie-pr",
+            "movie-silence",
+            "movie-parasite",
+            "movie-grandbudapest"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Dark/quirky crime-comedy; serious crime procedurals are weak."
+        },
+        {
+          "id": "cg-m-psych-scifi",
+          "label": "Psychological Sci-Fi",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6343,
+          "hardNeg": 4,
+          "top": [
+            "movie-district9",
+            "movie-pr",
+            "movie-contact",
+            "movie-moon",
+            "movie-edge"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Psychological / cerebral sci-fi+thriller; spectacle action is weak."
+        },
+        {
+          "id": "cg-m-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6475,
+          "hardNeg": 3,
+          "top": [
+            "movie-dune",
+            "movie-interstellar",
+            "movie-district9",
+            "movie-arrival",
+            "movie-raiders"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Action/spectacle sci-fi; contemplative sci-fi is hard negative."
+        },
+        {
+          "id": "cg-m-horror",
+          "label": "Horror",
+          "primaryGenre": "horror",
+          "ndcg10": 0.8545,
+          "hardNeg": 0,
+          "top": [
+            "movie-silence",
+            "movie-gg",
+            "movie-horror-hold",
+            "movie-pr",
+            "movie-br"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Horror holdout; thriller-adjacent only partial."
+        },
+        {
+          "id": "cg-m-crime-thriller",
+          "label": "Crime Thriller",
+          "primaryGenre": "crime",
+          "ndcg10": 0.869,
+          "hardNeg": 0,
+          "top": [
+            "movie-ko",
+            "movie-nc",
+            "movie-fargo",
+            "movie-gg",
+            "movie-hereditary"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Prestige crime/thriller holdouts vs romcom/spectacle."
+        },
+        {
+          "id": "cg-m-action-adv",
+          "label": "Action Adventure",
+          "primaryGenre": "action",
+          "ndcg10": 0.8953,
+          "hardNeg": 0,
+          "top": [
+            "movie-district9",
+            "movie-dune",
+            "movie-gg",
+            "movie-lotr",
+            "movie-edge"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Action/adventure spectacle holdouts."
+        },
+        {
+          "id": "cg-m-romcom",
+          "label": "Romantic Comedy",
+          "primaryGenre": "romance",
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "top": [
+            "movie-rom-hold",
+            "movie-arrival",
+            "movie-superbad",
+            "movie-hang",
+            "movie-grandbudapest"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Romance holdout should beat crime/spectacle; catalog romance depth still limited."
+        },
+        {
+          "id": "cg-m-war-history",
+          "label": "War / History",
+          "primaryGenre": "war",
+          "ndcg10": 0.9326,
+          "hardNeg": 0,
+          "top": [
+            "movie-saving",
+            "movie-raiders",
+            "movie-madmax",
+            "movie-lotr",
+            "movie-johnwick"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "War/history holdout should beat fiction spectacle and romance."
+        },
+        {
+          "id": "cg-m-mixed-scifi-romance",
+          "label": "Mixed Sci-Fi + Romance",
+          "primaryGenre": "mixed",
+          "ndcg10": 0.9386,
+          "hardNeg": 1,
+          "top": [
+            "movie-contact",
+            "movie-moon",
+            "movie-edge",
+            "movie-br",
+            "movie-ex"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Two clusters: contemplative sci-fi + light romance/comedy; spectacle disliked."
+        },
+        {
+          "id": "cg-m-dark-comedy",
+          "label": "Dark Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.9502,
+          "hardNeg": 0,
+          "top": [
+            "movie-fargo",
+            "movie-hereditary",
+            "movie-ko",
+            "movie-zodiac",
+            "movie-pr"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Dark comedy tone; broad slapstick and pure horror/crime are weak."
+        }
+      ],
+      "genreTable": [
+        {
+          "genre": "comedy",
+          "n": 2,
+          "ndcg5": 0.6924,
+          "ndcg10": 0.7325,
+          "hardNeg": 6,
+          "minNdcg10": 0.5147
+        },
+        {
+          "genre": "sciencefiction",
+          "n": 3,
+          "ndcg5": 0.635,
+          "ndcg10": 0.7445,
+          "hardNeg": 7,
+          "minNdcg10": 0.6343
+        },
+        {
+          "genre": "horror",
+          "n": 1,
+          "ndcg5": 0.7643,
+          "ndcg10": 0.8545,
+          "hardNeg": 0,
+          "minNdcg10": 0.8545
+        },
+        {
+          "genre": "crime",
+          "n": 1,
+          "ndcg5": 0.7912,
+          "ndcg10": 0.869,
+          "hardNeg": 0,
+          "minNdcg10": 0.869
+        },
+        {
+          "genre": "action",
+          "n": 1,
+          "ndcg5": 0.7551,
+          "ndcg10": 0.8953,
+          "hardNeg": 0,
+          "minNdcg10": 0.8953
+        },
+        {
+          "genre": "romance",
+          "n": 1,
+          "ndcg5": 0.8999,
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "minNdcg10": 0.8999
+        },
+        {
+          "genre": "war",
+          "n": 1,
+          "ndcg5": 0.8403,
+          "ndcg10": 0.9326,
+          "hardNeg": 0,
+          "minNdcg10": 0.9326
+        },
+        {
+          "genre": "mixed",
+          "n": 1,
+          "ndcg5": 0.8793,
+          "ndcg10": 0.9386,
+          "hardNeg": 1,
+          "minNdcg10": 0.9386
+        },
+        {
+          "genre": "fantasy",
+          "n": 1,
+          "ndcg5": 0.973,
+          "ndcg10": 0.973,
+          "hardNeg": 0,
+          "minNdcg10": 0.973
+        },
+        {
+          "genre": "animation",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "western",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "documentary",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "thriller",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        }
+      ]
+    },
+    "tv": {
+      "name": "tv",
+      "count": 26,
+      "scored": 23,
+      "invalid": 3,
+      "coldStart": 0,
+      "seedLeakTotal": 0,
+      "meanNdcg5": 0.8597,
+      "meanNdcg10": 0.9066,
+      "meanHit5": 1,
+      "meanMrr": 0.8587,
+      "meanRecall10": 1,
+      "totalHardNeg": 16,
+      "worst10": [
+        {
+          "id": "cg-t-family",
+          "label": "Family",
+          "primaryGenre": "family",
+          "ndcg10": 0.6825,
+          "hardNeg": 1,
+          "top": [
+            "show-witcher",
+            "show-got",
+            "show-merlin",
+            "show-fg",
+            "show-rick"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Family/wholesome lean; adventure-family adjacent beats crime/adult anim."
+        },
+        {
+          "id": "cg-t-political-drama",
+          "label": "Political Drama",
+          "primaryGenre": "drama",
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "top": [
+            "show-merlin",
+            "ev-rebel",
+            "ev-legis",
+            "ev-paris",
+            "show-greys"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Political intrigue; medical/generic drama unrelated."
+        },
+        {
+          "id": "cg-t-thriller",
+          "label": "Thriller",
+          "primaryGenre": "thriller",
+          "ndcg10": 0.7135,
+          "hardNeg": 4,
+          "top": [
+            "show-bb",
+            "show-svu",
+            "show-ncis",
+            "ev-thriller-hold",
+            "show-dark"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Psychological thriller holdouts vs network procedural."
+        },
+        {
+          "id": "cg-t-serialized-crime",
+          "label": "Serialized Crime",
+          "primaryGenre": "crime",
+          "ndcg10": 0.752,
+          "hardNeg": 5,
+          "top": [
+            "show-mindhunter",
+            "show-svu",
+            "show-narcos",
+            "show-ncis",
+            "show-sopranos"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Serialized crime drama vs episodic procedural."
+        },
+        {
+          "id": "cg-t-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.8261,
+          "hardNeg": 3,
+          "top": [
+            "ev-crime-com-hold",
+            "show-svu",
+            "show-wire",
+            "show-bb",
+            "ev-dark-com-hold"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Crime-comedy tone; serious crime prestige is weak."
+        },
+        {
+          "id": "cg-t-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.8354,
+          "hardNeg": 0,
+          "top": [
+            "show-dark",
+            "show-westworld",
+            "ev-scifi-action-hold",
+            "ev-wasteland",
+            "show-bb"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Action-leaning sci-fi survival holdouts."
+        },
+        {
+          "id": "cg-t-western",
+          "label": "Western",
+          "primaryGenre": "western",
+          "ndcg10": 0.8746,
+          "hardNeg": 0,
+          "top": [
+            "ev-western-hold",
+            "show-greys",
+            "show-crown",
+            "show-bridgerton",
+            "show-svu"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Western/frontier holdout."
+        },
+        {
+          "id": "cg-t-horror",
+          "label": "Horror",
+          "primaryGenre": "horror",
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "top": [
+            "ev-horror-hold",
+            "show-got",
+            "show-expanse",
+            "show-westworld",
+            "show-witcher"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Horror/supernatural holdout."
+        },
+        {
+          "id": "cg-t-mystery",
+          "label": "Mystery Detective",
+          "primaryGenre": "mystery",
+          "ndcg10": 0.9059,
+          "hardNeg": 0,
+          "top": [
+            "ev-mystery-hold",
+            "show-bb",
+            "show-ozark",
+            "show-svu",
+            "show-ncis"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Prestige mystery holdouts."
+        },
+        {
+          "id": "cg-t-dark-comedy",
+          "label": "Dark Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.9123,
+          "hardNeg": 0,
+          "top": [
+            "ev-dark-com-hold",
+            "show-fg",
+            "show-rick",
+            "show-greys",
+            "show-crown"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Dark character comedy; broad sitcom / crime prestige weak."
+        }
+      ],
+      "genreTable": [
+        {
+          "genre": "family",
+          "n": 1,
+          "ndcg5": 0.6825,
+          "ndcg10": 0.6825,
+          "hardNeg": 1,
+          "minNdcg10": 0.6825
+        },
+        {
+          "genre": "drama",
+          "n": 1,
+          "ndcg5": 0.6013,
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "minNdcg10": 0.696
+        },
+        {
+          "genre": "thriller",
+          "n": 1,
+          "ndcg5": 0.6285,
+          "ndcg10": 0.7135,
+          "hardNeg": 4,
+          "minNdcg10": 0.7135
+        },
+        {
+          "genre": "crime",
+          "n": 1,
+          "ndcg5": 0.5461,
+          "ndcg10": 0.752,
+          "hardNeg": 5,
+          "minNdcg10": 0.752
+        },
+        {
+          "genre": "western",
+          "n": 1,
+          "ndcg5": 0.7602,
+          "ndcg10": 0.8746,
+          "hardNeg": 0,
+          "minNdcg10": 0.8746
+        },
+        {
+          "genre": "horror",
+          "n": 1,
+          "ndcg5": 0.8999,
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "minNdcg10": 0.8999
+        },
+        {
+          "genre": "mystery",
+          "n": 1,
+          "ndcg5": 0.753,
+          "ndcg10": 0.9059,
+          "hardNeg": 0,
+          "minNdcg10": 0.9059
+        },
+        {
+          "genre": "comedy",
+          "n": 3,
+          "ndcg5": 0.82,
+          "ndcg10": 0.9128,
+          "hardNeg": 3,
+          "minNdcg10": 0.8261
+        },
+        {
+          "genre": "animation",
+          "n": 1,
+          "ndcg5": 0.9155,
+          "ndcg10": 0.9155,
+          "hardNeg": 0,
+          "minNdcg10": 0.9155
+        },
+        {
+          "genre": "sciencefiction",
+          "n": 3,
+          "ndcg5": 0.8666,
+          "ndcg10": 0.921,
+          "hardNeg": 0,
+          "minNdcg10": 0.8354
+        },
+        {
+          "genre": "history",
+          "n": 1,
+          "ndcg5": 0.936,
+          "ndcg10": 0.936,
+          "hardNeg": 0,
+          "minNdcg10": 0.936
+        },
+        {
+          "genre": "war",
+          "n": 1,
+          "ndcg5": 0.9895,
+          "ndcg10": 0.9895,
+          "hardNeg": 0,
+          "minNdcg10": 0.9895
+        },
+        {
+          "genre": "mixed",
+          "n": 2,
+          "ndcg5": 1,
+          "ndcg10": 0.993,
+          "hardNeg": 3,
+          "minNdcg10": 0.986
+        },
+        {
+          "genre": "fantasy",
+          "n": 3,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "anime",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "romance",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        }
+      ]
+    },
+    "calib": {
+      "name": "calib",
+      "count": 19,
+      "scored": 19,
+      "invalid": 0,
+      "coldStart": 0,
+      "seedLeakTotal": 0,
+      "meanNdcg5": 0.8633,
+      "meanNdcg10": 0.9087,
+      "meanHit5": 1,
+      "meanMrr": 0.8289,
+      "meanRecall10": 1,
+      "totalHardNeg": 10,
+      "worst10": [
+        {
+          "id": "cg-t-family",
+          "label": "Family",
+          "primaryGenre": "family",
+          "ndcg10": 0.6825,
+          "hardNeg": 1,
+          "top": [
+            "show-witcher",
+            "show-got",
+            "show-merlin",
+            "show-fg",
+            "show-rick"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Family/wholesome lean; adventure-family adjacent beats crime/adult anim."
+        },
+        {
+          "id": "cg-t-thriller",
+          "label": "Thriller",
+          "primaryGenre": "thriller",
+          "ndcg10": 0.7135,
+          "hardNeg": 4,
+          "top": [
+            "show-bb",
+            "show-svu",
+            "show-ncis",
+            "ev-thriller-hold",
+            "show-dark"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Psychological thriller holdouts vs network procedural."
+        },
+        {
+          "id": "cg-t-serialized-crime",
+          "label": "Serialized Crime",
+          "primaryGenre": "crime",
+          "ndcg10": 0.752,
+          "hardNeg": 5,
+          "top": [
+            "show-mindhunter",
+            "show-svu",
+            "show-narcos",
+            "show-ncis",
+            "show-sopranos"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Serialized crime drama vs episodic procedural."
+        },
+        {
+          "id": "cg-m-horror",
+          "label": "Horror",
+          "primaryGenre": "horror",
+          "ndcg10": 0.8545,
+          "hardNeg": 0,
+          "top": [
+            "movie-silence",
+            "movie-gg",
+            "movie-horror-hold",
+            "movie-pr",
+            "movie-br"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Horror holdout; thriller-adjacent only partial."
+        },
+        {
+          "id": "cg-m-crime-thriller",
+          "label": "Crime Thriller",
+          "primaryGenre": "crime",
+          "ndcg10": 0.869,
+          "hardNeg": 0,
+          "top": [
+            "movie-ko",
+            "movie-nc",
+            "movie-fargo",
+            "movie-gg",
+            "movie-hereditary"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Prestige crime/thriller holdouts vs romcom/spectacle."
+        },
+        {
+          "id": "cg-t-western",
+          "label": "Western",
+          "primaryGenre": "western",
+          "ndcg10": 0.8746,
+          "hardNeg": 0,
+          "top": [
+            "ev-western-hold",
+            "show-greys",
+            "show-crown",
+            "show-bridgerton",
+            "show-svu"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Western/frontier holdout."
+        },
+        {
+          "id": "cg-m-action-adv",
+          "label": "Action Adventure",
+          "primaryGenre": "action",
+          "ndcg10": 0.8953,
+          "hardNeg": 0,
+          "top": [
+            "movie-district9",
+            "movie-dune",
+            "movie-gg",
+            "movie-lotr",
+            "movie-edge"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Action/adventure spectacle holdouts."
+        },
+        {
+          "id": "cg-m-romcom",
+          "label": "Romantic Comedy",
+          "primaryGenre": "romance",
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "top": [
+            "movie-rom-hold",
+            "movie-arrival",
+            "movie-superbad",
+            "movie-hang",
+            "movie-grandbudapest"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Romance holdout should beat crime/spectacle; catalog romance depth still limited."
+        },
+        {
+          "id": "cg-t-horror",
+          "label": "Horror",
+          "primaryGenre": "horror",
+          "ndcg10": 0.8999,
+          "hardNeg": 0,
+          "top": [
+            "ev-horror-hold",
+            "show-got",
+            "show-expanse",
+            "show-westworld",
+            "show-witcher"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Horror/supernatural holdout."
+        },
+        {
+          "id": "cg-t-period",
+          "label": "Period / History",
+          "primaryGenre": "history",
+          "ndcg10": 0.936,
+          "hardNeg": 0,
+          "top": [
+            "ev-regency",
+            "show-greys",
+            "show-succession",
+            "show-1883",
+            "show-svu"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Period/society drama holdout."
+        }
+      ],
+      "genreTable": [
+        {
+          "genre": "family",
+          "n": 1,
+          "ndcg5": 0.6825,
+          "ndcg10": 0.6825,
+          "hardNeg": 1,
+          "minNdcg10": 0.6825
+        },
+        {
+          "genre": "thriller",
+          "n": 1,
+          "ndcg5": 0.6285,
+          "ndcg10": 0.7135,
+          "hardNeg": 4,
+          "minNdcg10": 0.7135
+        },
+        {
+          "genre": "crime",
+          "n": 2,
+          "ndcg5": 0.6686,
+          "ndcg10": 0.8105,
+          "hardNeg": 5,
+          "minNdcg10": 0.752
+        },
+        {
+          "genre": "horror",
+          "n": 2,
+          "ndcg5": 0.8321,
+          "ndcg10": 0.8772,
+          "hardNeg": 0,
+          "minNdcg10": 0.8545
+        },
+        {
+          "genre": "action",
+          "n": 1,
+          "ndcg5": 0.7551,
+          "ndcg10": 0.8953,
+          "hardNeg": 0,
+          "minNdcg10": 0.8953
+        },
+        {
+          "genre": "history",
+          "n": 1,
+          "ndcg5": 0.936,
+          "ndcg10": 0.936,
+          "hardNeg": 0,
+          "minNdcg10": 0.936
+        },
+        {
+          "genre": "western",
+          "n": 2,
+          "ndcg5": 0.8801,
+          "ndcg10": 0.9373,
+          "hardNeg": 0,
+          "minNdcg10": 0.8746
+        },
+        {
+          "genre": "romance",
+          "n": 2,
+          "ndcg5": 0.95,
+          "ndcg10": 0.95,
+          "hardNeg": 0,
+          "minNdcg10": 0.8999
+        },
+        {
+          "genre": "sciencefiction",
+          "n": 2,
+          "ndcg5": 0.8832,
+          "ndcg10": 0.9577,
+          "hardNeg": 0,
+          "minNdcg10": 0.9517
+        },
+        {
+          "genre": "fantasy",
+          "n": 3,
+          "ndcg5": 0.991,
+          "ndcg10": 0.991,
+          "hardNeg": 0,
+          "minNdcg10": 0.973
+        },
+        {
+          "genre": "anime",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "comedy",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        }
+      ]
+    },
+    "holdout": {
+      "name": "holdout",
+      "count": 23,
+      "scored": 20,
+      "invalid": 3,
+      "coldStart": 0,
+      "seedLeakTotal": 0,
+      "meanNdcg5": 0.8281,
+      "meanNdcg10": 0.8824,
+      "meanHit5": 1,
+      "meanMrr": 0.8375,
+      "meanRecall10": 1,
+      "totalHardNeg": 20,
+      "worst10": [
+        {
+          "id": "cg-m-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.5147,
+          "hardNeg": 6,
+          "top": [
+            "movie-zodiac",
+            "movie-pr",
+            "movie-silence",
+            "movie-parasite",
+            "movie-grandbudapest"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Dark/quirky crime-comedy; serious crime procedurals are weak."
+        },
+        {
+          "id": "cg-m-psych-scifi",
+          "label": "Psychological Sci-Fi",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6343,
+          "hardNeg": 4,
+          "top": [
+            "movie-district9",
+            "movie-pr",
+            "movie-contact",
+            "movie-moon",
+            "movie-edge"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Psychological / cerebral sci-fi+thriller; spectacle action is weak."
+        },
+        {
+          "id": "cg-m-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6475,
+          "hardNeg": 3,
+          "top": [
+            "movie-dune",
+            "movie-interstellar",
+            "movie-district9",
+            "movie-arrival",
+            "movie-raiders"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Action/spectacle sci-fi; contemplative sci-fi is hard negative."
+        },
+        {
+          "id": "cg-t-political-drama",
+          "label": "Political Drama",
+          "primaryGenre": "drama",
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "top": [
+            "show-merlin",
+            "ev-rebel",
+            "ev-legis",
+            "ev-paris",
+            "show-greys"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Political intrigue; medical/generic drama unrelated."
+        },
+        {
+          "id": "cg-t-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.8261,
+          "hardNeg": 3,
+          "top": [
+            "ev-crime-com-hold",
+            "show-svu",
+            "show-wire",
+            "show-bb",
+            "ev-dark-com-hold"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Crime-comedy tone; serious crime prestige is weak."
+        },
+        {
+          "id": "cg-t-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.8354,
+          "hardNeg": 0,
+          "top": [
+            "show-dark",
+            "show-westworld",
+            "ev-scifi-action-hold",
+            "ev-wasteland",
+            "show-bb"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Action-leaning sci-fi survival holdouts."
+        },
+        {
+          "id": "cg-t-mystery",
+          "label": "Mystery Detective",
+          "primaryGenre": "mystery",
+          "ndcg10": 0.9059,
+          "hardNeg": 0,
+          "top": [
+            "ev-mystery-hold",
+            "show-bb",
+            "show-ozark",
+            "show-svu",
+            "show-ncis"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Prestige mystery holdouts."
+        },
+        {
+          "id": "cg-t-dark-comedy",
+          "label": "Dark Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.9123,
+          "hardNeg": 0,
+          "top": [
+            "ev-dark-com-hold",
+            "show-fg",
+            "show-rick",
+            "show-greys",
+            "show-crown"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Dark character comedy; broad sitcom / crime prestige weak."
+        },
+        {
+          "id": "cg-t-adult-anim",
+          "label": "Adult Animation",
+          "primaryGenre": "animation",
+          "ndcg10": 0.9155,
+          "hardNeg": 0,
+          "top": [
+            "ev-adult-anim-hold2",
+            "ev-adult-anim-hold",
+            "show-succession",
+            "show-bear",
+            "show-expanse"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Adult animation holdouts; live-action prestige crime/fantasy irrelevant."
+        },
+        {
+          "id": "cg-m-war-history",
+          "label": "War / History",
+          "primaryGenre": "war",
+          "ndcg10": 0.9326,
+          "hardNeg": 0,
+          "top": [
+            "movie-saving",
+            "movie-raiders",
+            "movie-madmax",
+            "movie-lotr",
+            "movie-johnwick"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "War/history holdout should beat fiction spectacle and romance."
+        }
+      ],
+      "genreTable": [
+        {
+          "genre": "drama",
+          "n": 1,
+          "ndcg5": 0.6013,
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "minNdcg10": 0.696
+        },
+        {
+          "genre": "sciencefiction",
+          "n": 4,
+          "ndcg5": 0.6846,
+          "ndcg10": 0.7703,
+          "hardNeg": 7,
+          "minNdcg10": 0.6343
+        },
+        {
+          "genre": "comedy",
+          "n": 4,
+          "ndcg5": 0.7112,
+          "ndcg10": 0.8008,
+          "hardNeg": 9,
+          "minNdcg10": 0.5147
+        },
+        {
+          "genre": "mystery",
+          "n": 1,
+          "ndcg5": 0.753,
+          "ndcg10": 0.9059,
+          "hardNeg": 0,
+          "minNdcg10": 0.9059
+        },
+        {
+          "genre": "animation",
+          "n": 2,
+          "ndcg5": 0.9577,
+          "ndcg10": 0.9577,
+          "hardNeg": 0,
+          "minNdcg10": 0.9155
+        },
+        {
+          "genre": "war",
+          "n": 2,
+          "ndcg5": 0.9149,
+          "ndcg10": 0.961,
+          "hardNeg": 0,
+          "minNdcg10": 0.9326
+        },
+        {
+          "genre": "mixed",
+          "n": 3,
+          "ndcg5": 0.9598,
+          "ndcg10": 0.9749,
+          "hardNeg": 4,
+          "minNdcg10": 0.9386
+        },
+        {
+          "genre": "documentary",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "thriller",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "fantasy",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        }
+      ]
+    },
+    "hard": {
+      "name": "hard",
+      "count": 19,
+      "scored": 16,
+      "invalid": 3,
+      "coldStart": 0,
+      "seedLeakTotal": 0,
+      "meanNdcg5": 0.8106,
+      "meanNdcg10": 0.8631,
+      "meanHit5": 1,
+      "meanMrr": 0.7969,
+      "meanRecall10": 1,
+      "totalHardNeg": 20,
+      "worst10": [
+        {
+          "id": "cg-m-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.5147,
+          "hardNeg": 6,
+          "top": [
+            "movie-zodiac",
+            "movie-pr",
+            "movie-silence",
+            "movie-parasite",
+            "movie-grandbudapest"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Dark/quirky crime-comedy; serious crime procedurals are weak."
+        },
+        {
+          "id": "cg-m-psych-scifi",
+          "label": "Psychological Sci-Fi",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6343,
+          "hardNeg": 4,
+          "top": [
+            "movie-district9",
+            "movie-pr",
+            "movie-contact",
+            "movie-moon",
+            "movie-edge"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Psychological / cerebral sci-fi+thriller; spectacle action is weak."
+        },
+        {
+          "id": "cg-m-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.6475,
+          "hardNeg": 3,
+          "top": [
+            "movie-dune",
+            "movie-interstellar",
+            "movie-district9",
+            "movie-arrival",
+            "movie-raiders"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Action/spectacle sci-fi; contemplative sci-fi is hard negative."
+        },
+        {
+          "id": "cg-t-political-drama",
+          "label": "Political Drama",
+          "primaryGenre": "drama",
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "top": [
+            "show-merlin",
+            "ev-rebel",
+            "ev-legis",
+            "ev-paris",
+            "show-greys"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Political intrigue; medical/generic drama unrelated."
+        },
+        {
+          "id": "cg-t-crime-comedy",
+          "label": "Crime Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.8261,
+          "hardNeg": 3,
+          "top": [
+            "ev-crime-com-hold",
+            "show-svu",
+            "show-wire",
+            "show-bb",
+            "ev-dark-com-hold"
+          ],
+          "failureClass": "negative_evidence_or_overgeneralization",
+          "why": "Crime-comedy tone; serious crime prestige is weak."
+        },
+        {
+          "id": "cg-t-scifi-action",
+          "label": "Sci-Fi Action",
+          "primaryGenre": "sciencefiction",
+          "ndcg10": 0.8354,
+          "hardNeg": 0,
+          "top": [
+            "show-dark",
+            "show-westworld",
+            "ev-scifi-action-hold",
+            "ev-wasteland",
+            "show-bb"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Action-leaning sci-fi survival holdouts."
+        },
+        {
+          "id": "cg-t-dark-comedy",
+          "label": "Dark Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.9123,
+          "hardNeg": 0,
+          "top": [
+            "ev-dark-com-hold",
+            "show-fg",
+            "show-rick",
+            "show-greys",
+            "show-crown"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Dark character comedy; broad sitcom / crime prestige weak."
+        },
+        {
+          "id": "cg-t-adult-anim",
+          "label": "Adult Animation",
+          "primaryGenre": "animation",
+          "ndcg10": 0.9155,
+          "hardNeg": 0,
+          "top": [
+            "ev-adult-anim-hold2",
+            "ev-adult-anim-hold",
+            "show-succession",
+            "show-bear",
+            "show-expanse"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Adult animation holdouts; live-action prestige crime/fantasy irrelevant."
+        },
+        {
+          "id": "cg-m-mixed-scifi-romance",
+          "label": "Mixed Sci-Fi + Romance",
+          "primaryGenre": "mixed",
+          "ndcg10": 0.9386,
+          "hardNeg": 1,
+          "top": [
+            "movie-contact",
+            "movie-moon",
+            "movie-edge",
+            "movie-br",
+            "movie-ex"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Two clusters: contemplative sci-fi + light romance/comedy; spectacle disliked."
+        },
+        {
+          "id": "cg-m-dark-comedy",
+          "label": "Dark Comedy",
+          "primaryGenre": "comedy",
+          "ndcg10": 0.9502,
+          "hardNeg": 0,
+          "top": [
+            "movie-fargo",
+            "movie-hereditary",
+            "movie-ko",
+            "movie-zodiac",
+            "movie-pr"
+          ],
+          "failureClass": "ok_or_mixed",
+          "why": "Dark comedy tone; broad slapstick and pure horror/crime are weak."
+        }
+      ],
+      "genreTable": [
+        {
+          "genre": "drama",
+          "n": 1,
+          "ndcg5": 0.6013,
+          "ndcg10": 0.696,
+          "hardNeg": 0,
+          "minNdcg10": 0.696
+        },
+        {
+          "genre": "sciencefiction",
+          "n": 4,
+          "ndcg5": 0.6846,
+          "ndcg10": 0.7703,
+          "hardNeg": 7,
+          "minNdcg10": 0.6343
+        },
+        {
+          "genre": "comedy",
+          "n": 4,
+          "ndcg5": 0.7112,
+          "ndcg10": 0.8008,
+          "hardNeg": 9,
+          "minNdcg10": 0.5147
+        },
+        {
+          "genre": "animation",
+          "n": 1,
+          "ndcg5": 0.9155,
+          "ndcg10": 0.9155,
+          "hardNeg": 0,
+          "minNdcg10": 0.9155
+        },
+        {
+          "genre": "mixed",
+          "n": 3,
+          "ndcg5": 0.9598,
+          "ndcg10": 0.9749,
+          "hardNeg": 4,
+          "minNdcg10": 0.9386
+        },
+        {
+          "genre": "war",
+          "n": 1,
+          "ndcg5": 0.9895,
+          "ndcg10": 0.9895,
+          "hardNeg": 0,
+          "minNdcg10": 0.9895
+        },
+        {
+          "genre": "documentary",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        },
+        {
+          "genre": "thriller",
+          "n": 1,
+          "ndcg5": 1,
+          "ndcg10": 1,
+          "hardNeg": 0,
+          "minNdcg10": 1
+        }
+      ]
+    },
+    "genreTable": [
+      {
+        "genre": "family",
+        "n": 1,
+        "ndcg5": 0.6825,
+        "ndcg10": 0.6825,
+        "hardNeg": 1,
+        "minNdcg10": 0.6825
+      },
+      {
+        "genre": "drama",
+        "n": 1,
+        "ndcg5": 0.6013,
+        "ndcg10": 0.696,
+        "hardNeg": 0,
+        "minNdcg10": 0.696
+      },
+      {
+        "genre": "crime",
+        "n": 2,
+        "ndcg5": 0.6686,
+        "ndcg10": 0.8105,
+        "hardNeg": 5,
+        "minNdcg10": 0.752
+      },
+      {
+        "genre": "sciencefiction",
+        "n": 6,
+        "ndcg5": 0.7508,
+        "ndcg10": 0.8327,
+        "hardNeg": 7,
+        "minNdcg10": 0.6343
+      },
+      {
+        "genre": "comedy",
+        "n": 5,
+        "ndcg5": 0.769,
+        "ndcg10": 0.8407,
+        "hardNeg": 9,
+        "minNdcg10": 0.5147
+      },
+      {
+        "genre": "thriller",
+        "n": 2,
+        "ndcg5": 0.8142,
+        "ndcg10": 0.8568,
+        "hardNeg": 4,
+        "minNdcg10": 0.7135
+      },
+      {
+        "genre": "horror",
+        "n": 2,
+        "ndcg5": 0.8321,
+        "ndcg10": 0.8772,
+        "hardNeg": 0,
+        "minNdcg10": 0.8545
+      },
+      {
+        "genre": "action",
+        "n": 1,
+        "ndcg5": 0.7551,
+        "ndcg10": 0.8953,
+        "hardNeg": 0,
+        "minNdcg10": 0.8953
+      },
+      {
+        "genre": "mystery",
+        "n": 1,
+        "ndcg5": 0.753,
+        "ndcg10": 0.9059,
+        "hardNeg": 0,
+        "minNdcg10": 0.9059
+      },
+      {
+        "genre": "history",
+        "n": 1,
+        "ndcg5": 0.936,
+        "ndcg10": 0.936,
+        "hardNeg": 0,
+        "minNdcg10": 0.936
+      },
+      {
+        "genre": "western",
+        "n": 2,
+        "ndcg5": 0.8801,
+        "ndcg10": 0.9373,
+        "hardNeg": 0,
+        "minNdcg10": 0.8746
+      },
+      {
+        "genre": "romance",
+        "n": 2,
+        "ndcg5": 0.95,
+        "ndcg10": 0.95,
+        "hardNeg": 0,
+        "minNdcg10": 0.8999
+      },
+      {
+        "genre": "animation",
+        "n": 2,
+        "ndcg5": 0.9577,
+        "ndcg10": 0.9577,
+        "hardNeg": 0,
+        "minNdcg10": 0.9155
+      },
+      {
+        "genre": "war",
+        "n": 2,
+        "ndcg5": 0.9149,
+        "ndcg10": 0.961,
+        "hardNeg": 0,
+        "minNdcg10": 0.9326
+      },
+      {
+        "genre": "mixed",
+        "n": 3,
+        "ndcg5": 0.9598,
+        "ndcg10": 0.9749,
+        "hardNeg": 4,
+        "minNdcg10": 0.9386
+      },
+      {
+        "genre": "fantasy",
+        "n": 4,
+        "ndcg5": 0.9932,
+        "ndcg10": 0.9932,
+        "hardNeg": 0,
+        "minNdcg10": 0.973
+      },
+      {
+        "genre": "documentary",
+        "n": 1,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "minNdcg10": 1
+      },
+      {
+        "genre": "anime",
+        "n": 1,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "minNdcg10": 1
+      }
+    ],
+    "genreMinsSoft": [
+      {
+        "genre": "family",
+        "n": 1,
+        "ndcg5": 0.6825,
+        "ndcg10": 0.6825,
+        "hardNeg": 1,
+        "minNdcg10": 0.6825
+      },
+      {
+        "genre": "drama",
+        "n": 1,
+        "ndcg5": 0.6013,
+        "ndcg10": 0.696,
+        "hardNeg": 0,
+        "minNdcg10": 0.696
+      },
+      {
+        "genre": "sciencefiction",
+        "n": 6,
+        "ndcg5": 0.7508,
+        "ndcg10": 0.8327,
+        "hardNeg": 7,
+        "minNdcg10": 0.6343
+      },
+      {
+        "genre": "comedy",
+        "n": 5,
+        "ndcg5": 0.769,
+        "ndcg10": 0.8407,
+        "hardNeg": 9,
+        "minNdcg10": 0.5147
+      }
+    ],
+    "genreMinsSevere": [
+      {
+        "genre": "comedy",
+        "n": 5,
+        "ndcg5": 0.769,
+        "ndcg10": 0.8407,
+        "hardNeg": 9,
+        "minNdcg10": 0.5147
+      }
+    ],
+    "weakGenres": [],
+    "strongGenres": [
+      {
+        "genre": "crime",
+        "n": 2,
+        "ndcg5": 0.6686,
+        "ndcg10": 0.8105,
+        "hardNeg": 5,
+        "minNdcg10": 0.752
+      },
+      {
+        "genre": "sciencefiction",
+        "n": 6,
+        "ndcg5": 0.7508,
+        "ndcg10": 0.8327,
+        "hardNeg": 7,
+        "minNdcg10": 0.6343
+      },
+      {
+        "genre": "comedy",
+        "n": 5,
+        "ndcg5": 0.769,
+        "ndcg10": 0.8407,
+        "hardNeg": 9,
+        "minNdcg10": 0.5147
+      },
+      {
+        "genre": "thriller",
+        "n": 2,
+        "ndcg5": 0.8142,
+        "ndcg10": 0.8568,
+        "hardNeg": 4,
+        "minNdcg10": 0.7135
+      },
+      {
+        "genre": "horror",
+        "n": 2,
+        "ndcg5": 0.8321,
+        "ndcg10": 0.8772,
+        "hardNeg": 0,
+        "minNdcg10": 0.8545
+      },
+      {
+        "genre": "action",
+        "n": 1,
+        "ndcg5": 0.7551,
+        "ndcg10": 0.8953,
+        "hardNeg": 0,
+        "minNdcg10": 0.8953
+      },
+      {
+        "genre": "mystery",
+        "n": 1,
+        "ndcg5": 0.753,
+        "ndcg10": 0.9059,
+        "hardNeg": 0,
+        "minNdcg10": 0.9059
+      },
+      {
+        "genre": "history",
+        "n": 1,
+        "ndcg5": 0.936,
+        "ndcg10": 0.936,
+        "hardNeg": 0,
+        "minNdcg10": 0.936
+      },
+      {
+        "genre": "western",
+        "n": 2,
+        "ndcg5": 0.8801,
+        "ndcg10": 0.9373,
+        "hardNeg": 0,
+        "minNdcg10": 0.8746
+      },
+      {
+        "genre": "romance",
+        "n": 2,
+        "ndcg5": 0.95,
+        "ndcg10": 0.95,
+        "hardNeg": 0,
+        "minNdcg10": 0.8999
+      },
+      {
+        "genre": "animation",
+        "n": 2,
+        "ndcg5": 0.9577,
+        "ndcg10": 0.9577,
+        "hardNeg": 0,
+        "minNdcg10": 0.9155
+      },
+      {
+        "genre": "war",
+        "n": 2,
+        "ndcg5": 0.9149,
+        "ndcg10": 0.961,
+        "hardNeg": 0,
+        "minNdcg10": 0.9326
+      },
+      {
+        "genre": "mixed",
+        "n": 3,
+        "ndcg5": 0.9598,
+        "ndcg10": 0.9749,
+        "hardNeg": 4,
+        "minNdcg10": 0.9386
+      },
+      {
+        "genre": "fantasy",
+        "n": 4,
+        "ndcg5": 0.9932,
+        "ndcg10": 0.9932,
+        "hardNeg": 0,
+        "minNdcg10": 0.973
+      },
+      {
+        "genre": "documentary",
+        "n": 1,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "minNdcg10": 1
+      },
+      {
+        "genre": "anime",
+        "n": 1,
+        "ndcg5": 1,
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "minNdcg10": 1
+      }
+    ],
+    "coverageGapRows": [
+      {
+        "id": "cg-t-documentary",
+        "primaryGenre": "documentary",
+        "reason": "Documentary seed; almost no documentary holdouts — coverage failure mode.",
+        "failureClass": "metadata_coverage_gap"
+      },
+      {
+        "id": "cg-t-reality",
+        "primaryGenre": "reality",
+        "reason": "Reality genre has near-zero catalog depth — expected weak personalization.",
+        "failureClass": "metadata_coverage_gap"
+      },
+      {
+        "id": "cg-t-cold-thin",
+        "primaryGenre": "drama",
+        "reason": "Medical/period thin profile; few strong medical holdouts.",
+        "failureClass": "metadata_coverage_gap"
+      }
+    ],
+    "worst10": [
+      {
+        "id": "cg-m-crime-comedy",
+        "label": "Crime Comedy",
+        "primaryGenre": "comedy",
+        "ndcg10": 0.5147,
+        "hardNeg": 6,
+        "top": [
+          "movie-zodiac",
+          "movie-pr",
+          "movie-silence",
+          "movie-parasite",
+          "movie-grandbudapest"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Dark/quirky crime-comedy; serious crime procedurals are weak."
+      },
+      {
+        "id": "cg-m-psych-scifi",
+        "label": "Psychological Sci-Fi",
+        "primaryGenre": "sciencefiction",
+        "ndcg10": 0.6343,
+        "hardNeg": 4,
+        "top": [
+          "movie-district9",
+          "movie-pr",
+          "movie-contact",
+          "movie-moon",
+          "movie-edge"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Psychological / cerebral sci-fi+thriller; spectacle action is weak."
+      },
+      {
+        "id": "cg-m-scifi-action",
+        "label": "Sci-Fi Action",
+        "primaryGenre": "sciencefiction",
+        "ndcg10": 0.6475,
+        "hardNeg": 3,
+        "top": [
+          "movie-dune",
+          "movie-interstellar",
+          "movie-district9",
+          "movie-arrival",
+          "movie-raiders"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Action/spectacle sci-fi; contemplative sci-fi is hard negative."
+      },
+      {
+        "id": "cg-t-family",
+        "label": "Family",
+        "primaryGenre": "family",
+        "ndcg10": 0.6825,
+        "hardNeg": 1,
+        "top": [
+          "show-witcher",
+          "show-got",
+          "show-merlin",
+          "show-fg",
+          "show-rick"
+        ],
+        "failureClass": "ok_or_mixed",
+        "why": "Family/wholesome lean; adventure-family adjacent beats crime/adult anim."
+      },
+      {
+        "id": "cg-t-political-drama",
+        "label": "Political Drama",
+        "primaryGenre": "drama",
+        "ndcg10": 0.696,
+        "hardNeg": 0,
+        "top": [
+          "show-merlin",
+          "ev-rebel",
+          "ev-legis",
+          "ev-paris",
+          "show-greys"
+        ],
+        "failureClass": "ok_or_mixed",
+        "why": "Political intrigue; medical/generic drama unrelated."
+      },
+      {
+        "id": "cg-t-thriller",
+        "label": "Thriller",
+        "primaryGenre": "thriller",
+        "ndcg10": 0.7135,
+        "hardNeg": 4,
+        "top": [
+          "show-bb",
+          "show-svu",
+          "show-ncis",
+          "ev-thriller-hold",
+          "show-dark"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Psychological thriller holdouts vs network procedural."
+      },
+      {
+        "id": "cg-t-serialized-crime",
+        "label": "Serialized Crime",
+        "primaryGenre": "crime",
+        "ndcg10": 0.752,
+        "hardNeg": 5,
+        "top": [
+          "show-mindhunter",
+          "show-svu",
+          "show-narcos",
+          "show-ncis",
+          "show-sopranos"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Serialized crime drama vs episodic procedural."
+      },
+      {
+        "id": "cg-t-crime-comedy",
+        "label": "Crime Comedy",
+        "primaryGenre": "comedy",
+        "ndcg10": 0.8261,
+        "hardNeg": 3,
+        "top": [
+          "ev-crime-com-hold",
+          "show-svu",
+          "show-wire",
+          "show-bb",
+          "ev-dark-com-hold"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Crime-comedy tone; serious crime prestige is weak."
+      },
+      {
+        "id": "cg-t-scifi-action",
+        "label": "Sci-Fi Action",
+        "primaryGenre": "sciencefiction",
+        "ndcg10": 0.8354,
+        "hardNeg": 0,
+        "top": [
+          "show-dark",
+          "show-westworld",
+          "ev-scifi-action-hold",
+          "ev-wasteland",
+          "show-bb"
+        ],
+        "failureClass": "ok_or_mixed",
+        "why": "Action-leaning sci-fi survival holdouts."
+      },
+      {
+        "id": "cg-m-horror",
+        "label": "Horror",
+        "primaryGenre": "horror",
+        "ndcg10": 0.8545,
+        "hardNeg": 0,
+        "top": [
+          "movie-silence",
+          "movie-gg",
+          "movie-horror-hold",
+          "movie-pr",
+          "movie-br"
+        ],
+        "failureClass": "ok_or_mixed",
+        "why": "Horror holdout; thriller-adjacent only partial."
+      }
+    ],
+    "severeProfiles": [
+      {
+        "id": "cg-m-crime-comedy",
+        "label": "Crime Comedy",
+        "primaryGenre": "comedy",
+        "ndcg10": 0.5147,
+        "hardNeg": 6,
+        "top": [
+          "movie-zodiac",
+          "movie-pr",
+          "movie-silence",
+          "movie-parasite",
+          "movie-grandbudapest"
+        ],
+        "failureClass": "negative_evidence_or_overgeneralization",
+        "why": "Dark/quirky crime-comedy; serious crime procedurals are weak."
+      }
+    ],
+    "hardNegHeavy": [
+      {
+        "id": "cg-m-psych-scifi",
+        "hardNeg": 4,
+        "ndcg10": 0.6343
+      },
+      {
+        "id": "cg-m-crime-comedy",
+        "hardNeg": 6,
+        "ndcg10": 0.5147
+      },
+      {
+        "id": "cg-t-serialized-crime",
+        "hardNeg": 5,
+        "ndcg10": 0.752
+      },
+      {
+        "id": "cg-t-thriller",
+        "hardNeg": 4,
+        "ndcg10": 0.7135
+      }
+    ],
+    "failureClasses": {
+      "ok_or_mixed": 32,
+      "negative_evidence_or_overgeneralization": 7,
+      "metadata_coverage_gap": 3
+    },
+    "errorTaxonomy": {
+      "1_candidate_retrieval": "Pool construction is editorial here; live Discover depends on trending/popular/related. Not fully measured offline.",
+      "2_metadata_gap": "Synthetic movies subgenre coverage=0; shows=0.571. Reality/documentary fair holdouts thin. Live Trakt popular samples often have genres; subgenres vary (doc/history ~0.6).",
+      "3_scoring_overgeneralization": "Sci-fi action vs contemplative and family→fantasy bleed when genre overlap is broad (adventure/drama).",
+      "4_negative_evidence": "Crime-comedy seeds still surface serious crime thrillers (Zodiac/Prisoners) — comedy tone not transferred as negative on pure crime.",
+      "5_multi_interest_cluster": "Exp C cluster coverage helps weak mixed profiles (+~0.06) but regresses strong mono controls (~-0.03).",
+      "6_genre_subgenre_separation": "V4.7 evidence path is inert when either side lacks subgenres (all synthetic movies). Political drama can still rank Merlin via adventure/fantasy adjacency.",
+      "7_cache_surface": "Discover exclusion seed leak=0; bare score/match parity across surfaces; related delta depends on neighbor cache."
+    }
+  },
+  "trakt": {
+    "ok": true,
+    "provenance": "live_trakt",
+    "taxonomy": {
+      "showGenreCount": 37,
+      "movieGenreCount": 27,
+      "showWithSubgenres": 33,
+      "movieWithSubgenres": 26,
+      "targetGenrePresentInShowTax": [
+        "action",
+        "adventure",
+        "animation",
+        "anime",
+        "comedy",
+        "crime",
+        "documentary",
+        "drama",
+        "family",
+        "fantasy",
+        "history",
+        "horror",
+        "mystery",
+        "romance",
+        "science-fiction",
+        "thriller",
+        "war",
+        "western",
+        "reality"
+      ],
+      "missingFromShowTax": []
+    },
+    "genreCoverage": {
+      "action": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "A Knight of the Seven Kingdoms",
+          "Fallout",
+          "Daredevil: Born Again"
+        ]
+      },
+      "adventure": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "A Knight of the Seven Kingdoms",
+          "Fallout",
+          "Daredevil: Born Again"
+        ]
+      },
+      "animation": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Star Wars: Maul - Shadow Lord",
+          "Avatar: Seven Havens",
+          "Devil May Cry"
+        ]
+      },
+      "anime": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Gachiakuta",
+          "Daemons of the Shadow Realm",
+          "Frieren: Beyond Journey's End"
+        ]
+      },
+      "comedy": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Widow's Bay",
+          "Georgie & Mandy's First Marriage",
+          "Nobody Wants This"
+        ]
+      },
+      "crime": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "MobLand",
+          "Daredevil: Born Again",
+          "High Potential"
+        ]
+      },
+      "documentary": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 3,
+        "genrePct": 1,
+        "subgenrePct": 0.6,
+        "sampleTitles": [
+          "The Secret Lives of Mormon Wives",
+          "World War II with Tom Hanks",
+          "Welcome to Wrexham"
+        ]
+      },
+      "drama": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "The Pitt",
+          "Pluribus",
+          "Widow's Bay"
+        ]
+      },
+      "family": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Avatar: Seven Havens",
+          "Percy Jackson and the Olympians",
+          "Avatar: The Last Airbender"
+        ]
+      },
+      "fantasy": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Pluribus",
+          "A Knight of the Seven Kingdoms",
+          "Fallout"
+        ]
+      },
+      "history": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 3,
+        "genrePct": 1,
+        "subgenrePct": 0.6,
+        "sampleTitles": [
+          "The Apothecary Diaries",
+          "Spartacus: House of Ashur",
+          "World War II with Tom Hanks"
+        ]
+      },
+      "horror": {
+        "requested": 5,
+        "withGenres": 5,
+        "withSubgenres": 5,
+        "genrePct": 1,
+        "subgenrePct": 1,
+        "sampleTitles": [
+          "Widow's Bay",
+          "IT: Welcome to Derry",
+          "Carrie"
+        ]
+      }
+    },
+    "relatedSample": {
+      "seed": "Game of Thrones (1390)",
+      "count": 5,
+      "titles": [
+        "House of the Dragon",
+        "The Lord of the Rings: The Rings of Power",
+        "Merlin",
+        "The Witcher: Blood Origin",
+        "The Witcher"
+      ],
+      "subgenrePct": 1
+    },
+    "sampleCount": 24,
+    "samples": [
+      {
+        "provenance": "live_trakt",
+        "genre": "action",
+        "title": "A Knight of the Seven Kingdoms",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "sword-and-sorcery",
+          "romcom",
+          "epic",
+          "dark-fantasy"
+        ],
+        "rating": 8.49042797088623,
+        "votes": 16529
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "action",
+        "title": "Fallout",
+        "genres": [
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction",
+          "drama"
+        ],
+        "subgenres": [
+          "dystopia",
+          "survival",
+          "dark-comedy",
+          "post-apocalyptic-future",
+          "alternate-history"
+        ],
+        "rating": 8.148319244384766,
+        "votes": 26305
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "adventure",
+        "title": "A Knight of the Seven Kingdoms",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "sword-and-sorcery",
+          "romcom",
+          "epic",
+          "dark-fantasy"
+        ],
+        "rating": 8.49042797088623,
+        "votes": 16529
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "adventure",
+        "title": "Fallout",
+        "genres": [
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction",
+          "drama"
+        ],
+        "subgenres": [
+          "dystopia",
+          "survival",
+          "dark-comedy",
+          "post-apocalyptic-future",
+          "alternate-history"
+        ],
+        "rating": 8.148319244384766,
+        "votes": 26305
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "animation",
+        "title": "Star Wars: Maul - Shadow Lord",
+        "genres": [
+          "animation",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "dystopia",
+          "gangster",
+          "organized-crime",
+          "space-opera",
+          "computer-animation"
+        ],
+        "rating": 8.570696830749512,
+        "votes": 2355
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "animation",
+        "title": "Avatar: Seven Havens",
+        "genres": [
+          "animation",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure",
+          "family"
+        ],
+        "subgenres": [
+          "martial-arts",
+          "supernatural",
+          "epic",
+          "quest",
+          "hand-drawn-animation",
+          "teen-fantasy"
+        ],
+        "rating": 8.756692886352539,
+        "votes": 1829
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "anime",
+        "title": "Gachiakuta",
+        "genres": [
+          "anime",
+          "action",
+          "fantasy"
+        ],
+        "subgenres": [
+          "dystopia",
+          "survival",
+          "adult-animation",
+          "coming-of-age",
+          "dark-fantasy",
+          "shounen",
+          "psychological-drama"
+        ],
+        "rating": 8.25951862335205,
+        "votes": 2243
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "anime",
+        "title": "Daemons of the Shadow Realm",
+        "genres": [
+          "anime",
+          "action",
+          "adventure",
+          "fantasy",
+          "science-fiction"
+        ],
+        "subgenres": [
+          "supernatural",
+          "adult-animation",
+          "dark-fantasy",
+          "shounen",
+          "urban-fantasy",
+          "political-thriller",
+          "hand-drawn-animation"
+        ],
+        "rating": 8.347077369689941,
+        "votes": 1553
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "comedy",
+        "title": "Widow's Bay",
+        "genres": [
+          "horror",
+          "comedy",
+          "drama",
+          "mystery"
+        ],
+        "subgenres": [
+          "supernatural",
+          "supernatural-horror",
+          "horror-comedy",
+          "folk-horror"
+        ],
+        "rating": 8.367962837219238,
+        "votes": 10931
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "comedy",
+        "title": "Georgie & Mandy's First Marriage",
+        "genres": [
+          "comedy"
+        ],
+        "subgenres": [
+          "sitcom"
+        ],
+        "rating": 7.783830165863037,
+        "votes": 2313
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "crime",
+        "title": "MobLand",
+        "genres": [
+          "drama",
+          "crime"
+        ],
+        "subgenres": [
+          "gangster",
+          "organized-crime",
+          "psychological-drama"
+        ],
+        "rating": 8.674777030944824,
+        "votes": 12882
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "crime",
+        "title": "Daredevil: Born Again",
+        "genres": [
+          "superhero",
+          "drama",
+          "crime",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "gangster",
+          "martial-arts",
+          "organized-crime",
+          "psychological-thriller",
+          "psychological-drama",
+          "legal-drama"
+        ],
+        "rating": 8.108516693115234,
+        "votes": 10466
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "documentary",
+        "title": "The Secret Lives of Mormon Wives",
+        "genres": [
+          "reality",
+          "documentary"
+        ],
+        "subgenres": [],
+        "rating": 6.418817520141602,
+        "votes": 542
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "documentary",
+        "title": "World War II with Tom Hanks",
+        "genres": [
+          "history",
+          "documentary"
+        ],
+        "subgenres": [],
+        "rating": 8.527481079101562,
+        "votes": 364
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "drama",
+        "title": "The Pitt",
+        "genres": [
+          "drama"
+        ],
+        "subgenres": [
+          "medical-drama",
+          "psychological-drama"
+        ],
+        "rating": 9.021875381469727,
+        "votes": 14744
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "drama",
+        "title": "Pluribus",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction"
+        ],
+        "subgenres": [
+          "dark-comedy",
+          "psychological-drama",
+          "dystopia"
+        ],
+        "rating": 8.275779724121094,
+        "votes": 17573
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "family",
+        "title": "Avatar: Seven Havens",
+        "genres": [
+          "animation",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure",
+          "family"
+        ],
+        "subgenres": [
+          "martial-arts",
+          "supernatural",
+          "epic",
+          "quest",
+          "hand-drawn-animation",
+          "teen-fantasy"
+        ],
+        "rating": 8.756692886352539,
+        "votes": 1829
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "family",
+        "title": "Percy Jackson and the Olympians",
+        "genres": [
+          "action",
+          "adventure",
+          "drama",
+          "fantasy",
+          "family"
+        ],
+        "subgenres": [
+          "monster",
+          "supernatural",
+          "road-trip",
+          "mythology",
+          "epic",
+          "young-adult",
+          "quest",
+          "teen-fantasy"
+        ],
+        "rating": 7.5417375564575195,
+        "votes": 5774
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "fantasy",
+        "title": "Pluribus",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction"
+        ],
+        "subgenres": [
+          "dark-comedy",
+          "psychological-drama",
+          "dystopia"
+        ],
+        "rating": 8.275779724121094,
+        "votes": 17573
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "fantasy",
+        "title": "A Knight of the Seven Kingdoms",
+        "genres": [
+          "drama",
+          "fantasy",
+          "science-fiction",
+          "action",
+          "adventure"
+        ],
+        "subgenres": [
+          "sword-and-sorcery",
+          "romcom",
+          "epic",
+          "dark-fantasy"
+        ],
+        "rating": 8.49042797088623,
+        "votes": 16529
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "history",
+        "title": "The Apothecary Diaries",
+        "genres": [
+          "anime",
+          "drama",
+          "history",
+          "mystery"
+        ],
+        "subgenres": [
+          "detective",
+          "historical-drama",
+          "medical-drama",
+          "slice-of-life",
+          "josei",
+          "hand-drawn-animation"
+        ],
+        "rating": 9.026471138000488,
+        "votes": 4156
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "history",
+        "title": "Spartacus: House of Ashur",
+        "genres": [
+          "drama",
+          "action",
+          "adventure",
+          "suspense",
+          "history"
+        ],
+        "subgenres": [],
+        "rating": 7.365506172180176,
+        "votes": 2041
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "horror",
+        "title": "Widow's Bay",
+        "genres": [
+          "horror",
+          "comedy",
+          "drama",
+          "mystery"
+        ],
+        "subgenres": [
+          "supernatural",
+          "supernatural-horror",
+          "horror-comedy",
+          "folk-horror"
+        ],
+        "rating": 8.367962837219238,
+        "votes": 10931
+      },
+      {
+        "provenance": "live_trakt",
+        "genre": "horror",
+        "title": "IT: Welcome to Derry",
+        "genres": [
+          "mystery",
+          "drama",
+          "horror"
+        ],
+        "subgenres": [
+          "supernatural",
+          "dark-fantasy",
+          "psychological-horror",
+          "supernatural-horror",
+          "haunted-house",
+          "monster",
+          "body-horror",
+          "teen-horror"
+        ],
+        "rating": 8.229207038879395,
+        "votes": 8908
+      }
+    ],
+    "note": "Bounded sample only — do not treat synthetic NDCG as live catalog proof for thin genres."
+  },
+  "experiments": [
+    {
+      "id": "D_movie_subgenre_metadata",
+      "weakMeanDelta": 0.0658,
+      "strongMeanDelta": 0.0076,
+      "score": 0.0658,
+      "detail": {
+        "name": "D_movie_subgenre_metadata",
+        "weakMeanDelta": 0.0658,
+        "strongMeanDelta": 0.0076,
+        "weakHardNegDelta": -0.75,
+        "strongHardNegDelta": 0,
+        "weak": [
+          {
+            "id": "cg-m-scifi-action",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.6475,
+            "expNdcg10": 0.778,
+            "deltaNdcg10": 0.1305,
+            "baseHardNeg": 3,
+            "expHardNeg": 0
+          },
+          {
+            "id": "cg-m-psych-scifi",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.6343,
+            "expNdcg10": 0.6676,
+            "deltaNdcg10": 0.0332,
+            "baseHardNeg": 4,
+            "expHardNeg": 7
+          },
+          {
+            "id": "cg-m-crime-comedy",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.5147,
+            "expNdcg10": 0.5644,
+            "deltaNdcg10": 0.0497,
+            "baseHardNeg": 6,
+            "expHardNeg": 3
+          },
+          {
+            "id": "cg-m-dark-comedy",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.9502,
+            "expNdcg10": 1,
+            "deltaNdcg10": 0.0498,
+            "baseHardNeg": 0,
+            "expHardNeg": 0
+          }
+        ],
+        "strong": [
+          {
+            "id": "cg-m-crime-thriller",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.869,
+            "expNdcg10": 0.8841,
+            "deltaNdcg10": 0.0151,
+            "baseHardNeg": 0,
+            "expHardNeg": 0
+          },
+          {
+            "id": "cg-m-fantasy",
+            "experiment": "D_movie_subgenre_metadata",
+            "baseNdcg10": 0.973,
+            "expNdcg10": 0.973,
+            "deltaNdcg10": 0,
+            "baseHardNeg": 0,
+            "expHardNeg": 0
+          }
+        ],
+        "note": "Not a scoring change — measures value of movie subgenre hydration completeness."
+      },
+      "note": "Not a scoring change — measures value of movie subgenre hydration completeness."
+    },
+    {
+      "id": "C_cluster_coverage",
+      "weakMeanDelta": 0.061,
+      "strongMeanDelta": -0.0317,
+      "score": 0.013450000000000004,
+      "detail": {
+        "name": "C_cluster_coverage",
+        "weakMeanDelta": 0.061,
+        "strongMeanDelta": -0.0317,
+        "weakHardNegDelta": -0.4,
+        "strongHardNegDelta": 0,
+        "weak": [
+          {
+            "id": "cg-m-scifi-action",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.6475,
+            "expNdcg10": 0.7414,
+            "baseHardNeg": 3,
+            "expHardNeg": 3,
+            "deltaNdcg10": 0.0939
+          },
+          {
+            "id": "cg-m-psych-scifi",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.6343,
+            "expNdcg10": 0.6897,
+            "baseHardNeg": 4,
+            "expHardNeg": 5,
+            "deltaNdcg10": 0.0554
+          },
+          {
+            "id": "cg-m-crime-comedy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.5147,
+            "expNdcg10": 0.8813,
+            "baseHardNeg": 6,
+            "expHardNeg": 1,
+            "deltaNdcg10": 0.3667
+          },
+          {
+            "id": "cg-m-dark-comedy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.9502,
+            "expNdcg10": 1,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.0498
+          },
+          {
+            "id": "cg-t-crime-comedy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.8261,
+            "expNdcg10": 0.8338,
+            "baseHardNeg": 3,
+            "expHardNeg": 2,
+            "deltaNdcg10": 0.0077
+          },
+          {
+            "id": "cg-t-dark-comedy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.9123,
+            "expNdcg10": 0.922,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.0098
+          },
+          {
+            "id": "cg-t-adult-anim",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.9155,
+            "expNdcg10": 0.9787,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.0632
+          },
+          {
+            "id": "cg-t-scifi-action",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.8354,
+            "expNdcg10": 0.8213,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": -0.0141
+          },
+          {
+            "id": "cg-t-psych-scifi",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.9639,
+            "expNdcg10": 0.9779,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.014
+          },
+          {
+            "id": "cg-t-political-drama",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.696,
+            "expNdcg10": 0.6591,
+            "baseHardNeg": 0,
+            "expHardNeg": 1,
+            "deltaNdcg10": -0.0369
+          }
+        ],
+        "strong": [
+          {
+            "id": "cg-m-crime-thriller",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.869,
+            "expNdcg10": 0.8908,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.0218
+          },
+          {
+            "id": "cg-m-fantasy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.973,
+            "expNdcg10": 0.9552,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": -0.0178
+          },
+          {
+            "id": "cg-t-epic-fantasy",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 1,
+            "expNdcg10": 0.906,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": -0.094
+          },
+          {
+            "id": "cg-t-serialized-crime",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.752,
+            "expNdcg10": 0.7001,
+            "baseHardNeg": 5,
+            "expHardNeg": 5,
+            "deltaNdcg10": -0.0519
+          },
+          {
+            "id": "cg-t-war-history",
+            "experiment": "C_cluster_coverage",
+            "baseNdcg10": 0.9895,
+            "expNdcg10": 0.973,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": -0.0165
+          }
+        ]
+      },
+      "note": null
+    },
+    {
+      "id": "B_broad_genre_damp",
+      "weakMeanDelta": 0.0015,
+      "strongMeanDelta": 0,
+      "score": 0.0015,
+      "detail": {
+        "name": "B_broad_genre_damp",
+        "weakMeanDelta": 0.0015,
+        "strongMeanDelta": 0,
+        "weakHardNegDelta": 0.1,
+        "strongHardNegDelta": 0,
+        "weak": [
+          {
+            "id": "cg-m-scifi-action",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.6475,
+            "expNdcg10": 0.6313,
+            "baseHardNeg": 3,
+            "expHardNeg": 3,
+            "deltaNdcg10": -0.0161
+          },
+          {
+            "id": "cg-m-psych-scifi",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.6343,
+            "expNdcg10": 0.6897,
+            "baseHardNeg": 4,
+            "expHardNeg": 4,
+            "deltaNdcg10": 0.0554
+          },
+          {
+            "id": "cg-m-crime-comedy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.5147,
+            "expNdcg10": 0.5185,
+            "baseHardNeg": 6,
+            "expHardNeg": 6,
+            "deltaNdcg10": 0.0038
+          },
+          {
+            "id": "cg-m-dark-comedy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.9502,
+            "expNdcg10": 0.9502,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-crime-comedy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.8261,
+            "expNdcg10": 0.8261,
+            "baseHardNeg": 3,
+            "expHardNeg": 3,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-dark-comedy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.9123,
+            "expNdcg10": 0.936,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0.0238
+          },
+          {
+            "id": "cg-t-adult-anim",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.9155,
+            "expNdcg10": 0.9155,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-scifi-action",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.8354,
+            "expNdcg10": 0.8354,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-psych-scifi",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.9639,
+            "expNdcg10": 0.9639,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-political-drama",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.696,
+            "expNdcg10": 0.6444,
+            "baseHardNeg": 0,
+            "expHardNeg": 1,
+            "deltaNdcg10": -0.0515
+          }
+        ],
+        "strong": [
+          {
+            "id": "cg-m-crime-thriller",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.869,
+            "expNdcg10": 0.869,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-m-fantasy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.973,
+            "expNdcg10": 0.973,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-epic-fantasy",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 1,
+            "expNdcg10": 1,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-serialized-crime",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.752,
+            "expNdcg10": 0.752,
+            "baseHardNeg": 5,
+            "expHardNeg": 5,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-war-history",
+            "experiment": "B_broad_genre_damp",
+            "baseNdcg10": 0.9895,
+            "expNdcg10": 0.9895,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          }
+        ]
+      },
+      "note": null
+    },
+    {
+      "id": "A_subgenre_gate",
+      "weakMeanDelta": -0.012,
+      "strongMeanDelta": -0.008,
+      "score": -0.024,
+      "detail": {
+        "name": "A_subgenre_gate",
+        "weakMeanDelta": -0.012,
+        "strongMeanDelta": -0.008,
+        "weakHardNegDelta": 0.5,
+        "strongHardNegDelta": 0,
+        "weak": [
+          {
+            "id": "cg-m-scifi-action",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.6475,
+            "expNdcg10": 0.6475,
+            "baseHardNeg": 3,
+            "expHardNeg": 3,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-m-psych-scifi",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.6343,
+            "expNdcg10": 0.6343,
+            "baseHardNeg": 4,
+            "expHardNeg": 4,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-m-crime-comedy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.5147,
+            "expNdcg10": 0.5147,
+            "baseHardNeg": 6,
+            "expHardNeg": 6,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-m-dark-comedy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.9502,
+            "expNdcg10": 0.9502,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-crime-comedy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.8261,
+            "expNdcg10": 0.7922,
+            "baseHardNeg": 3,
+            "expHardNeg": 5,
+            "deltaNdcg10": -0.0339
+          },
+          {
+            "id": "cg-t-dark-comedy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.9123,
+            "expNdcg10": 0.9123,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-adult-anim",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.9155,
+            "expNdcg10": 0.9155,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-scifi-action",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.8354,
+            "expNdcg10": 0.8354,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-psych-scifi",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.9639,
+            "expNdcg10": 0.9639,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-political-drama",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.696,
+            "expNdcg10": 0.61,
+            "baseHardNeg": 0,
+            "expHardNeg": 3,
+            "deltaNdcg10": -0.086
+          }
+        ],
+        "strong": [
+          {
+            "id": "cg-m-crime-thriller",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.869,
+            "expNdcg10": 0.869,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-m-fantasy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.973,
+            "expNdcg10": 0.973,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-epic-fantasy",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 1,
+            "expNdcg10": 1,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-serialized-crime",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.752,
+            "expNdcg10": 0.752,
+            "baseHardNeg": 5,
+            "expHardNeg": 5,
+            "deltaNdcg10": 0
+          },
+          {
+            "id": "cg-t-war-history",
+            "experiment": "A_subgenre_gate",
+            "baseNdcg10": 0.9895,
+            "expNdcg10": 0.9497,
+            "baseHardNeg": 0,
+            "expHardNeg": 0,
+            "deltaNdcg10": -0.0399
+          }
+        ]
+      },
+      "note": null
+    }
+  ],
+  "recommendedChanges": [
+    {
+      "id": 1,
+      "title": "Complete movie subgenre hydration parity (metadata, not scoring)",
+      "experiment": "D_movie_subgenre_metadata",
+      "expectedBenefit": "Unlocks existing V4.7 evidence dampening for movies; measured weak movie Δ depends on live subgenre quality",
+      "regressionRisk": "Low if only filling missing subgenres already supported by Trakt path; no coefficient change",
+      "applyNow": false,
+      "acceptance": "Live movie pool subgenre non-empty rate reported; weak movie holdouts (crime-comedy, psych-scifi) improve without fantasy TV regression"
+    },
+    {
+      "id": 2,
+      "title": "Tone-conditioned multi-genre dampening (general scoring)",
+      "experiment": "derived_from_crime_comedy_failure",
+      "expectedBenefit": "When seeds combine tone genre (comedy/romance/animation) + substance (crime/scifi/drama), substance-only candidates dampen unless tone or subgenre also overlaps",
+      "regressionRisk": "Medium — must not hurt pure crime or pure comedy mono-profiles; gate on multi-label seeds only",
+      "applyNow": false,
+      "acceptance": "cg-m-crime-comedy and cg-t-crime-comedy holdout NDCG@10 >= 0.70 and hardNeg drop; serialized-crime and sitcom controls Δ >= -0.02"
+    },
+    {
+      "id": 3,
+      "title": "Conditional cluster coverage in top-k (Discover + For You)",
+      "experiment": "C_cluster_coverage",
+      "expectedBenefit": "weak mixed ΔNDCG@10 ≈ 0.061",
+      "regressionRisk": "strong mono Δ ≈ -0.0317 — apply ONLY when >=2 positive clusters",
+      "applyNow": false,
+      "acceptance": "Mixed three-interest / crime+fantasy holdouts improve; epic-fantasy and serialized-crime mono controls Δ >= -0.02"
+    }
+  ],
+  "acceptanceCriteria": [
+    "Fair eval seedLeakCount === 0 on every scored candidate pool",
+    "Discover exclusion helpers mark rated/watched seeds excluded",
+    "Report calib and holdout separately; do not tune on holdout in implementation PRs",
+    "Genre table must include mins — a high mean with min < 0.55 is PARTIAL, not PASS",
+    "Reality/documentary (and any coverageGap genre) cannot be marked PASS from synthetic-only success",
+    "Any scoring change must show weak-profile holdout ΔNDCG@10 > 0 with strong-control Δ >= -0.02",
+    "No title/id/anime-specific boosts or quotas",
+    "Movie subgenre hydration coverage should be measured on live Trakt before claiming movie parity with TV"
+  ],
+  "surfaces": {
+    "bareTotal": 1.7624,
+    "matchPercent": 93,
+    "relatedDelta": 0,
+    "discoverCount": 4,
+    "discoverSeedLeak": 0,
+    "surfaces": [
+      "scoreCandidateBreakdown",
+      "buildMatchScoreFromTotal",
+      "buildDiscoverRecommendations",
+      "relatedNeighbors"
+    ]
+  },
+  "perf": {
+    "200": {
+      "median": 1.242,
+      "p95": 1.836
+    },
+    "500": {
+      "median": 2.923,
+      "p95": 4.066
+    },
+    "1000": {
+      "median": 5.16,
+      "p95": 6.54
+    },
+    "2000": {
+      "median": 10.044,
+      "p95": 12.354
+    }
+  },
+  "checks": {
+    "passed": 8,
+    "failed": 0,
+    "details": [
+      {
+        "name": "production engine 4.7",
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      {
+        "name": "catalog provenance labeled synthetic",
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      {
+        "name": "cross-genre seedLeakCount === 0",
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "legacy fair-eval seedLeakCount === 0",
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "discover exclusion leak on fair candidates === 0",
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "legacy raw scenarios still document historical leak",
+        "pass": true,
+        "actual": true,
+        "expected": true
+      },
+      {
+        "name": "discover surface seed leak === 0",
+        "pass": true,
+        "actual": 0,
+        "expected": 0
+      },
+      {
+        "name": "all infrastructure checks passed",
+        "pass": true,
+        "actual": true,
+        "expected": true
+      }
+    ]
+  }
+}

@@ -1,10 +1,14 @@
 import { formatGenreLabel, mediaGenreLine } from '../data/labels';
-import { PREFERENCE_CONFIDENCE_HISTORY, PREFERENCE_CONFIDENCE_RATINGS, WATCHLIST_SORT_FOR_YOU, effectiveGenreAffinity, genrePairKey, mediaGenres, parseGenrePairKey, rankCandidates, scoreCandidate } from './preferenceProfile';
+import { distinctiveGenres } from './itemSimilarity';
+import { PREFERENCE_CONFIDENCE_HISTORY, PREFERENCE_CONFIDENCE_RATINGS, WATCHLIST_SORT_FOR_YOU, effectiveGenreAffinity, genrePairKey, mediaGenres, parseGenrePairKey, rankCandidatesDetailed, scoreCandidate } from './preferenceProfile';
+import { buildMatchScoreFromTotal } from './seenzoMatchScore';
 import { deriveShowStatus } from './status';
 import { isMovieWatchlisted, isShowWatchlisted } from './watchlist';
 
 /** Compact Discover rail — short preview only. */
 export const DISCOVER_RECOMMEND_RAIL_LIMIT = 8;
+/** MMR lambda for Discover rail diversification (relevance vs interest novelty). */
+export const DISCOVER_RAIL_DIVERSIFY_LAMBDA = 0.78;
 /** Full See All list — all ranked candidates from the loaded pool. */
 export const DISCOVER_RECOMMEND_SEE_ALL_LIMIT = Number.POSITIVE_INFINITY;
 /** @deprecated Use DISCOVER_RECOMMEND_RAIL_LIMIT */
@@ -14,22 +18,148 @@ export const RECOMMEND_REASON_MIN_AFFINITY = 0.12;
 /** Pair affinity threshold for combo copy (Crime Dramas). */
 export const RECOMMEND_REASON_MIN_PAIR = 0.35;
 
-export function isMovieExcludedFromDiscover(movieId, moviesState) {
-  const entry = moviesState?.[movieId];
-  return Boolean(entry?.watched);
+function hasNumericRating(value) {
+  if (value == null || value === '') {
+    return false;
+  }
+  const rating = Number(value);
+  return Number.isInteger(rating) && rating >= 1 && rating <= 10;
 }
 
-export function isShowExcludedFromDiscover(showId, showsState, resolveShow) {
-  const entry = showsState?.[showId];
+/**
+ * Local id aliases for Discover exclusion (`trakt-show-123` ↔ `123`).
+ * Does not invent cross-provider matches — only safe Trakt local forms.
+ */
+export function discoverMediaIdAliases(mediaId, mediaKind = 'movie', media = null) {
+  const kind = mediaKind === 'show' ? 'show' : 'movie';
+  const prefix = kind === 'show' ? 'trakt-show-' : 'trakt-movie-';
+  const aliases = new Set();
+  const push = (value) => {
+    const id = String(value || '').trim();
+    if (!id) {
+      return;
+    }
+    aliases.add(id);
+    if (/^\d+$/.test(id)) {
+      aliases.add(`${prefix}${id}`);
+      return;
+    }
+    const match = new RegExp(`^${prefix}(\\d+)$`).exec(id);
+    if (match) {
+      aliases.add(match[1]);
+      aliases.add(`${prefix}${match[1]}`);
+    }
+  };
+  push(mediaId);
+  if (media && typeof media === 'object') {
+    push(media.id);
+    if (media.traktId != null) {
+      push(media.traktId);
+      push(`${prefix}${media.traktId}`);
+    }
+  }
+  return [...aliases];
+}
+
+function lookupStateEntry(stateMap, aliases) {
+  if (!stateMap || typeof stateMap !== 'object') {
+    return null;
+  }
+  for (let i = 0; i < aliases.length; i += 1) {
+    const entry = stateMap[aliases[i]];
+    if (entry) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+function lookupStateRating(ratingMap, aliases) {
+  if (!ratingMap || typeof ratingMap !== 'object') {
+    return null;
+  }
+  for (let i = 0; i < aliases.length; i += 1) {
+    if (hasNumericRating(ratingMap[aliases[i]])) {
+      return ratingMap[aliases[i]];
+    }
+  }
+  return null;
+}
+
+/**
+ * Discover NEW-title exclusion for movies.
+ * Excludes watched, to-watch (saved), and rated/consumed tracking rows.
+ * Missing resolveMovie is irrelevant — tracking map is enough.
+ */
+export function isMovieExcludedFromDiscover(movieId, moviesState, media = null) {
+  const aliases = discoverMediaIdAliases(movieId, 'movie', media);
+  const entry = lookupStateEntry(moviesState, aliases);
   if (!entry) {
     return false;
   }
-  const show = typeof resolveShow === 'function' ? resolveShow(showId) : null;
-  if (!show) {
+  if (entry.watched) {
+    return true;
+  }
+  if (entry.saved) {
+    return true;
+  }
+  if (hasNumericRating(entry.rating)) {
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Discover NEW-title exclusion for shows.
+ * Excludes watching / caughtUp / completed / dropped / plan-only / rated tracking.
+ * Does not require resolveShow hydration — a tracking or showRatings row is enough.
+ * resolveShow is only used to classify caughtUp/completed when episode metadata exists.
+ */
+export function isShowExcludedFromDiscover(
+  showId,
+  showsState,
+  resolveShow,
+  showRatings = {},
+  media = null
+) {
+  const aliases = discoverMediaIdAliases(showId, 'show', media);
+  const entry = lookupStateEntry(showsState, aliases);
+  const ratingAlone = lookupStateRating(showRatings, aliases);
+
+  if (!entry && ratingAlone == null) {
     return false;
   }
-  const status = deriveShowStatus(show, entry);
-  return status === 'completed' || status === 'caughtUp';
+
+  // Any explicit show rating means the title is already known/consumed for discovery.
+  if (hasNumericRating(entry?.rating) || ratingAlone != null) {
+    return true;
+  }
+
+  if (!entry) {
+    return false;
+  }
+
+  const intent = entry.intent || 'plan';
+  if (intent === 'plan' || intent === 'watching' || intent === 'dropped') {
+    return true;
+  }
+
+  if (Array.isArray(entry.watchedEpisodeIds) && entry.watchedEpisodeIds.length > 0) {
+    return true;
+  }
+
+  const show = typeof resolveShow === 'function'
+    ? (resolveShow(showId) || (media?.id ? resolveShow(media.id) : null) || media)
+    : media;
+  if (show) {
+    const status = deriveShowStatus(show, entry);
+    if (status === 'completed' || status === 'caughtUp' || status === 'watching' || status === 'dropped' || status === 'plan') {
+      return true;
+    }
+  }
+
+  // Legacy/partial tracking row: still not a "new" discovery title.
+  return true;
 }
 
 /**
@@ -147,23 +277,97 @@ export function discoverPreferenceMessage(t, profile) {
     : t('discover.rateMoviesToUnlock');
 }
 
+function distinctiveOverlap(leftGenres, rightGenres) {
+  const a = new Set(distinctiveGenres(leftGenres || []));
+  const b = new Set(distinctiveGenres(rightGenres || []));
+  if (!a.size || !b.size) {
+    return 0;
+  }
+  let hit = 0;
+  a.forEach((genre) => {
+    if (b.has(genre)) {
+      hit += 1;
+    }
+  });
+  return hit / Math.max(a.size, b.size);
+}
+
 /**
- * Rank Discover candidates with preference profile. Excludes watched/completed.
- * Deprioritizes already-watchlisted items without removing them.
+ * Light relevance-preserving diversification for the Discover rail (≤8).
+ * Only runs when the profile has 2+ interest clusters. Never used for Watchlist.
+ * Does not promote low-score irrelevance above strong matches (high lambda).
+ */
+export function diversifyDiscoverRail(rankedItems, {
+  limit = DISCOVER_RECOMMEND_RAIL_LIMIT,
+  profile = null,
+  getMedia = (item) => item,
+  getId = (item) => item?.id,
+  scoresById = null,
+  lambda = DISCOVER_RAIL_DIVERSIFY_LAMBDA,
+} = {}) {
+  const max = Math.max(0, Number.isFinite(limit) ? limit : DISCOVER_RECOMMEND_RAIL_LIMIT);
+  const list = Array.isArray(rankedItems) ? rankedItems : [];
+  if (max <= 0 || list.length <= 1) {
+    return list.slice(0, max);
+  }
+  const clusters = Array.isArray(profile?.interestClusters) ? profile.interestClusters.length : 0;
+  if (clusters < 2 || max > DISCOVER_RECOMMEND_RAIL_LIMIT) {
+    return list.slice(0, max);
+  }
+
+  const selected = [];
+  const remaining = list.slice();
+  while (selected.length < max && remaining.length) {
+    let bestIndex = 0;
+    let bestValue = -Infinity;
+    for (let i = 0; i < remaining.length; i += 1) {
+      const item = remaining[i];
+      const id = String(getId(item) || '');
+      const media = getMedia(item);
+      const relevance = scoresById && id && Number.isFinite(scoresById[id])
+        ? scoresById[id]
+        : scoreCandidate(media, profile, { id });
+      let noveltyPenalty = 0;
+      selected.forEach((picked) => {
+        const overlap = distinctiveOverlap(mediaGenres(media), mediaGenres(getMedia(picked)));
+        if (overlap > noveltyPenalty) {
+          noveltyPenalty = overlap;
+        }
+      });
+      const value = lambda * relevance - (1 - lambda) * noveltyPenalty;
+      if (value > bestValue) {
+        bestValue = value;
+        bestIndex = i;
+      }
+    }
+    selected.push(remaining.splice(bestIndex, 1)[0]);
+  }
+  return selected;
+}
+
+/**
+ * Rank Discover candidates with preference profile.
+ * Excludes already tracked/consumed titles from NEW discovery (rail + See All).
+ * Deprioritizes any residual watchlisted items without removing scoring self-guards.
  */
 export function buildDiscoverRecommendations(candidates, {
   profile,
   mediaKind = 'movie',
   moviesState = {},
   showsState = {},
+  showRatings = {},
   resolveShow,
   limit = DISCOVER_RECOMMEND_RAIL_LIMIT,
   t = null,
   getId = (item) => item?.id,
   getTitle = (item) => item?.title || '',
   getMedia = (item) => item,
+  relatedNeighborIds = null,
 } = {}) {
   const kind = mediaKind === 'show' ? 'show' : 'movie';
+  const neighborIds = relatedNeighborIds
+    || (Array.isArray(candidates) ? candidates.relatedNeighborIds : null)
+    || null;
   const filtered = [];
   const seen = new Set();
   (Array.isArray(candidates) ? candidates : []).forEach((item) => {
@@ -171,10 +375,11 @@ export function buildDiscoverRecommendations(candidates, {
     if (!id || seen.has(id)) {
       return;
     }
-    if (kind === 'movie' && isMovieExcludedFromDiscover(id, moviesState)) {
+    const media = getMedia(item);
+    if (kind === 'movie' && isMovieExcludedFromDiscover(id, moviesState, media)) {
       return;
     }
-    if (kind === 'show' && isShowExcludedFromDiscover(id, showsState, resolveShow)) {
+    if (kind === 'show' && isShowExcludedFromDiscover(id, showsState, resolveShow, showRatings, media)) {
       return;
     }
     seen.add(id);
@@ -190,47 +395,56 @@ export function buildDiscoverRecommendations(candidates, {
     };
   }
 
-  const ranked = rankCandidates(filtered, {
+  const rankedDetailed = rankCandidatesDetailed(filtered, {
     profile,
     mode: WATCHLIST_SORT_FOR_YOU,
     getId,
     getTitle,
     getMedia,
+    relatedNeighborIds: neighborIds,
   });
 
   const watchlisted = [];
   const fresh = [];
-  ranked.forEach((item) => {
-    const id = getId(item);
+  rankedDetailed.forEach((row) => {
+    const id = row.id;
     const entry = kind === 'movie' ? moviesState?.[id] : showsState?.[id];
     const onList = kind === 'movie' ? isMovieWatchlisted(entry) : isShowWatchlisted(entry);
     if (onList) {
-      watchlisted.push(item);
+      watchlisted.push(row);
     } else {
-      fresh.push(item);
+      fresh.push(row);
     }
   });
   const orderedFull = [...fresh, ...watchlisted];
   const max = Number.isFinite(limit) ? Math.max(0, limit) : orderedFull.length;
+  // Rail and See All share the same score order (prefix consistency). Optional
+  // diversifyDiscoverRail exists for experiments but is not applied by default.
   const ordered = orderedFull.slice(0, max);
 
   return {
     ready: true,
     reason: null,
     total: orderedFull.length,
-    items: ordered.map((item) => {
-      const media = getMedia(item);
-      const id = getId(item);
+    items: ordered.map((row) => {
+      const item = row.item;
+      const media = row.media || getMedia(item);
+      const id = row.id;
       const descriptor = recommendationReasonDescriptor(media, profile);
+      const score = row.score;
+      const match = buildMatchScoreFromTotal(score, { profile, media });
       return {
         item,
         id,
         media,
-        score: scoreCandidate(media, profile, { id }),
+        score,
+        match,
+        matchPercent: match.available ? match.percent : null,
         reasonGenre: descriptor?.type === 'genre' ? descriptor.key : descriptor?.key || null,
         reasonDescriptor: descriptor,
         genreLine: typeof t === 'function' ? mediaGenreLine(t, media, { limit: 2 }) : null,
         reason: typeof t === 'function' ? formatRecommendationReason(t, media, profile) : null,
+        discoverSources: Array.isArray(item?.discoverSources) ? item.discoverSources : null,
       };
     }),
   };
