@@ -257,6 +257,14 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
+        {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+          <PrimaryButton
+            label={t('devRecTest.open')}
+            variant="secondary"
+            onPress={() => router.push('/dev/recommendation-test')}
+          />
+        ) : null}
+
         <View style={styles.creditsBlock}>
           <Text style={styles.kicker}>{t('profile.creditsKicker')}</Text>
           <Text style={styles.panelBody}>{t('profile.traktAttribution')}</Text>

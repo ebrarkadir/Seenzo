@@ -1,0 +1,67 @@
+{
+  "decision": "PASS",
+  "fix": "Reuse selectBoundedInterestSeeds for negatives (cap 6): interestKey soft seats + intra-cluster subgenre facets",
+  "repro": {
+    "profile": "20 Crime + 5 Sci-Fi negatives @2/10 (+1 fantasy positive anchor)",
+    "before": {
+      "crimeFirstIds": { "seats": "6c/0s", "scifiDelta": -0.0749 },
+      "scifiFirstIds": { "seats": "1c/5s", "scifiDelta": -0.2248 },
+      "deltaSpread": 0.1499
+    },
+    "after": {
+      "crimeFirstIds": { "seats": "4c/2s", "scifiDelta": -0.2248 },
+      "scifiFirstIds": { "seats": "4c/2s", "scifiDelta": -0.2248 },
+      "deltaSpread": 0
+    }
+  },
+  "ndcg": {
+    "note": "Unchanged vs post-P0-04 baseline; vs V4.8 labeled comparison.v48",
+    "movieAt5": { "baseline": 0.8246, "after": 0.8068, "delta": -0.0178 },
+    "movieAt10": { "baseline": 0.8884, "after": 0.8858, "delta": -0.0026 },
+    "tvAt5": { "baseline": 0.8831, "after": 0.8818, "delta": -0.0013 },
+    "tvAt10": { "baseline": 0.9361, "after": 0.9343, "delta": -0.0018 }
+  },
+  "worstScenarios": {
+    "movie": [
+      { "id": "cg-m-fantasy", "ndcg10": 0.718, "hardNeg": 0 },
+      { "id": "cg-m-romcom", "ndcg10": 0.7395, "hardNeg": 0 },
+      { "id": "cg-m-scifi-action", "ndcg10": 0.7858, "hardNeg": 2 }
+    ],
+    "tv": [
+      { "id": "cg-t-thriller", "ndcg10": 0.7135, "hardNeg": 4 },
+      { "id": "cg-t-crime-comedy", "ndcg10": 0.8058, "hardNeg": 3 },
+      { "id": "cg-t-dark-comedy", "ndcg10": 0.846, "hardNeg": 0 }
+    ]
+  },
+  "controls": {
+    "family": "0.9552 stable",
+    "epicFantasy": "1.0 stable",
+    "romance": "1.0 stable",
+    "positive20c5f": "5c/3f preserved"
+  },
+  "perfQualityGateMs": {
+    "1000": { "median": 14.034, "p95": 15.841, "limitMedian": 15 },
+    "2000": { "median": 27.597, "p95": 32.526, "limitMedian": 35 }
+  },
+  "perfCrossGenreMs": {
+    "1000": { "median": 16.41, "p95": 22.741 },
+    "2000": { "median": 27.136, "p95": 30.499 },
+    "note": "Cross-genre bench 1000 median > quality-gate 15ms goal; quality-gate harness itself stays under limit"
+  },
+  "tests": {
+    "check-p0-negative-seed-diversity-v49": "61/61",
+    "check-p0-weighted-seeds-v49": "28/28",
+    "check-p0-seed-subgenre-diversity-v49": "20/20",
+    "check-p0-seed-interest-v49": "31/31",
+    "check-p0-specificity-v49": "28/28",
+    "check-p0-inflation-v49": "38/38",
+    "check-cross-genre-v49": "PASS",
+    "check-quality-gate-v47": "17/17",
+    "check-evidence-v47": "35/35"
+  },
+  "changedFiles": [
+    "src/tracking/itemSimilarity.js",
+    "scripts/check-p0-negative-seed-diversity-v49.cjs",
+    "scripts/stress/p0-05-negative-seed-diversity-report.json"
+  ]
+}

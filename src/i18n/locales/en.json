@@ -745,6 +745,18 @@
     "loadError": "This account's lists could not be loaded. Nothing was cleared.",
     "loadRetry": "Try again"
   },
+  "devRecTest": {
+    "title": "Recommendation Test",
+    "open": "Recommendation Test (DEV)",
+    "kicker": "Development only",
+    "blurb": "In-memory taste profiles against live Trakt Discover retrieval and ranking. Does not change your ratings or watchlist.",
+    "run": "Run profile",
+    "unavailable": "Trakt is not configured",
+    "seeds": "Simulated seeds",
+    "unresolved": "Unresolved: {{titles}}",
+    "results": "Top {{count}} Discover recommendations",
+    "meta": "Pool {{pool}} · ranked {{ranked}} · genre pages {{slugs}} · engine {{engine}}"
+  },
   "trakt": {
     "title": "Trakt API test",
     "configured": "Client ID is configured. Requests use the public Trakt API.",
@@ -991,7 +1003,25 @@
     "becauseYouLike": "Because you like {{genre}}",
     "becauseYouEnjoyCombo": "Because you enjoy {{combo}}",
     "trendingNow": "Trending now",
-    "seeAll": "See All"
+    "seeAll": "See All",
+    "friendsRec": {
+      "title": "From Friends",
+      "modeMostLiked": "Most Liked",
+      "modeForYou": "For You",
+      "likedByCount_one": "{{count}} person you follow liked this",
+      "likedByCount_other": "{{count}} people you follow liked this",
+      "friendsAverage": "Friends avg {{average}}/10",
+      "emptyNoLikes": "No highly rated titles from people you follow yet. Follow friends who rate shows and movies.",
+      "emptyAllSeen": "You have already tracked every title your friends liked in this list.",
+      "emptyTitle": "No friend picks yet",
+      "forYouTitle": "Need more of your taste",
+      "forYouNeedTaste": "Rate a few more titles to rank your friends' likes for you. Try Most Liked meanwhile.",
+      "unavailable": "Friend recommendations are unavailable right now.",
+      "error": "Could not load friend recommendations. Pull away and open Discover again.",
+      "errorTitle": "Could not load",
+      "signInTitle": "Sign in for friend picks",
+      "signInBody": "Follow people and see titles they rated highly."
+    }
   },
   "upcoming": {
     "title": "Upcoming",

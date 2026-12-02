@@ -1,5 +1,5 @@
 import { formatGenreLabel, mediaGenreLine } from '../data/labels';
-import { distinctiveGenres } from './itemSimilarity';
+import { distinctiveGenres, mediaSubgenres } from './itemSimilarity';
 import { PREFERENCE_CONFIDENCE_HISTORY, PREFERENCE_CONFIDENCE_RATINGS, WATCHLIST_SORT_FOR_YOU, effectiveGenreAffinity, genrePairKey, mediaGenres, parseGenrePairKey, rankCandidatesDetailed, scoreCandidate } from './preferenceProfile';
 import { buildMatchScoreFromTotal } from './seenzoMatchScore';
 import { deriveShowStatus } from './status';
@@ -9,6 +9,11 @@ import { isMovieWatchlisted, isShowWatchlisted } from './watchlist';
 export const DISCOVER_RECOMMEND_RAIL_LIMIT = 8;
 /** MMR lambda for Discover rail diversification (relevance vs interest novelty). */
 export const DISCOVER_RAIL_DIVERSIFY_LAMBDA = 0.78;
+/** Keep the proven top five untouched; introduce only confirmed secondary tastes. */
+export const DISCOVER_DIVERSITY_PROTECTED_TOP = 5;
+export const DISCOVER_DIVERSITY_INTERVAL = 5;
+export const DISCOVER_DIVERSITY_MAX_SCORE_GAP = 0.12;
+export const DISCOVER_DIVERSITY_LOOKAHEAD = 14;
 /** Full See All list — all ranked candidates from the loaded pool. */
 export const DISCOVER_RECOMMEND_SEE_ALL_LIMIT = Number.POSITIVE_INFINITY;
 /** @deprecated Use DISCOVER_RECOMMEND_RAIL_LIMIT */
@@ -346,6 +351,70 @@ export function diversifyDiscoverRail(rankedItems, {
 }
 
 /**
+ * Conservative Discover-only reordering. Never changes any item's score or
+ * Watchlist For You order. The first five items are frozen. At most one item
+ * from the next 14 can move into each later five-item window, and only if:
+ * - the user has distinct positive interest clusters,
+ * - its total is within 0.12 AND its displayed fit index is identical,
+ * - it has real thematic metadata and a positively learned DISTINCTIVE genre,
+ * - that genre has not appeared among the preceding five recommendations.
+ * Missing/unclear evidence means no move; no random or genre-specific rules.
+ * Apply before slicing so rail and See All have the same prefix.
+ */
+export function diversifyDiscoverRanking(rankedRows, profile) {
+  const list = Array.isArray(rankedRows) ? rankedRows.slice() : [];
+  if (!profile?.ready || profile.confidence !== PREFERENCE_CONFIDENCE_RATINGS
+    || (profile.interestClusters || []).length < 2
+    || list.length <= DISCOVER_DIVERSITY_PROTECTED_TOP + 1) return list;
+  const positivelyLearned = new Set(Object.keys(profile.genreAffinity || {})
+    .filter((genre) => effectiveGenreAffinity(genre, profile) >= 0.15));
+  const tasteFamilies = new Set([...positivelyLearned]
+    .filter((genre) => distinctiveGenres([genre]).length));
+  if (tasteFamilies.size < 2) return list;
+
+  const signature = (row) => distinctiveGenres(mediaGenres(row?.media || row?.item))
+    .filter((genre) => tasteFamilies.has(genre));
+  for (let slot = DISCOVER_DIVERSITY_PROTECTED_TOP;
+    slot < list.length && slot < 25; slot += DISCOVER_DIVERSITY_INTERVAL) {
+    const reference = list[slot];
+    if (!Number.isFinite(reference?.score)) continue;
+    const displayed = buildMatchScoreFromTotal(reference.score, {
+      profile, media: reference.media || reference.item,
+    }).percent;
+    if (displayed == null) continue;
+    const recent = new Set(list.slice(Math.max(0, slot - DISCOVER_DIVERSITY_INTERVAL), slot)
+      .flatMap(signature));
+    let selectedIndex = -1;
+    let selectedNovelty = 0;
+    const end = Math.min(list.length, slot + DISCOVER_DIVERSITY_LOOKAHEAD);
+    for (let i = slot + 1; i < end; i += 1) {
+      const candidate = list[i];
+      if (!Number.isFinite(candidate?.score)
+        || reference.score - candidate.score > DISCOVER_DIVERSITY_MAX_SCORE_GAP) break;
+      const families = signature(candidate);
+      const newFamilies = families.filter((genre) => !recent.has(genre));
+      if (!newFamilies.length || !mediaSubgenres(candidate.media || candidate.item).length) continue;
+      // Do not put a lower visible fit index above a higher one.
+      const candidateDisplayed = buildMatchScoreFromTotal(candidate.score, {
+        profile, media: candidate.media || candidate.item,
+      }).percent;
+      if (candidateDisplayed !== displayed) continue;
+      // The item must also have positive ranking evidence, not just a coincidental tag.
+      if (!(candidate.breakdown?.preference > 0) || !(candidate.breakdown?.similarity > 0)) continue;
+      const novelty = newFamilies.length;
+      if (novelty > selectedNovelty) {
+        selectedIndex = i;
+        selectedNovelty = novelty;
+      }
+    }
+    if (selectedIndex >= 0) {
+      list.splice(slot, 0, list.splice(selectedIndex, 1)[0]);
+    }
+  }
+  return list;
+}
+
+/**
  * Rank Discover candidates with preference profile.
  * Excludes already tracked/consumed titles from NEW discovery (rail + See All).
  * Deprioritizes any residual watchlisted items without removing scoring self-guards.
@@ -416,16 +485,20 @@ export function buildDiscoverRecommendations(candidates, {
       fresh.push(row);
     }
   });
-  const orderedFull = [...fresh, ...watchlisted];
+  const orderedFull = [...diversifyDiscoverRanking(fresh, profile), ...watchlisted];
   const max = Number.isFinite(limit) ? Math.max(0, limit) : orderedFull.length;
-  // Rail and See All share the same score order (prefix consistency). Optional
-  // diversifyDiscoverRail exists for experiments but is not applied by default.
+  // Rail and See All use the same guarded diversified prefix. Watchlist is unchanged.
   const ordered = orderedFull.slice(0, max);
 
   return {
     ready: true,
     reason: null,
     total: orderedFull.length,
+    // Same neighbor set used in ranking — diagnostics must rescore with this
+    // or reuse row.breakdown; bare rescores omit related boost and look "out of order".
+    relatedNeighborIds: Array.isArray(neighborIds)
+      ? neighborIds.slice()
+      : (neighborIds instanceof Set ? [...neighborIds] : null),
     items: ordered.map((row) => {
       const item = row.item;
       const media = row.media || getMedia(item);
@@ -438,6 +511,7 @@ export function buildDiscoverRecommendations(candidates, {
         id,
         media,
         score,
+        breakdown: row.breakdown || null,
         match,
         matchPercent: match.available ? match.percent : null,
         reasonGenre: descriptor?.type === 'genre' ? descriptor.key : descriptor?.key || null,

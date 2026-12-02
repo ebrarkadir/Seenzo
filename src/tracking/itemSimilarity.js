@@ -534,7 +534,9 @@ export function interestKeyFromGenres(genres, subgenres = []) {
   if (!list.length) {
     return null;
   }
-  const distinct = distinctiveGenres(list);
+  // P0: sort so the same genre set always yields the same key regardless of
+  // catalog array order (e.g. crime|thriller vs crime|mystery from reordering).
+  const distinct = distinctiveGenres(list).slice().sort((left, right) => left.localeCompare(right));
   if (distinct.length >= 2) {
     const pair = genrePairKey(distinct[0], distinct[1]);
     if (pair) {
@@ -542,7 +544,10 @@ export function interestKeyFromGenres(genres, subgenres = []) {
     }
   }
   if (distinct.length === 1) {
-    const toneBroad = list.find((genre) => RELEVANCE_TONE_BROAD_GENRES.has(genre));
+    const toneBroad = list
+      .filter((genre) => RELEVANCE_TONE_BROAD_GENRES.has(genre))
+      .slice()
+      .sort((left, right) => left.localeCompare(right))[0];
     if (toneBroad) {
       const pair = genrePairKey(distinct[0], toneBroad);
       if (pair) {
@@ -553,11 +558,13 @@ export function interestKeyFromGenres(genres, subgenres = []) {
   }
   const thematicSubs = (Array.isArray(subgenres) ? subgenres : [])
     .map((value) => normalizeGenre(value))
-    .filter((key) => key && !RELEVANCE_INCIDENTAL_SUBGENRES.has(key));
+    .filter((key) => key && !RELEVANCE_INCIDENTAL_SUBGENRES.has(key))
+    .sort((left, right) => left.localeCompare(right));
   if (thematicSubs.length) {
     return `sub:${thematicSubs[0]}`;
   }
-  return `genre:${list[0]}`;
+  const sortedAll = [...new Set(list)].sort((left, right) => left.localeCompare(right));
+  return sortedAll.length ? `genre:${sortedAll[0]}` : null;
 }
 
 /**
@@ -595,7 +602,9 @@ export function buildInterestClusters(seedRows, { minRating = 7, limit = 4 } = {
       key: group.key,
       seedIds: group.seedIds.slice(),
       genres: [...group.genres].sort((a, b) => a.localeCompare(b)),
-      distinctive: distinctiveGenres([...group.genres]),
+      distinctive: distinctiveGenres([...group.genres])
+        .slice()
+        .sort((left, right) => left.localeCompare(right)),
       strength: group.strength,
       bestRating: group.bestRating,
     }))
@@ -693,33 +702,286 @@ function prepareSeedIndex(seed) {
 }
 
 /**
+ * Soften raw cluster strength for seat allocation (P0-04).
+ * alpha=0.5 avoids equal round-robin (4:4 on 20:5) and avoids hard 80/20.
+ */
+export const RELEVANCE_SEED_STRENGTH_ALPHA = 0.5;
+
+/** Missing thematic subgenres share one fallback facet (absence is not a penalty). */
+const SEED_SUBGENRE_NONE = '__none__';
+
+/**
+ * Stable thematic subgenre facet for intra-cluster diversity.
+ * Sorted join so tag order in metadata cannot change the facet.
+ */
+function seedSubgenreFacet(seed) {
+  const subs = (Array.isArray(seed?.subgenres) ? seed.subgenres : [])
+    .map((value) => normalizeGenre(value))
+    .filter((key) => key && !RELEVANCE_INCIDENTAL_SUBGENRES.has(key));
+  if (!subs.length) {
+    return SEED_SUBGENRE_NONE;
+  }
+  return [...new Set(subs)].sort((left, right) => left.localeCompare(right)).join('|');
+}
+
+/**
+ * Soft-weighted seat split across groups (interest keys or subgenre facets).
+ * Guarantees one seat per group when capacity allows, then largest-remainder
+ * on strength^alpha. Tie-breaks use group key — never member id.
+ */
+function allocateSoftGroupQuotas(groups, limit) {
+  const rows = (Array.isArray(groups) ? groups : []).map((group) => ({
+    ...group,
+    quota: 0,
+  }));
+  if (!rows.length || limit <= 0) {
+    return rows;
+  }
+  rows.sort((left, right) => {
+    if (right.bestWeight !== left.bestWeight) {
+      return right.bestWeight - left.bestWeight;
+    }
+    if (right.strength !== left.strength) {
+      return right.strength - left.strength;
+    }
+    return String(left.key).localeCompare(String(right.key));
+  });
+
+  let remaining = limit;
+  rows.forEach((row) => {
+    if (remaining <= 0 || !row.size) {
+      return;
+    }
+    row.quota = 1;
+    remaining -= 1;
+  });
+
+  if (remaining > 0) {
+    const active = rows.filter((row) => row.quota < row.size && row.soft > 0);
+    const softTotal = active.reduce((sum, row) => sum + row.soft, 0);
+    if (softTotal > 0 && active.length) {
+      const shares = active.map((row) => {
+        const room = row.size - row.quota;
+        const ideal = remaining * (row.soft / softTotal);
+        return { row, room, ideal, frac: ideal - Math.floor(ideal) };
+      });
+      shares.forEach((share) => {
+        const add = Math.min(share.room, Math.floor(share.ideal));
+        share.row.quota += add;
+        remaining -= add;
+        share.room -= add;
+      });
+      shares.sort((left, right) => {
+        if (right.frac !== left.frac) {
+          return right.frac - left.frac;
+        }
+        if (right.row.strength !== left.row.strength) {
+          return right.row.strength - left.row.strength;
+        }
+        return String(left.row.key).localeCompare(String(right.row.key));
+      });
+      shares.forEach((share) => {
+        if (remaining <= 0 || share.room <= 0) {
+          return;
+        }
+        share.row.quota += 1;
+        remaining -= 1;
+        share.room -= 1;
+      });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Within one interestKey, keep meaningful subgenre facets under the seat budget.
+ * Equal-weight mythology vs epic must not drop epic solely because of id order.
+ */
+function pickSeedsWithinInterest(members, quota) {
+  const list = Array.isArray(members) ? members : [];
+  const take = Math.min(Math.max(0, quota) || 0, list.length);
+  if (take <= 0) {
+    return [];
+  }
+  const byFacet = new Map();
+  list.forEach((seed) => {
+    const key = seedSubgenreFacet(seed);
+    if (!byFacet.has(key)) {
+      byFacet.set(key, []);
+    }
+    byFacet.get(key).push(seed);
+  });
+  // Single facet (or no thematic subs) → weight order only.
+  if (byFacet.size <= 1) {
+    return list.slice(0, take);
+  }
+  const facets = [...byFacet.entries()].map(([key, facetMembers]) => {
+    const strength = facetMembers.reduce((sum, seed) => sum + (Number(seed.weight) || 0), 0);
+    const bestWeight = Number(facetMembers[0]?.weight) || 0;
+    return {
+      key,
+      members: facetMembers,
+      size: facetMembers.length,
+      strength,
+      bestWeight,
+      soft: strength > 0 ? strength ** RELEVANCE_SEED_STRENGTH_ALPHA : 0,
+    };
+  });
+  const allocated = allocateSoftGroupQuotas(facets, take);
+  const picked = [];
+  const seen = new Set();
+  allocated.forEach((facet) => {
+    const n = Math.min(facet.quota, facet.members.length);
+    for (let i = 0; i < n; i += 1) {
+      const seed = facet.members[i];
+      if (!seed || seen.has(seed.id) || picked.length >= take) {
+        continue;
+      }
+      seen.add(seed.id);
+      picked.push(seed);
+    }
+  });
+  if (picked.length < take) {
+    list.forEach((seed) => {
+      if (picked.length >= take || seen.has(seed.id)) {
+        return;
+      }
+      seen.add(seed.id);
+      picked.push(seed);
+    });
+  }
+  return picked;
+}
+
+/**
+ * Bound prepared seeds while covering distinct interest keys (P0-01/04).
+ * Keeps RELEVANCE_MAX_* limits. Guarantees each positive interest at least one
+ * seat when possible, then allocates remaining seats by soft-weighted strength
+ * (rating weight × evidence mass). Within an interest, subgenre facets are
+ * diversified the same way so ID order alone cannot drop a unique facet.
+ */
+function selectBoundedInterestSeeds(preparedSeeds, limit) {
+  const eligible = (Array.isArray(preparedSeeds) ? preparedSeeds : [])
+    .filter((seed) => seed && seed.weight > 0 && seed.genres?.length);
+  if (!eligible.length || limit <= 0) {
+    return [];
+  }
+  const byWeight = eligible.slice().sort((left, right) => (
+    (Number(right.weight) || 0) - (Number(left.weight) || 0)
+    || seedSubgenreFacet(left).localeCompare(seedSubgenreFacet(right))
+    || String(left.id).localeCompare(String(right.id))
+  ));
+  const byKey = new Map();
+  byWeight.forEach((seed) => {
+    const key = seed.interestKey || `id:${seed.id}`;
+    if (!byKey.has(key)) {
+      byKey.set(key, []);
+    }
+    byKey.get(key).push(seed);
+  });
+  const clusters = [...byKey.entries()].map(([key, members]) => {
+    const strength = members.reduce((sum, seed) => sum + (Number(seed.weight) || 0), 0);
+    const bestWeight = Number(members[0]?.weight) || 0;
+    const soft = strength > 0
+      ? strength ** RELEVANCE_SEED_STRENGTH_ALPHA
+      : 0;
+    return {
+      key,
+      members,
+      size: members.length,
+      strength,
+      bestWeight,
+      soft,
+    };
+  });
+
+  const allocated = allocateSoftGroupQuotas(clusters, limit);
+  const picked = [];
+  const seen = new Set();
+  allocated.forEach((cluster) => {
+    const take = Math.min(cluster.quota, cluster.members.length);
+    pickSeedsWithinInterest(cluster.members, take).forEach((seed) => {
+      if (!seed || seen.has(seed.id) || picked.length >= limit) {
+        return;
+      }
+      seen.add(seed.id);
+      picked.push(seed);
+    });
+  });
+
+  // Unused capacity → global weight order (facet before id for equal weights).
+  if (picked.length < limit) {
+    byWeight.forEach((seed) => {
+      if (picked.length >= limit || seen.has(seed.id)) {
+        return;
+      }
+      seen.add(seed.id);
+      picked.push(seed);
+    });
+  }
+  return picked;
+}
+
+/**
  * Precompute Set indexes for bounded positive/negative seeds (once per profile).
+ * P0-01/04/05: positive and negative caps diversify across interestKey with
+ * strength-weighted seats, and within each interest across thematic subgenre
+ * facets — ID order alone must not drop a whole strong (dis)interest or a
+ * unique subgenre facet. Limits stay RELEVANCE_MAX_POSITIVE/NEGATIVE_SEEDS.
  */
 export function prepareSimilarityIndex(similaritySeeds) {
   const positiveRaw = Array.isArray(similaritySeeds?.positive) ? similaritySeeds.positive : [];
   const negativeRaw = Array.isArray(similaritySeeds?.negative) ? similaritySeeds.negative : [];
-  const positive = positiveRaw
-    .slice()
-    .sort((left, right) => (Number(right.weight) || 0) - (Number(left.weight) || 0)
-      || String(left.id).localeCompare(String(right.id)))
-    .slice(0, RELEVANCE_MAX_POSITIVE_SEEDS)
+  const positivePrepared = positiveRaw
     .map(prepareSeedIndex)
     .filter((seed) => seed.weight > 0 && seed.genres.length);
-  const negative = negativeRaw
-    .slice()
-    .sort((left, right) => (Number(right.weight) || 0) - (Number(left.weight) || 0)
-      || String(left.id).localeCompare(String(right.id)))
-    .slice(0, RELEVANCE_MAX_NEGATIVE_SEEDS)
+  const negativePrepared = negativeRaw
     .map(prepareSeedIndex)
     .filter((seed) => seed.weight > 0 && seed.genres.length);
+  const positive = selectBoundedInterestSeeds(positivePrepared, RELEVANCE_MAX_POSITIVE_SEEDS);
+  const negative = selectBoundedInterestSeeds(negativePrepared, RELEVANCE_MAX_NEGATIVE_SEEDS);
   return { positive, negative };
 }
 
+function countToneBroadHits(candidateGenreSet, seedGenreSet) {
+  let hits = 0;
+  candidateGenreSet.forEach((genre) => {
+    if (RELEVANCE_TONE_BROAD_GENRES.has(genre) && seedGenreSet.has(genre)) {
+      hits += 1;
+    }
+  });
+  return hits;
+}
+
 function genreSimilarityIndexed(candidateDistinctiveSet, candidateGenreSet, seed) {
+  const fullSim = jaccardSets(candidateGenreSet, seed.genreSet);
   if (candidateDistinctiveSet.size && seed.distinctiveSet.size) {
-    return jaccardSets(candidateDistinctiveSet, seed.distinctiveSet);
+    const distinctiveSim = jaccardSets(candidateDistinctiveSet, seed.distinctiveSet);
+    let strongHits = 0;
+    candidateDistinctiveSet.forEach((genre) => {
+      if (seed.distinctiveSet.has(genre) && !RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(genre)) {
+        strongHits += 1;
+      }
+    });
+    // Strong specialty overlap (crime/fantasy/scifi/…) keeps full distinctive Jaccard.
+    if (strongHits > 0) {
+      return distinctiveSim;
+    }
+    // Weak co-tag-only overlap (thriller/adventure/mystery/…): do not let that
+    // channel ignore shared tone-broad primaries (action/comedy). Otherwise every
+    // thriller-tagged title saturates similarity while pure action looks unrelated.
+    if (countToneBroadHits(candidateGenreSet, seed.genreSet) > 0) {
+      return Math.min(1, Math.max(distinctiveSim * 0.42, fullSim * 0.62));
+    }
+    return distinctiveSim * 0.55;
   }
-  return jaccardSets(candidateGenreSet, seed.genreSet) * 0.2;
+  // Candidate has no distinctive tags (pure action/comedy). Shared tone-broad
+  // genre is the signal — the legacy 0.2× full Jaccard buried primary-taste hits
+  // whenever seeds also carried weak co-tags like thriller.
+  if (countToneBroadHits(candidateGenreSet, seed.genreSet) > 0) {
+    return Math.min(1, Math.max(0.4, fullSim * 0.7));
+  }
+  return fullSim * 0.2;
 }
 
 function pairOverlapIndexed(candidatePairSet, seed) {
@@ -805,6 +1067,10 @@ export function scoreItemSimilarity(media, profile, {
     related: 0.16,
     negative: 0.34,
     cap: 0.45,
+    // Distinct positive subgenre coverage can break saturation ties without
+    // increasing the unrestricted genre/related channel.
+    containment: 0.20,
+    containmentSecond: 0.30,
     ...(weights || {}),
   };
   const index = profile?.similarityIndex || prepareSimilarityIndex(profile?.similaritySeeds);
@@ -853,6 +1119,8 @@ export function scoreItemSimilarity(media, profile, {
   let bestEvidenceFactor = 1;
   // Track best per interest key so multi-interest users are not dominated by one seed family.
   const bestByInterest = new Map();
+  let bestContainment = 0;
+  let secondContainment = 0;
 
   for (let i = 0; i < positive.length; i += 1) {
     const seed = positive[i];
@@ -864,6 +1132,27 @@ export function scoreItemSimilarity(media, profile, {
     const seedSubs = seed.subgenreSet || new Set();
     const bothHaveSub = subgenreSet.size > 0 && seedSubs.size > 0;
     const s = bothHaveSub ? jaccardSets(subgenreSet, seedSubs) : 0;
+    if (bothHaveSub) {
+      // Intersection count recovered from the already calculated Jaccard,
+      // avoiding a second Set traversal per seed.
+      const common = s > 0
+        ? Math.round((s * (subgenreSet.size + seedSubs.size)) / (1 + s))
+        : 0;
+      // A single shared tag is insufficient; reward coverage of multiple
+      // distinct traits in the same positively rated seed (all genres).
+      if (common >= 2 && g >= 0.25) {
+        const precision = common / subgenreSet.size;
+        const recall = common / seedSubs.size;
+        const f2 = (5.0 * precision * recall) / (4.0 * precision + recall);
+        const evidence = f2 * seed.weight;
+        if (evidence > bestContainment) {
+          secondContainment = bestContainment;
+          bestContainment = evidence;
+        } else if (evidence > secondContainment) {
+          secondContainment = evidence;
+        }
+      }
+    }
     // Overview only when genre/pair evidence is partial — avoid double-counting strong genre hits.
     let o = 0;
     if (cfg.overview > 0 && tokenSet.size && seed.overviewTokenSet.size && g < 0.85) {
@@ -942,7 +1231,19 @@ export function scoreItemSimilarity(media, profile, {
   const relatedContribution = related * cfg.related;
   const negativeContribution = bestNegative * cfg.negative;
   const raw = bestPositive + relatedContribution - negativeContribution;
-  const delta = Math.max(-cfg.cap, Math.min(cfg.cap, raw));
+  const bounded = Math.max(-cfg.cap, Math.min(cfg.cap, raw));
+  const corroboration = bestContainment
+    + cfg.containmentSecond * secondContainment;
+  // Preserve strong, multi-tag seed alignment the hard cap would erase.
+  // Weak / unsaturated evidence receives half weight; missing tags get zero.
+  const relevant = profile?.primaryRelevantGenres;
+  const genreRelevant = !Array.isArray(relevant) || !relevant.length
+    || relevant.some((genre) => genreSet.has(genre));
+  const coverageResidual = genreRelevant
+    ? cfg.containment * corroboration * (raw > cfg.cap ? 1 : 0.5)
+      * (negativeContribution > 0 ? 0 : 1)
+    : 0;
+  const delta = bounded + coverageResidual;
 
   return {
     delta,
@@ -951,6 +1252,7 @@ export function scoreItemSimilarity(media, profile, {
     cap: cfg.cap,
     bestPositive,
     bestNegative,
+    coverageResidual,
     related,
     relatedContribution,
     negativeContribution,

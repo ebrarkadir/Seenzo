@@ -1,0 +1,79 @@
+{
+  "version": "4.9",
+  "fix": "P0-04",
+  "decision": "PASS",
+  "algorithm": {
+    "name": "strength-weighted interest seed seats",
+    "maxPositiveSeeds": 8,
+    "alpha": 0.5,
+    "passes": [
+      "guarantee 1 seat per positive interestKey when capacity allows",
+      "soft-weighted largest-remainder on strength^alpha (rating weight × evidence mass)",
+      "fill remaining by global weight then stable id"
+    ]
+  },
+  "beforeAfter": {
+    "note": "Before = P0-01 equal round-robin; After = P0-04 weighted seats",
+    "scenarios": [
+      {
+        "name": "20 Crime + 5 Fantasy (all 10/10)",
+        "beforeSeats": "4c/4f",
+        "afterSeats": "5c/3f",
+        "fantSim": 0.45,
+        "crimeSim": 0.45,
+        "top5": ["movie-lotr", "movie-howto", "movie-coco"]
+      },
+      {
+        "name": "5 Crime + 20 Fantasy (all 10/10)",
+        "beforeSeats": "4c/4f",
+        "afterSeats": "3c/5f",
+        "fantSim": 0.45,
+        "crimeSim": 0.45,
+        "top5": ["movie-lotr", "movie-howto", "movie-coco"]
+      },
+      {
+        "name": "20 Crime (10/10) + 5 Fantasy (7/10)",
+        "beforeSeats": "4c/4f",
+        "afterSeats": "6c/2f",
+        "fantSim": 0.24,
+        "crimeSim": 0.45,
+        "top5": ["movie-johnwick", "movie-nc", "movie-pr"],
+        "note": "rating 6 never enters positive seeds (floor >= 7); weak-positive uses 7"
+      },
+      {
+        "name": "20 Crime (7/10) + 5 Fantasy (10/10)",
+        "beforeSeats": "4c/4f",
+        "afterSeats": "4c/4f",
+        "fantSim": 0.45,
+        "crimeSim": 0.333,
+        "top5": ["movie-lotr", "movie-howto", "movie-coco"]
+      }
+    ]
+  },
+  "ndcg": {
+    "movieAt5": { "baseline": 0.8246, "afterP004": 0.8068, "delta": -0.0178 },
+    "movieAt10": { "baseline": 0.8884, "afterP004": 0.8858, "delta": -0.0026 },
+    "tvAt5": { "baseline": 0.8831, "afterP004": 0.8818, "delta": -0.0013 },
+    "tvAt10": { "baseline": 0.9361, "afterP004": 0.9343, "delta": -0.0018 }
+  },
+  "perfMs": {
+    "200": { "median": 3.527, "p95": 4.44 },
+    "1000": { "median": 15.368, "p95": 20.327 },
+    "2000": { "median": 27.375, "p95": 30.25 }
+  },
+  "regressions": [],
+  "tests": {
+    "check-p0-weighted-seeds-v49": "28/28",
+    "check-p0-seed-interest-v49": "31/31",
+    "check-p0-specificity-v49": "28/28",
+    "check-p0-inflation-v49": "38/38",
+    "check-cross-genre-v49": "PASS",
+    "check-evidence-v47": "35/35",
+    "check-quality-gate-v47": "17/17"
+  },
+  "changedFiles": [
+    "src/tracking/itemSimilarity.js",
+    "scripts/check-p0-weighted-seeds-v49.cjs",
+    "scripts/stress/p0-weighted-seeds-v49-report.json"
+  ]
+}

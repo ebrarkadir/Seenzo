@@ -267,9 +267,16 @@ export default function DiscoverRecommendationsScreen() {
         keyExtractor={(row) => row.id}
         contentBottom={spacing.xl}
         ListHeaderComponent={
-          loading || error || profile.confidence === PREFERENCE_CONFIDENCE_HISTORY ? (
+          loading || error || profile.ready ? (
             <View style={styles.headerBlock}>
               {loading ? <ActivityIndicator color={colors.primary} /> : null}
+              {!loading && profile.ready ? (
+                <Text style={styles.historyNote}>
+                  {t('match.indexExplanation', {
+                    defaultValue: 'Fit is a 0–100 taste index, not a chance you will like a title.',
+                  })}
+                </Text>
+              ) : null}
               {!loading && profile.confidence === PREFERENCE_CONFIDENCE_HISTORY ? (
                 <Text style={styles.historyNote}>{t('discover.basedOnWatchingHistory')}</Text>
               ) : null}

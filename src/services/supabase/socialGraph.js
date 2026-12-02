@@ -11,6 +11,7 @@ import {
   normalizeNotificationRow,
   normalizeRelationship,
 } from './socialRules';
+import { invalidateFriendsRecommendationsCache } from './friendsRecommendations';
 
 function markCoded(code, cause) {
   const error = new Error(code);
@@ -79,11 +80,15 @@ export async function requestOrFollow(targetUserId) {
   });
   if (error) throw mapRpcError(error, 'follow_failed');
   const row = Array.isArray(data) ? data[0] : data;
-  return {
+  const result = {
     action: row?.action || null,
     requestId: row?.request_id || row?.requestId || null,
     isFollowing: Boolean(row?.is_following ?? row?.isFollowing),
   };
+  if (result.isFollowing || result.action === 'followed' || result.action === 'requested') {
+    invalidateFriendsRecommendationsCache();
+  }
+  return result;
 }
 
 export async function cancelFollowRequest(targetUserId) {
@@ -107,6 +112,7 @@ export async function acceptFollowRequest(requestId) {
   if (error) throw mapRpcError(error, 'accept_failed');
   // false = request cancelled due to block (persisted; no exception from RPC)
   if (data !== true) throw markCoded('blocked');
+  invalidateFriendsRecommendationsCache();
   return true;
 }
 

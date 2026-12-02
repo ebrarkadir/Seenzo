@@ -47,7 +47,8 @@
         {
           "photosPermission": "Allow Seenzo to access your photos to set a profile avatar and banner."
         }
-      ]
+      ],
+      "expo-splash-screen"
     ]
   }
 }

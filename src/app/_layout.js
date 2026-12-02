@@ -174,9 +174,13 @@ function RootStack() {
       <Stack.Screen name="profile" options={{ headerShown: false }} />
       <Stack.Screen name="upcoming" options={{ title: t('upcoming.title') }} />
       <Stack.Screen name="discover/recommendations" options={{ title: t('discover.recommendedMovies') }} />
+      <Stack.Screen name="discover/friends-recommendations" options={{ title: t('discover.friendsRec.title') }} />
       <Stack.Screen name="archive/shows" options={{ title: t('archive.showsTitle') }} />
       <Stack.Screen name="archive/movies" options={{ title: t('archive.moviesTitle') }} />
       <Stack.Screen name="trakt-test" options={{ title: t('trakt.title') }} />
+      {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+        <Stack.Screen name="dev/recommendation-test" options={{ title: t('devRecTest.title') }} />
+      ) : null}
       <Stack.Screen name="show/[id]" options={{ title: '' }} />
       <Stack.Screen name="movie/[id]" options={{ title: '' }} />
       <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />

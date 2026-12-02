@@ -23,6 +23,7 @@ import {
   requestOrFollow,
   searchDiscoverableProfiles,
 } from './socialGraph';
+import { invalidateFriendsRecommendationsCache } from './friendsRecommendations';
 
 const PROFILE_PUBLIC_COLUMNS = 'user_id, display_name, username, bio, avatar_path, banner_path, is_public, updated_at';
 
@@ -283,6 +284,9 @@ export async function followUser(targetUserId) {
 
   try {
     const result = await requestOrFollow(targetUserId);
+    if (result?.isFollowing || result?.action === 'followed' || result?.action === 'requested') {
+      invalidateFriendsRecommendationsCache();
+    }
     return result;
   } catch (error) {
     if (error?.code !== 'social_v2_unavailable') {
@@ -310,6 +314,7 @@ export async function followUser(targetUserId) {
     }
     throw markCoded('follow_failed', error);
   }
+  invalidateFriendsRecommendationsCache();
   return { action: 'followed', requestId: null, isFollowing: true };
 }
 
@@ -330,6 +335,7 @@ export async function unfollowUser(targetUserId) {
   if (error) {
     throw markCoded('unfollow_failed', error);
   }
+  invalidateFriendsRecommendationsCache();
   return true;
 }
 

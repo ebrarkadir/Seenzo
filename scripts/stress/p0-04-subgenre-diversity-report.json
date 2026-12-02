@@ -1,0 +1,37 @@
+{
+  "decision": "PASS",
+  "fix": "Intra-interest soft-weighted subgenre-facet seats under the 8-seed cap",
+  "repro": {
+    "before": { "zzEpicTotal": 1.7704, "aaEpicTotal": 2.0110, "delta": 0.2406, "zzHasEpic": false },
+    "after": { "zzEpicTotal": 2.0110, "aaEpicTotal": 2.0110, "delta": 0, "zzHasEpic": true, "seats": "7 mythology + 1 epic" }
+  },
+  "controls": {
+    "crime20_fantasy5": "5c/3f",
+    "fantasy_historical": "stable (cross-genre PASS)"
+  },
+  "ndcg": {
+    "movieAt5": { "baseline": 0.8246, "after": 0.8068, "delta": -0.0178 },
+    "movieAt10": { "baseline": 0.8884, "after": 0.8858, "delta": -0.0026 },
+    "tvAt5": { "baseline": 0.8831, "after": 0.8818, "delta": -0.0013 },
+    "tvAt10": { "baseline": 0.9361, "after": 0.9343, "delta": -0.0018 }
+  },
+  "movieAt5Note": "Drop vs V4.8 baseline is unchanged by this correction (still 0.8068 vs prior P0-04). Largest contributors: cg-m-romcom and cg-m-fantasy. Gate remains PASS.",
+  "perfQualityGateMs": {
+    "1000": { "median": 13.595, "p95": 15.827, "limitMedian": 15 },
+    "2000": { "median": 26.757, "p95": 29.034, "limitMedian": 35 }
+  },
+  "tests": {
+    "check-p0-seed-subgenre-diversity-v49": "20/20",
+    "check-p0-weighted-seeds-v49": "28/28",
+    "check-p0-seed-interest-v49": "31/31",
+    "check-p0-specificity-v49": "28/28",
+    "check-p0-inflation-v49": "38/38",
+    "check-cross-genre-v49": "PASS",
+    "check-quality-gate-v47": "17/17"
+  },
+  "changedFiles": [
+    "src/tracking/itemSimilarity.js",
+    "scripts/check-p0-seed-subgenre-diversity-v49.cjs",
+    "scripts/stress/p0-04-subgenre-diversity-report.json"
+  ]
+}

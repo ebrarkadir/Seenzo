@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import DiscoverFriendsRecommendRail from '../../components/discover/DiscoverFriendsRecommendRail';
 import DiscoverRecommendRail, {
   DiscoverBrowseHeading,
   DiscoverSectionDivider,
@@ -23,6 +24,9 @@ import {
   useMediaRevision,
 } from '../../data/mediaLibrary';
 import { beginDiscoverLoad } from '../../diagnostics/discoverLoad';
+import useFriendsRecommendations, {
+  FRIENDS_REC_MODE_MOST_LIKED,
+} from '../../hooks/useFriendsRecommendations';
 import { useProfile } from '../../profile/ProfileContext';
 import {
   recommendationMoviePool,
@@ -76,6 +80,7 @@ export default function DiscoverScreen() {
   const [showPoolLoading, setShowPoolLoading] = useState(routeType !== 'movie');
   const [moviePoolError, setMoviePoolError] = useState(null);
   const [showPoolError, setShowPoolError] = useState(null);
+  const [friendsMode, setFriendsMode] = useState(FRIENDS_REC_MODE_MOST_LIKED);
   const requestId = useRef(0);
   const timer = useRef(null);
   const recommendRunId = useRef(0);
@@ -90,6 +95,25 @@ export default function DiscoverScreen() {
   const { favorites } = useProfile();
   const searching = debounced.length >= 2;
   const isMovieFilter = filter === 'movie';
+  const friendsMediaKind = isMovieFilter ? 'movie' : 'show';
+  const friendsRec = useFriendsRecommendations({
+    mediaKind: friendsMediaKind,
+    mode: friendsMode,
+    surface: 'rail',
+    enabled: !searching,
+  });
+
+  useFocusEffect(
+    useCallback(() => {
+      if (searching || !friendsRec.signedIn) {
+        return undefined;
+      }
+      friendsRec.refresh({ force: false });
+      return undefined;
+      // refresh identity is stable enough via hook; avoid thrashing on every render.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [friendsRec.signedIn, searching])
+  );
 
   const mediaRevision = useMediaRevision();
   const favoriteMovieIds = useMemo(
@@ -379,6 +403,16 @@ export default function DiscoverScreen() {
     });
   };
 
+  const openFriendsSeeAll = () => {
+    router.push({
+      pathname: '/discover/friends-recommendations',
+      params: {
+        type: isMovieFilter ? 'movie' : 'show',
+        mode: friendsMode,
+      },
+    });
+  };
+
   const poolLoading = isMovieFilter ? moviePoolLoading : showPoolLoading;
   const poolError = isMovieFilter ? moviePoolError : showPoolError;
   const activeProfile = isMovieFilter ? movieProfile : showProfile;
@@ -489,6 +523,46 @@ export default function DiscoverScreen() {
                 seconds: poolError.retryAfter ?? '',
               })}
             </Text>
+          ) : null}
+          {friendsRec.signedIn ? (
+            <DiscoverFriendsRecommendRail
+              mode={friendsMode}
+              onModeChange={setFriendsMode}
+              loading={friendsRec.loading}
+              profile={friendsRec.profile}
+              items={friendsRec.items}
+              candidateCount={friendsRec.candidateCount}
+              error={friendsRec.error}
+              signedIn={friendsRec.signedIn}
+              showSeeAll={
+                !friendsRec.loading
+                && friendsRec.candidateCount > 0
+                && (
+                  friendsMode === FRIENDS_REC_MODE_MOST_LIKED
+                  || friendsRec.profile?.ready
+                )
+                && friendsRec.items.length > 0
+              }
+              onSeeAll={openFriendsSeeAll}
+              getWatchState={(row) => {
+                if (isMovieFilter) {
+                  const entry = trackedMovies[row.id];
+                  return {
+                    tracked: Boolean(entry?.saved),
+                    watchlisted: isMovieWatchlisted(entry),
+                    bookmark: movieBookmarkVisible(entry),
+                  };
+                }
+                const entry = trackedShows[row.id];
+                return {
+                  tracked: Boolean(entry),
+                  watchlisted: isShowWatchlisted(entry),
+                  bookmark: showBookmarkVisible(entry),
+                };
+              }}
+              onOpen={openRecommended}
+              onBookmark={bookmarkRecommended}
+            />
           ) : null}
           <DiscoverSectionDivider />
           <DiscoverBrowseHeading label={t('discover.trendingNow')} />

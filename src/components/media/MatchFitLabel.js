@@ -6,7 +6,8 @@ import { colors, radii, typography } from '../../theme';
 
 /**
  * Seenzo Match Score label. Hides when unavailable (cold-start / no genres).
- * Not a Trakt rating. Not a like-probability.
+ * Not a Trakt rating. Not a like-probability. Render a 0–100 index,
+ * never a percentage (which suggests a calibrated probability).
  *
  * variants:
  * - capsule: poster overlay (top-left premium pill)
@@ -29,8 +30,16 @@ export default function MatchFitLabel({
   if (!Number.isFinite(value)) {
     return null;
   }
-  const a11y = t('match.badgeA11y', { percent: value });
-  const label = t('match.badge', { percent: value });
+  // New keys have English fallbacks until the app's locale catalog is updated.
+  // No existing numeric scoring or ranking logic is changed here.
+  const a11y = t('match.indexBadgeA11y', {
+    score: value,
+    defaultValue: 'Personal fit index: {{score}} out of 100. Not a probability.',
+  });
+  // Compact poster overlays keep room for the bookmark and artwork.
+  const label = variant === 'capsule'
+    ? t('match.indexBadgeCompact', { score: value, defaultValue: '{{score}}/100' })
+    : t('match.indexBadge', { score: value, defaultValue: '{{score}}/100 Fit' });
 
   if (variant === 'capsule' || variant === 'inline') {
     return (

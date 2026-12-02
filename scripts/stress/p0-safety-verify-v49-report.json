@@ -1,0 +1,655 @@
+{
+  "generatedAt": "2026-12-01T16:53:16.943Z",
+  "engine": 4.9,
+  "monoScale": {
+    "baseline": {
+      "3": {
+        "total": 1.5396,
+        "pref": 1.1301,
+        "sim": 0.4095,
+        "percent": 88,
+        "fantSpec": 0.5263,
+        "dramaSpec": 0.5263
+      },
+      "5": {
+        "total": 1.5526,
+        "pref": 1.1431,
+        "sim": 0.4095,
+        "percent": 89,
+        "fantSpec": 0.3571,
+        "dramaSpec": 0.3571
+      },
+      "10": {
+        "total": 1.5355,
+        "pref": 1.126,
+        "sim": 0.4095,
+        "percent": 88,
+        "fantSpec": 0.198,
+        "dramaSpec": 0.198
+      },
+      "30": {
+        "total": 1.4967,
+        "pref": 1.0872,
+        "sim": 0.4095,
+        "percent": 87,
+        "fantSpec": 0.0712,
+        "dramaSpec": 0.0712
+      },
+      "100": {
+        "total": 1.4742,
+        "pref": 1.0647,
+        "sim": 0.4095,
+        "percent": 87,
+        "fantSpec": 0.022,
+        "dramaSpec": 0.022
+      }
+    },
+    "current": {
+      "3": {
+        "total": 1.7893,
+        "pref": 1.3798,
+        "sim": 0.4095,
+        "percent": 93,
+        "fantSpec": 1,
+        "dramaSpec": 1
+      },
+      "5": {
+        "total": 1.9223,
+        "pref": 1.5128,
+        "sim": 0.4095,
+        "percent": 94,
+        "fantSpec": 1,
+        "dramaSpec": 1
+      },
+      "10": {
+        "total": 2.0368,
+        "pref": 1.6273,
+        "sim": 0.4095,
+        "percent": 95,
+        "fantSpec": 1,
+        "dramaSpec": 1
+      },
+      "30": {
+        "total": 2.1208,
+        "pref": 1.7113,
+        "sim": 0.4095,
+        "percent": 96,
+        "fantSpec": 1,
+        "dramaSpec": 1
+      },
+      "100": {
+        "total": 2.1516,
+        "pref": 1.7421,
+        "sim": 0.4095,
+        "percent": 96,
+        "fantSpec": 1,
+        "dramaSpec": 1
+      }
+    }
+  },
+  "distributions": {
+    "mono30Current": {
+      "n": 51,
+      "mean": 61.8,
+      "p50": 60,
+      "p90": 76,
+      "p95": 88,
+      "max": 94,
+      "share97": 0,
+      "hist": {
+        "1-49": 13,
+        "50-79": 34,
+        "80-89": 2,
+        "90-96": 2,
+        "97-99": 0,
+        "null": 0
+      }
+    },
+    "mono30Baseline": {
+      "n": 51,
+      "mean": 49.1,
+      "p50": 48,
+      "p90": 52,
+      "p95": 78,
+      "max": 80,
+      "share97": 0,
+      "hist": {
+        "1-49": 40,
+        "50-79": 10,
+        "80-89": 1,
+        "90-96": 0,
+        "97-99": 0,
+        "null": 0
+      }
+    },
+    "mixedCurrent": {
+      "n": 51,
+      "mean": 59.2,
+      "p50": 61,
+      "p90": 74,
+      "p95": 84,
+      "max": 86,
+      "share97": 0,
+      "hist": {
+        "1-49": 10,
+        "50-79": 37,
+        "80-89": 4,
+        "90-96": 0,
+        "97-99": 0,
+        "null": 0
+      }
+    },
+    "mixedBaseline": {
+      "n": 51,
+      "mean": 49.67,
+      "p50": 49,
+      "p90": 56,
+      "p95": 66,
+      "max": 71,
+      "share97": 0,
+      "hist": {
+        "1-49": 27,
+        "50-79": 24,
+        "80-89": 0,
+        "90-96": 0,
+        "97-99": 0,
+        "null": 0
+      }
+    }
+  },
+  "monoVsMixedTop10": {
+    "monoFantasyShare": {
+      "hit": 5,
+      "k": 10,
+      "share": 0.5,
+      "topIds": [
+        "movie-howto",
+        "movie-coco",
+        "movie-lotr",
+        "movie-anime-hold",
+        "movie-encanto",
+        "movie-interstellar",
+        "movie-raiders",
+        "movie-dune",
+        "movie-up",
+        "movie-madmax"
+      ]
+    },
+    "mixedFantasyShare": {
+      "hit": 3,
+      "k": 10,
+      "share": 0.3,
+      "topIds": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-coco",
+        "movie-johnwick",
+        "movie-gravity",
+        "movie-zodiac",
+        "movie-br",
+        "movie-district9",
+        "movie-pr",
+        "movie-silence"
+      ]
+    },
+    "mixedCrimeShare": {
+      "hit": 3,
+      "k": 10,
+      "share": 0.3,
+      "topIds": [
+        "movie-lotr",
+        "movie-howto",
+        "movie-coco",
+        "movie-johnwick",
+        "movie-gravity",
+        "movie-zodiac",
+        "movie-br",
+        "movie-district9",
+        "movie-pr",
+        "movie-silence"
+      ]
+    }
+  },
+  "seedBalance": {
+    "baselineCrimeFirst": {
+      "counts": {
+        "pair:crime|thriller": 8
+      },
+      "fantSim": 0,
+      "n": 8
+    },
+    "baselineFantasyFirst": {
+      "counts": {
+        "pair:adventure|fantasy": 5,
+        "pair:crime|thriller": 3
+      },
+      "fantSim": 0.45,
+      "n": 8
+    },
+    "currentCrimeFirst": {
+      "counts": {
+        "pair:crime|thriller": 5,
+        "pair:adventure|fantasy": 3
+      },
+      "fantSim": 0.45,
+      "n": 8
+    },
+    "currentFantasyFirst": {
+      "counts": {
+        "pair:crime|thriller": 5,
+        "pair:adventure|fantasy": 3
+      },
+      "fantSim": 0.45,
+      "n": 8
+    },
+    "currentMajorityShare": 0.625,
+    "currentMinorityShare": 0.375,
+    "baselineFantSimDelta": 0.45,
+    "currentFantSimDelta": 0
+  },
+  "negatives": {
+    "currentRom": {
+      "total": -0.6816,
+      "pref": -0.4973,
+      "sim": -0.1843,
+      "percent": 24,
+      "fantSpec": 1,
+      "dramaSpec": 1
+    },
+    "baselineRom": {
+      "total": -0.3959,
+      "pref": -0.2116,
+      "sim": -0.1843,
+      "percent": 31,
+      "fantSpec": 0.241,
+      "dramaSpec": 0.241
+    },
+    "currentFantasy": {
+      "total": 2.0069,
+      "pref": 1.5974,
+      "sim": 0.4095,
+      "percent": 95,
+      "fantSpec": 1,
+      "dramaSpec": 1
+    },
+    "baselineFantasy": {
+      "total": 1.5433,
+      "pref": 1.1338,
+      "sim": 0.4095,
+      "percent": 88,
+      "fantSpec": 0.241,
+      "dramaSpec": 0.241
+    },
+    "lowReadyCurrent": false,
+    "lowReadyBaseline": false
+  },
+  "packMeans": {
+    "movieBaseline": 0.8938,
+    "movieCurrent": 0.8928,
+    "tvBaseline": 0.917,
+    "tvCurrent": 0.9288
+  },
+  "focusCompare": [
+    {
+      "id": "cg-m-psych-scifi",
+      "baseline": {
+        "id": "cg-m-psych-scifi",
+        "ndcg10": 0.8797,
+        "hardNeg": 2,
+        "top5": [
+          "movie-moon",
+          "movie-district9",
+          "movie-contact",
+          "movie-pr",
+          "movie-her"
+        ]
+      },
+      "current": {
+        "id": "cg-m-psych-scifi",
+        "ndcg10": 0.8797,
+        "hardNeg": 2,
+        "top5": [
+          "movie-moon",
+          "movie-district9",
+          "movie-contact",
+          "movie-pr",
+          "movie-her"
+        ]
+      }
+    },
+    {
+      "id": "cg-t-family",
+      "baseline": {
+        "id": "cg-t-family",
+        "ndcg10": 0.9552,
+        "hardNeg": 0,
+        "top5": [
+          "show-avatar",
+          "show-bluey",
+          "show-witcher",
+          "show-got",
+          "show-merlin"
+        ]
+      },
+      "current": {
+        "id": "cg-t-family",
+        "ndcg10": 0.9552,
+        "hardNeg": 0,
+        "top5": [
+          "show-avatar",
+          "show-bluey",
+          "show-witcher",
+          "show-got",
+          "show-merlin"
+        ]
+      }
+    },
+    {
+      "id": "cg-t-serialized-crime",
+      "baseline": {
+        "id": "cg-t-serialized-crime",
+        "ndcg10": 0.9864,
+        "hardNeg": 0,
+        "top5": [
+          "show-narcos",
+          "show-wire",
+          "show-true",
+          "show-sopranos",
+          "show-mindhunter"
+        ]
+      },
+      "current": {
+        "id": "cg-t-serialized-crime",
+        "ndcg10": 0.9864,
+        "hardNeg": 0,
+        "top5": [
+          "show-narcos",
+          "show-wire",
+          "show-true",
+          "show-sopranos",
+          "show-mindhunter"
+        ]
+      }
+    },
+    {
+      "id": "cg-m-crime-comedy",
+      "baseline": {
+        "id": "cg-m-crime-comedy",
+        "ndcg10": 0.7889,
+        "hardNeg": 4,
+        "top5": [
+          "movie-parasite",
+          "movie-pr",
+          "movie-silence",
+          "movie-zodiac",
+          "movie-johnwick"
+        ]
+      },
+      "current": {
+        "id": "cg-m-crime-comedy",
+        "ndcg10": 0.7927,
+        "hardNeg": 4,
+        "top5": [
+          "movie-parasite",
+          "movie-silence",
+          "movie-pr",
+          "movie-zodiac",
+          "movie-superbad"
+        ]
+      }
+    },
+    {
+      "id": "cg-t-epic-fantasy",
+      "baseline": {
+        "id": "cg-t-epic-fantasy",
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-witcher",
+          "show-merlin",
+          "show-wot",
+          "show-stranger",
+          "show-crown"
+        ]
+      },
+      "current": {
+        "id": "cg-t-epic-fantasy",
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top5": [
+          "show-witcher",
+          "show-merlin",
+          "show-wot",
+          "show-stranger",
+          "show-crown"
+        ]
+      }
+    },
+    {
+      "id": "cg-t-romance",
+      "baseline": {
+        "id": "cg-t-romance",
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-regency",
+          "ev-romance-hold",
+          "show-wire",
+          "show-got",
+          "show-merlin"
+        ]
+      },
+      "current": {
+        "id": "cg-t-romance",
+        "ndcg10": 1,
+        "hardNeg": 0,
+        "top5": [
+          "ev-regency",
+          "ev-romance-hold",
+          "show-wire",
+          "show-got",
+          "show-merlin"
+        ]
+      }
+    },
+    {
+      "id": "cg-m-scifi-action",
+      "baseline": {
+        "id": "cg-m-scifi-action",
+        "ndcg10": 0.7901,
+        "hardNeg": 2,
+        "top5": [
+          "movie-district9",
+          "movie-dune",
+          "movie-interstellar",
+          "movie-arrival",
+          "movie-br"
+        ]
+      },
+      "current": {
+        "id": "cg-m-scifi-action",
+        "ndcg10": 0.7858,
+        "hardNeg": 2,
+        "top5": [
+          "movie-district9",
+          "movie-dune",
+          "movie-interstellar",
+          "movie-arrival",
+          "movie-br"
+        ]
+      }
+    }
+  ],
+  "liveTrakt": {
+    "ok": true,
+    "poolSize": 38,
+    "scored": 38,
+    "missingGenreCount": 0,
+    "missingSubCount": 0,
+    "top5Current": [
+      {
+        "title": "Avatar: Fire and Ash",
+        "percent": 94,
+        "total": 1.8618,
+        "genres": [
+          "adventure",
+          "science-fiction",
+          "fantasy"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "Avatar Aang: The Last Airbender",
+        "percent": 94,
+        "total": 1.8374,
+        "genres": [
+          "animation",
+          "adventure",
+          "fantasy",
+          "action"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "The Odyssey",
+        "percent": 94,
+        "total": 1.8155,
+        "genres": [
+          "adventure",
+          "fantasy",
+          "action"
+        ],
+        "source": "trending"
+      },
+      {
+        "title": "The Super Mario Galaxy Movie",
+        "percent": 91,
+        "total": 1.6719,
+        "genres": [
+          "animation",
+          "family",
+          "adventure",
+          "fantasy",
+          "comedy"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "Masters of the Universe",
+        "percent": 86,
+        "total": 1.4275,
+        "genres": [
+          "action",
+          "fantasy",
+          "superhero",
+          "science-fiction"
+        ],
+        "source": "popular_fantasy"
+      }
+    ],
+    "top5Baseline": [
+      {
+        "title": "Avatar: Fire and Ash",
+        "percent": 83,
+        "total": 1.3084,
+        "genres": [
+          "adventure",
+          "science-fiction",
+          "fantasy"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "Avatar Aang: The Last Airbender",
+        "percent": 83,
+        "total": 1.284,
+        "genres": [
+          "animation",
+          "adventure",
+          "fantasy",
+          "action"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "The Odyssey",
+        "percent": 81,
+        "total": 1.2218,
+        "genres": [
+          "adventure",
+          "fantasy",
+          "action"
+        ],
+        "source": "trending"
+      },
+      {
+        "title": "The Super Mario Galaxy Movie",
+        "percent": 78,
+        "total": 1.0782,
+        "genres": [
+          "animation",
+          "family",
+          "adventure",
+          "fantasy",
+          "comedy"
+        ],
+        "source": "popular_fantasy"
+      },
+      {
+        "title": "Mortal Kombat II",
+        "percent": 66,
+        "total": 0.6383,
+        "genres": [
+          "action",
+          "fantasy",
+          "adventure"
+        ],
+        "source": "popular_fantasy"
+      }
+    ],
+    "hardNegInTop10Current": 0,
+    "meanDeltaTotal": 0.41,
+    "meanDeltaPercent": 11.05,
+    "share97Current": {
+      "n": 38,
+      "mean": 66.39,
+      "p50": 59,
+      "p90": 91,
+      "p95": 94,
+      "max": 94,
+      "share97": 0,
+      "hist": {
+        "1-49": 9,
+        "50-79": 18,
+        "80-89": 7,
+        "90-96": 4,
+        "97-99": 0,
+        "null": 0
+      }
+    },
+    "share97Baseline": {
+      "n": 38,
+      "mean": 55.34,
+      "p50": 48,
+      "p90": 78,
+      "p95": 83,
+      "max": 83,
+      "share97": 0,
+      "hist": {
+        "1-49": 21,
+        "50-79": 14,
+        "80-89": 3,
+        "90-96": 0,
+        "97-99": 0,
+        "null": 0
+      }
+    },
+    "retrievalGaps": []
+  },
+  "verdict": {
+    "decision": "PASS",
+    "reasons": [
+      "P0-02 fixes absolute specificity collapse; Match stays below ceiling for typical pools; negatives hold; focus pack not regressed"
+    ]
+  }
+}
