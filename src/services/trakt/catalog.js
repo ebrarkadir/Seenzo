@@ -41,6 +41,15 @@ function cachePeek(key) {
   return { cacheHit: true, cacheKey: key };
 }
 
+/** DEV/audit: drop in-memory Trakt list cache so the next pool build refetches. */
+export function clearTraktListCache() {
+  memory.clear();
+}
+
+export function peekTraktListCacheSize() {
+  return memory.size;
+}
+
 function summarizePoolPages(pages) {
   return (pages || []).map((page) => ({
     source: page?.source || 'unknown',
@@ -324,12 +333,35 @@ export async function popularMoviesByGenrePage(genreSlug, page = 1) {
  *   + ≤RELEVANCE_RELATED_SEED_LIMIT related + ≤3 genre-popular.
  * V3.1 used the same counts; V4 only diversifies which seeds are chosen.
  */
+function summarizePoolPagesDetailed(pages) {
+  return (pages || []).map((page) => {
+    const items = Array.isArray(page?.items) ? page.items : [];
+    return {
+      source: page?.source || 'unknown',
+      seedId: page?.seedId || null,
+      genreSlug: page?.genreSlug || null,
+      cacheHit: Boolean(page?.cacheHit),
+      cacheKey: page?.cacheKey || null,
+      count: items.length,
+      items: items.slice(0, 40).map((item) => ({
+        id: item?.id || null,
+        title: item?.title || null,
+        year: item?.year ?? null,
+        genres: Array.isArray(item?.genres) ? item.genres.slice(0, 8) : [],
+        subgenres: Array.isArray(item?.subgenres) ? item.subgenres.slice(0, 8) : [],
+      })),
+    };
+  });
+}
+
 export async function recommendationMoviePool({
   trendingPages = 2,
   popularPages = 2,
   profile = null,
   includeRelated = true,
   includeGenrePopular = true,
+  /** Optional audit sink — never changes merge/ranking. */
+  auditCollector = null,
 } = {}) {
   const tasks = [];
   const relatedTasks = [];
@@ -395,14 +427,34 @@ export async function recommendationMoviePool({
       rememberRelatedNeighbors('movie', seed.traktId, ids);
     }
   });
-  const merged = mergeUniqueCatalogItems([...basePages, ...relatedPages], { relatedNeighborIds });
+  const allPages = [...basePages, ...relatedPages];
+  const merged = mergeUniqueCatalogItems(allPages, { relatedNeighborIds });
+  if (auditCollector && typeof auditCollector === 'object') {
+    const rawCount = allPages.reduce((sum, page) => sum + (page?.items?.length || 0), 0);
+    auditCollector.mediaKind = 'movie';
+    auditCollector.genreSlugs = genreSlugs.slice();
+    auditCollector.relatedSeedIds = relatedSeeds.map((seed) => seed.id);
+    auditCollector.relatedLimit = relatedLimit;
+    auditCollector.requestBudget = {
+      trendingPages,
+      popularPages,
+      relatedRequests: relatedTasks.length,
+      genrePopularRequests: genreSlugs.length,
+      totalRequests: tasks.length + relatedTasks.length,
+    };
+    auditCollector.pages = summarizePoolPagesDetailed(allPages);
+    auditCollector.rawItemCount = rawCount;
+    auditCollector.uniqueAfterDedupe = merged.length;
+    auditCollector.relatedNeighborCount = relatedNeighborIds.size;
+    auditCollector.cacheHits = allPages.filter((page) => page?.cacheHit).length;
+  }
   logDiscoverPoolBuild({
     mediaKind: 'movie',
     surface: 'pool',
     genreSlugs,
     relatedSeedIds: relatedSeeds.map((seed) => seed.id),
     relatedLimit,
-    pageSummaries: summarizePoolPages([...basePages, ...relatedPages]),
+    pageSummaries: summarizePoolPages(allPages),
     poolSize: merged.length,
     relatedNeighborCount: relatedNeighborIds.size,
   });
@@ -415,6 +467,8 @@ export async function recommendationShowPool({
   profile = null,
   includeRelated = true,
   includeGenrePopular = true,
+  /** Optional audit sink — never changes merge/ranking. */
+  auditCollector = null,
 } = {}) {
   const tasks = [];
   const relatedTasks = [];
@@ -496,14 +550,34 @@ export async function recommendationShowPool({
       rememberRelatedNeighbors('show', seed.traktId, ids);
     }
   });
-  const merged = mergeUniqueCatalogItems([...basePages, ...relatedPages], { relatedNeighborIds });
+  const allPages = [...basePages, ...relatedPages];
+  const merged = mergeUniqueCatalogItems(allPages, { relatedNeighborIds });
+  if (auditCollector && typeof auditCollector === 'object') {
+    const rawCount = allPages.reduce((sum, page) => sum + (page?.items?.length || 0), 0);
+    auditCollector.mediaKind = 'show';
+    auditCollector.genreSlugs = genreSlugs.slice();
+    auditCollector.relatedSeedIds = relatedSeeds.map((seed) => seed.id);
+    auditCollector.relatedLimit = relatedLimit;
+    auditCollector.requestBudget = {
+      trendingPages,
+      popularPages,
+      relatedRequests: relatedTasks.length,
+      genrePopularRequests: genreSlugs.length,
+      totalRequests: tasks.length + relatedTasks.length,
+    };
+    auditCollector.pages = summarizePoolPagesDetailed(allPages);
+    auditCollector.rawItemCount = rawCount;
+    auditCollector.uniqueAfterDedupe = merged.length;
+    auditCollector.relatedNeighborCount = relatedNeighborIds.size;
+    auditCollector.cacheHits = allPages.filter((page) => page?.cacheHit).length;
+  }
   logDiscoverPoolBuild({
     mediaKind: 'show',
     surface: 'pool',
     genreSlugs,
     relatedSeedIds: relatedSeeds.map((seed) => seed.id),
     relatedLimit,
-    pageSummaries: summarizePoolPages([...basePages, ...relatedPages]),
+    pageSummaries: summarizePoolPages(allPages),
     poolSize: merged.length,
     relatedNeighborCount: relatedNeighborIds.size,
   });

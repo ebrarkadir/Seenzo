@@ -24,6 +24,40 @@ export const RELEVANCE_INCIDENTAL_SUBGENRES = new Set([
   'liveaction',
 ]);
 
+/**
+ * Period / historical-epic markers. Shared by similarity era alignment and
+ * Discover historical family remapping. Modern military tags are excluded.
+ */
+export const RELEVANCE_HISTORICAL_SUBGENRE_MARKERS = new Set([
+  'historicaldrama',
+  'historicalepic',
+  'peplum',
+  'perioddrama',
+]);
+
+/** Soft dampen when anime candidate is scored against a live-action seed (and reverse). */
+export const RELEVANCE_FORMAT_MISMATCH_FACTOR = 0.5;
+/** Soft dampen when historical-warfare seed meets modern military (or reverse). */
+export const RELEVANCE_ERA_MISMATCH_FACTOR = 0.52;
+/** Stronger soft dampen for family/faith period drama vs warfare seeds. */
+export const RELEVANCE_AUDIENCE_MISMATCH_FACTOR = 0.42;
+
+/** Period-adventure warfare framing (not religious/family period drama). */
+export const RELEVANCE_HISTORICAL_WARFARE_SUBGENRE_MARKERS = new Set([
+  'swashbuckler',
+  'peplum',
+  'survival',
+  'historicalepic',
+]);
+
+/** Modern military / contemporary conflict framing. */
+export const RELEVANCE_MODERN_MILITARY_SUBGENRE_MARKERS = new Set([
+  'military',
+  'espionage',
+  'terror',
+  'warthriller',
+]);
+
 /** When both sides have thematic subgenres, rebalance similarity parts. */
 export const RELEVANCE_SUBGENRE_BLEND = Object.freeze({
   genre: 0.38,
@@ -210,6 +244,187 @@ export function subgenreFocusFactor(profile, candidateSubgenres, candidateGenres
     }
   });
   return best;
+}
+
+/**
+ * True when subgenres include a period / historical-epic marker.
+ * Missing or empty subgenres → false (absence is not inventing a period claim).
+ */
+export function hasHistoricalPeriodSignal(subgenres) {
+  if (!subgenres) {
+    return false;
+  }
+  if (subgenres instanceof Set) {
+    if (!subgenres.size) {
+      return false;
+    }
+    let hit = false;
+    subgenres.forEach((sub) => {
+      const key = normalizeGenre(sub);
+      if (key && (RELEVANCE_HISTORICAL_SUBGENRE_MARKERS.has(key) || key.includes('historical'))) {
+        hit = true;
+      }
+    });
+    return hit;
+  }
+  if (!Array.isArray(subgenres) || !subgenres.length) {
+    return false;
+  }
+  return subgenres.some((sub) => {
+    const key = normalizeGenre(sub);
+    return key && (RELEVANCE_HISTORICAL_SUBGENRE_MARKERS.has(key) || key.includes('historical'));
+  });
+}
+
+function seedOrCandidateHasWarHistory(genreSet) {
+  return !!(genreSet && (genreSet.has('war') || genreSet.has('history')));
+}
+
+/**
+ * Warfare-framed period evidence (epic conflict / swashbuckler / peplum),
+ * not bare historicaldrama alone.
+ */
+export function hasHistoricalWarfareFraming(genreSet, subgenreSet) {
+  if (!genreSet?.size) {
+    return false;
+  }
+  if (genreSet.has('family')) {
+    return false;
+  }
+  if (genreSet.has('war') || genreSet.has('history')) {
+    return true;
+  }
+  let warfareSub = false;
+  if (subgenreSet?.size) {
+    subgenreSet.forEach((sub) => {
+      const key = normalizeGenre(sub);
+      if (key && RELEVANCE_HISTORICAL_WARFARE_SUBGENRE_MARKERS.has(key)) {
+        warfareSub = true;
+      }
+    });
+  }
+  if (warfareSub) {
+    return true;
+  }
+  // Period + action/adventure without family (Black Sails / Marco Polo shaped).
+  return (genreSet.has('action') || genreSet.has('adventure'))
+    && hasHistoricalPeriodSignal(subgenreSet);
+}
+
+export function hasModernMilitarySignal(subgenreSet) {
+  if (!subgenreSet?.size) {
+    return false;
+  }
+  let hit = false;
+  subgenreSet.forEach((sub) => {
+    const key = normalizeGenre(sub);
+    if (
+      key
+      && (RELEVANCE_MODERN_MILITARY_SUBGENRE_MARKERS.has(key) || key.includes('military'))
+    ) {
+      hit = true;
+    }
+  });
+  return hit;
+}
+
+/**
+ * Anime vs live-action format alignment. Absence of anime history is NOT a
+ * negative preference — only cross-format seed↔candidate pairs are softened.
+ */
+export function formatAlignmentFactor(seedIndex, candidateGenreSet) {
+  if (!seedIndex?.genreSet || !candidateGenreSet?.size) {
+    return 1;
+  }
+  const candAnime = candidateGenreSet.has('anime');
+  const seedAnime = seedIndex.genreSet.has('anime') || seedIndex.genreSet.has('animation');
+  const candAnimFormat = candAnime || candidateGenreSet.has('animation');
+  const seedAnimFormat = seedAnime;
+  // V4.9.8: treat animation and anime as one animated format bucket so
+  // live-action fantasy seeds do not fully endorse anime via shared fantasy tags.
+  if (candAnimFormat && !seedAnimFormat) {
+    return RELEVANCE_FORMAT_MISMATCH_FACTOR;
+  }
+  if (seedAnimFormat && !candAnimFormat) {
+    return RELEVANCE_FORMAT_MISMATCH_FACTOR;
+  }
+  return 1;
+}
+
+/**
+ * Historical warfare vs modern military era alignment.
+ * Applies only when at least one side claims war/history AND period evidence
+ * disagrees. Missing candidate subgenres → no era penalty (metadata-safe).
+ */
+export function eraAlignmentFactor(seedIndex, candidateGenreSet, candidateSubSet) {
+  if (!seedIndex || !candidateGenreSet) {
+    return 1;
+  }
+  const seedHistorical = hasHistoricalPeriodSignal(seedIndex.subgenreSet);
+  const candHistorical = hasHistoricalPeriodSignal(candidateSubSet);
+  const seedWar = seedOrCandidateHasWarHistory(seedIndex.genreSet);
+  const candWar = seedOrCandidateHasWarHistory(candidateGenreSet);
+  if (!seedWar && !candWar && !seedHistorical && !candHistorical) {
+    return 1;
+  }
+  // Historical warfare seed vs candidate with war/history genres but non-period subs.
+  if (seedHistorical && seedWar && candWar && candidateSubSet?.size && !candHistorical) {
+    return RELEVANCE_ERA_MISMATCH_FACTOR;
+  }
+  // Modern military seed vs period-historical candidate.
+  if (candHistorical && candWar && seedWar && seedIndex.subgenreSet?.size && !seedHistorical) {
+    return RELEVANCE_ERA_MISMATCH_FACTOR;
+  }
+  // Period seed without explicit war genre still conflicts with bare modern war.
+  if (seedHistorical && !seedWar && candWar && candidateSubSet?.size && !candHistorical) {
+    return RELEVANCE_ERA_MISMATCH_FACTOR;
+  }
+  // Historical warfare seed vs modern military framing (military/espionage subs).
+  if (
+    seedHistorical
+    && (seedWar || hasHistoricalWarfareFraming(seedIndex.genreSet, seedIndex.subgenreSet))
+    && hasModernMilitarySignal(candidateSubSet)
+  ) {
+    return RELEVANCE_ERA_MISMATCH_FACTOR;
+  }
+  // Modern military seed vs period warfare-framed candidate without military markers.
+  if (
+    hasModernMilitarySignal(seedIndex.subgenreSet)
+    && candHistorical
+    && hasHistoricalWarfareFraming(candidateGenreSet, candidateSubSet)
+    && !hasModernMilitarySignal(candidateSubSet)
+  ) {
+    return RELEVANCE_ERA_MISMATCH_FACTOR;
+  }
+  return 1;
+}
+
+/**
+ * Family / faith-framed historical drama vs historical warfare.
+ * Soften only — does not invent a dislike from missing family tags on seeds.
+ */
+export function audienceAlignmentFactor(seedIndex, candidateGenreSet, candidateSubSet = null) {
+  if (!seedIndex?.genreSet || !candidateGenreSet?.size) {
+    return 1;
+  }
+  const candFamily = candidateGenreSet.has('family');
+  const seedFamily = seedIndex.genreSet.has('family');
+  if (!candFamily || seedFamily) {
+    return 1;
+  }
+  const seedHistoricalWarfare = hasHistoricalPeriodSignal(seedIndex.subgenreSet)
+    && hasHistoricalWarfareFraming(seedIndex.genreSet, seedIndex.subgenreSet);
+  if (seedHistoricalWarfare) {
+    return RELEVANCE_AUDIENCE_MISMATCH_FACTOR;
+  }
+  // Period family drama vs any warfare-framed seed (even without period on seed).
+  if (
+    hasHistoricalPeriodSignal(candidateSubSet)
+    && seedOrCandidateHasWarHistory(seedIndex.genreSet)
+  ) {
+    return RELEVANCE_AUDIENCE_MISMATCH_FACTOR;
+  }
+  return 1;
 }
 
 /**
@@ -412,6 +627,27 @@ export function distinctiveGenres(genres) {
 }
 
 /**
+ * Stable taste-family key for retrieval / cluster budgets.
+ * Strong specialties (crime, fantasy, horror, …) own weak companions
+ * (thriller, mystery, adventure) so co-labeled fragments do not each
+ * consume a genre page or cluster seat.
+ */
+export function distinctiveTasteFamily(genres) {
+  const distinct = distinctiveGenres(genres);
+  if (!distinct.length) {
+    return null;
+  }
+  const strong = distinct
+    .filter((genre) => !RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(genre))
+    .slice()
+    .sort((left, right) => left.localeCompare(right));
+  if (strong.length) {
+    return strong[0];
+  }
+  return distinct.slice().sort((left, right) => left.localeCompare(right))[0];
+}
+
+/**
  * Content tokens from overview/synopsis. Empty when text is missing or too thin.
  */
 export function overviewTokens(text) {
@@ -597,7 +833,7 @@ export function buildInterestClusters(seedRows, { minRating = 7, limit = 4 } = {
     group.bestRating = Math.max(group.bestRating, Number(row.rating) || 0);
   });
 
-  return [...groups.values()]
+  const ranked = [...groups.values()]
     .map((group) => ({
       key: group.key,
       seedIds: group.seedIds.slice(),
@@ -613,8 +849,58 @@ export function buildInterestClusters(seedRows, { minRating = 7, limit = 4 } = {
         return right.strength - left.strength;
       }
       return left.key.localeCompare(right.key);
-    })
-    .slice(0, Math.max(0, limit));
+    });
+  return diversifyClustersByTasteFamily(ranked, { limit: Math.max(0, limit) });
+}
+
+/**
+ * Keep multiple interest families in the cluster budget.
+ * Pass 1: strongest cluster per family. Pass 2: fill remaining seats (max 2/family).
+ */
+export function diversifyClustersByTasteFamily(clusters, { limit = 4, maxPerFamily = 2 } = {}) {
+  const list = Array.isArray(clusters) ? clusters : [];
+  const max = Math.max(0, Number(limit) || 0);
+  const perFamilyCap = Math.max(1, Number(maxPerFamily) || 1);
+  if (max <= 0 || !list.length) {
+    return [];
+  }
+  const selected = [];
+  const counts = new Map();
+  const familyOf = (cluster) => (
+    distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || [])
+    || cluster?.key
+    || 'unknown'
+  );
+
+  list.forEach((cluster) => {
+    if (selected.length >= max) {
+      return;
+    }
+    const family = familyOf(cluster);
+    if (counts.has(family)) {
+      return;
+    }
+    counts.set(family, 1);
+    selected.push(cluster);
+  });
+
+  list.forEach((cluster) => {
+    if (selected.length >= max) {
+      return;
+    }
+    if (selected.includes(cluster)) {
+      return;
+    }
+    const family = familyOf(cluster);
+    const used = counts.get(family) || 0;
+    if (used >= perFamilyCap) {
+      return;
+    }
+    counts.set(family, used + 1);
+    selected.push(cluster);
+  });
+
+  return selected;
 }
 
 /**
@@ -1168,8 +1454,14 @@ export function scoreItemSimilarity(media, profile, {
     });
     // V4.8: dampen specialty-only matches for multi-facet seeds (e.g. crime+comedy).
     const multiFacet = multiFacetEvidenceFactor(seed, genreSet, subgenreSet);
-    thematic *= multiFacet;
-    const evidenceFactor = (bothHaveSub ? subgenreEvidenceFactor(s) : 1) * multiFacet;
+    // V4.9.6: anime↔live-action, historical↔modern-military, family-vs-warfare.
+    // Cross-format / cross-era softens thematic trust; missing metadata stays neutral.
+    const formatFactor = formatAlignmentFactor(seed, genreSet);
+    const eraFactor = eraAlignmentFactor(seed, genreSet, subgenreSet);
+    const audienceFactor = audienceAlignmentFactor(seed, genreSet, subgenreSet);
+    thematic *= multiFacet * formatFactor * eraFactor * audienceFactor;
+    const evidenceFactor = (bothHaveSub ? subgenreEvidenceFactor(s) : 1)
+      * multiFacet * formatFactor * eraFactor * audienceFactor;
     // Profile-level subgenre focus is applied in preferenceProfile; keep seed
     // thematic path metadata-safe here.
     const combined = (thematic + o * cfg.overview) * seed.weight;

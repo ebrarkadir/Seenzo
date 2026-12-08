@@ -7,7 +7,7 @@
  * so displayed fit stays consistent with For You / Discover order.
  */
 
-export const MATCH_SCORE_VERSION = 1;
+export const MATCH_SCORE_VERSION = 2;
 
 function readGenreList(media, genres) {
   if (Array.isArray(genres)) {
@@ -29,6 +29,7 @@ export const MATCH_SCORE_TOTAL_QUANTUM = 0.01;
  * Absolute anchors: ranking total → percent.
  * Calibrated so strong fantasy/fit totals (~1.6) land high-80s,
  * neutral (~0) near mid-40s, and clear negatives stay low.
+ * V4.9.1: steeper upper band (1.7–2.3) so saturated totals do not all map to 93–96.
  * Not derived from any single user's pool.
  */
 export const MATCH_SCORE_ANCHORS = Object.freeze([
@@ -42,8 +43,10 @@ export const MATCH_SCORE_ANCHORS = Object.freeze([
   { total: 1.25, percent: 82 },
   { total: 1.45, percent: 86 },
   { total: 1.6, percent: 90 },
-  { total: 1.85, percent: 94 },
-  { total: 2.3, percent: 97 },
+  { total: 1.75, percent: 92 },
+  { total: 1.9, percent: 94 },
+  { total: 2.1, percent: 96 },
+  { total: 2.35, percent: 98 },
 ]);
 
 export const MATCH_UNAVAILABLE_COLD_START = 'cold_start';

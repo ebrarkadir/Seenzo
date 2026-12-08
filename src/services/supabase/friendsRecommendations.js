@@ -10,6 +10,12 @@ import {
   isSocialV5FeedUnavailableError,
   normalizeActivityEventRow,
 } from './socialActivity';
+import {
+  isFriendsLikedMediaRpcUnavailableError as classifyFriendsLikedMediaRpcUnavailableError,
+  parseFriendsLikedMediaRpcPayload,
+  resolveSupabaseProjectRef,
+  safeFriendsRpcErrorCode,
+} from './friendsLikedMediaRpc';
 import { hydrateMovie, hydrateShow } from '../trakt/catalog';
 import { parseTraktMovieKey, parseTraktShowKey } from '../trakt/normalize';
 import {
@@ -34,8 +40,16 @@ export const FRIENDS_REC_TARGET_UNIQUE_PER_KIND = 120;
 export const FRIENDS_REC_LIKED_MEDIA_MAX = 500;
 export const FRIENDS_REC_LIKED_MEDIA_PAGE_SIZE = 100;
 export const FRIENDS_REC_CACHE_TTL_MS = 3 * 60 * 1000;
+/** Bump when pool rules / scoring contract change so V2 cache cannot mix with V3. */
+export const FRIENDS_REC_CACHE_VERSION = 3;
 
-export { countHighRatedUniqueByKind };
+export {
+  countHighRatedUniqueByKind,
+  classifyFriendsLikedMediaRpcUnavailableError as isFriendsLikedMediaRpcUnavailableError,
+  parseFriendsLikedMediaRpcPayload,
+  resolveSupabaseProjectRef,
+  safeFriendsRpcErrorCode,
+};
 
 let cache = null;
 let inflight = null;
@@ -45,11 +59,6 @@ function markCoded(code, cause) {
   error.code = code;
   error.cause = cause;
   return error;
-}
-
-export function isFriendsLikedMediaRpcUnavailableError(error) {
-  return error?.code === 'friends_liked_media_unavailable'
-    || /list_following_liked_media|PGRST202|404|schema cache/i.test(`${error?.message || ''} ${error?.code || ''}`);
 }
 
 async function requireUserId(supabase) {
@@ -113,6 +122,43 @@ export function invalidateFriendsRecommendationsCache() {
   inflight = null;
 }
 
+/**
+ * Read-only production cache snapshot for DEV diagnostics (no secrets / no user PII).
+ */
+export function peekFriendsRecommendationsCache() {
+  if (!cache || cache.version !== FRIENDS_REC_CACHE_VERSION) {
+    return {
+      present: false,
+      hit: false,
+      source: null,
+      fallbackUsed: false,
+      fallbackReason: null,
+      rpcErrorCode: null,
+      fetchedAt: null,
+      ageMs: null,
+      userMatched: null,
+      byKindKeys: [],
+      version: FRIENDS_REC_CACHE_VERSION,
+      minRating: FRIENDS_LIKE_MIN_RATING,
+    };
+  }
+  return {
+    present: true,
+    hit: true,
+    source: cache.source || null,
+    fallbackUsed: Boolean(cache.fallbackUsed),
+    fallbackReason: cache.fallbackReason || null,
+    rpcErrorCode: cache.rpcErrorCode || null,
+    fetchedAt: cache.fetchedAt || null,
+    ageMs: cache.fetchedAt ? Math.max(0, Date.now() - cache.fetchedAt) : null,
+    ttlMs: FRIENDS_REC_CACHE_TTL_MS,
+    byKindKeys: Object.keys(cache.byKind || {}),
+    uniqueCounts: cache.uniqueCounts || null,
+    version: cache.version,
+    minRating: cache.minRating ?? FRIENDS_LIKE_MIN_RATING,
+  };
+}
+
 async function fetchLikedMediaPage({
   supabase,
   mediaKind,
@@ -127,19 +173,25 @@ async function fetchLikedMediaPage({
     p_cursor_media_id: cursorMediaId,
   });
   if (error) {
-    if (isFriendsLikedMediaRpcUnavailableError(error)) {
+    if (classifyFriendsLikedMediaRpcUnavailableError(error)) {
       throw markCoded('friends_liked_media_unavailable', error);
     }
     throw markCoded('friends_rec_fetch_failed', error);
   }
-  const payload = data && typeof data === 'object' ? data : {};
-  const items = Array.isArray(payload.items) ? payload.items : [];
+  let payload;
+  try {
+    payload = parseFriendsLikedMediaRpcPayload(data);
+  } catch (parseError) {
+    throw markCoded('friends_liked_media_invalid_payload', parseError);
+  }
   return {
-    items,
-    totalCount: Math.max(0, Number(payload.total_count ?? payload.totalCount) || 0),
-    hasMore: Boolean(payload.has_more ?? payload.hasMore),
-    nextCursor: payload.next_cursor_media_id || payload.nextCursorMediaId || null,
+    items: payload.items,
+    totalCount: payload.totalCount,
+    contributingFriendCount: payload.contributingFriendCount,
+    hasMore: payload.hasMore,
+    nextCursor: payload.nextCursor,
     source: payload.source || 'media_entries',
+    minRating: payload.minRating,
   };
 }
 
@@ -153,6 +205,7 @@ async function fetchAllLikedMediaForKind({
   const collected = [];
   let cursor = null;
   let totalCount = 0;
+  let contributingFriendCount = null;
   let pageCount = 0;
   let truncated = false;
 
@@ -168,6 +221,9 @@ async function fetchAllLikedMediaForKind({
     });
     pageCount += 1;
     totalCount = page.totalCount;
+    if (page.contributingFriendCount != null) {
+      contributingFriendCount = page.contributingFriendCount;
+    }
     collected.push(...page.items);
     if (!page.hasMore || !page.nextCursor || page.items.length === 0) {
       truncated = collected.length < totalCount;
@@ -187,10 +243,13 @@ async function fetchAllLikedMediaForKind({
   return {
     candidates: normalizeFriendsLikedRows(collected, { mediaKind }),
     totalCount,
+    contributingFriendCount,
     pageCount,
     truncated,
     poolComplete: !truncated && collected.length >= totalCount,
     source: 'media_entries',
+    minRating,
+    cacheVersion: FRIENDS_REC_CACHE_VERSION,
   };
 }
 
@@ -300,6 +359,8 @@ export async function fetchFollowingLikedCandidates({
   if (
     !forceRefresh
     && cache
+    && cache.version === FRIENDS_REC_CACHE_VERSION
+    && cache.minRating === FRIENDS_LIKE_MIN_RATING
     && cache.userId === userId
     && (now - cache.fetchedAt) < FRIENDS_REC_CACHE_TTL_MS
     && cache.byKind?.[kind]
@@ -308,6 +369,11 @@ export async function fetchFollowingLikedCandidates({
       ...cache.byKind[kind],
       fromCache: true,
       source: cache.source,
+      fallbackUsed: Boolean(cache.fallbackUsed),
+      fallbackReason: cache.fallbackReason || null,
+      rpcErrorCode: cache.rpcErrorCode || null,
+      cacheAgeMs: Math.max(0, now - cache.fetchedAt),
+      cacheVersion: cache.version,
     };
   }
 
@@ -324,6 +390,7 @@ export async function fetchFollowingLikedCandidates({
       const nextKind = {
         candidates: liked.candidates,
         totalCount: liked.totalCount,
+        contributingFriendCount: liked.contributingFriendCount,
         truncated: liked.truncated,
         poolComplete: liked.poolComplete,
         pageCount: liked.pageCount,
@@ -333,11 +400,18 @@ export async function fetchFollowingLikedCandidates({
         },
       };
       cache = {
+        version: FRIENDS_REC_CACHE_VERSION,
+        minRating: FRIENDS_LIKE_MIN_RATING,
         userId,
         fetchedAt: Date.now(),
         source: 'media_entries',
+        fallbackUsed: false,
+        fallbackReason: null,
+        rpcErrorCode: null,
         byKind: {
-          ...(cache?.userId === userId ? cache.byKind : {}),
+          ...(cache?.userId === userId && cache?.version === FRIENDS_REC_CACHE_VERSION
+            ? cache.byKind
+            : {}),
           [kind]: nextKind,
         },
         uniqueCounts: nextKind.uniqueCounts,
@@ -347,19 +421,31 @@ export async function fetchFollowingLikedCandidates({
         ...nextKind,
         fromCache: false,
         source: 'media_entries',
+        fallbackUsed: false,
+        fallbackReason: null,
+        rpcErrorCode: null,
+        cacheVersion: FRIENDS_REC_CACHE_VERSION,
       };
     } catch (error) {
-      if (!isFriendsLikedMediaRpcUnavailableError(error)) {
+      if (!classifyFriendsLikedMediaRpcUnavailableError(error)) {
         throw error;
       }
       // Controlled fallback — activity feed only, never merged with media_entries.
+      const rpcErrorCode = safeFriendsRpcErrorCode(error.cause || error);
       const fallback = await fetchActivityFeedFallback({ supabase });
-      const movieCandidates = aggregateFriendsLikedMedia(fallback.events, { mediaKind: 'movie' });
-      const showCandidates = aggregateFriendsLikedMedia(fallback.events, { mediaKind: 'show' });
+      const movieCandidates = aggregateFriendsLikedMedia(fallback.events, {
+        mediaKind: 'movie',
+        minRating: FRIENDS_LIKE_MIN_RATING,
+      });
+      const showCandidates = aggregateFriendsLikedMedia(fallback.events, {
+        mediaKind: 'show',
+        minRating: FRIENDS_LIKE_MIN_RATING,
+      });
       const byKind = {
         movie: {
           candidates: movieCandidates,
           totalCount: movieCandidates.length,
+          contributingFriendCount: null,
           truncated: fallback.truncated,
           poolComplete: fallback.feedExhausted && !fallback.truncated,
           pageCount: fallback.pageCount,
@@ -368,6 +454,7 @@ export async function fetchFollowingLikedCandidates({
         show: {
           candidates: showCandidates,
           totalCount: showCandidates.length,
+          contributingFriendCount: null,
           truncated: fallback.truncated,
           poolComplete: fallback.feedExhausted && !fallback.truncated,
           pageCount: fallback.pageCount,
@@ -375,9 +462,14 @@ export async function fetchFollowingLikedCandidates({
         },
       };
       cache = {
+        version: FRIENDS_REC_CACHE_VERSION,
+        minRating: FRIENDS_LIKE_MIN_RATING,
         userId,
         fetchedAt: Date.now(),
         source: 'activity_feed',
+        fallbackUsed: true,
+        fallbackReason: 'rpc_unavailable',
+        rpcErrorCode,
         byKind,
         uniqueCounts: fallback.uniqueCounts,
         events: fallback.events,
@@ -389,6 +481,10 @@ export async function fetchFollowingLikedCandidates({
         ...byKind[kind],
         fromCache: false,
         source: 'activity_feed',
+        fallbackUsed: true,
+        fallbackReason: 'rpc_unavailable',
+        rpcErrorCode,
+        cacheVersion: FRIENDS_REC_CACHE_VERSION,
       };
     }
   })();
@@ -508,4 +604,148 @@ export function resolveFriendsMediaFromLibrary(mediaId, mediaKind) {
     return resolveShow(mediaId) || null;
   }
   return resolveMovie(mediaId) || null;
+}
+
+/**
+ * DEV/diagnostics: fetch media_entries RPC for one kind without reading/writing production cache.
+ */
+export async function fetchFriendsLikedMediaRpcUncached({
+  mediaKind = 'movie',
+  minRating = FRIENDS_LIKE_MIN_RATING,
+  pageSize = FRIENDS_REC_LIKED_MEDIA_PAGE_SIZE,
+  maxItems = FRIENDS_REC_LIKED_MEDIA_MAX,
+} = {}) {
+  const supabase = getSupabase();
+  if (!supabase) {
+    throw markCoded('config');
+  }
+  await requireUserId(supabase);
+  return fetchAllLikedMediaForKind({
+    supabase,
+    mediaKind,
+    minRating,
+    pageSize,
+    maxItems,
+  });
+}
+
+/**
+ * DEV/diagnostics: fetch activity-feed candidates without reading/writing production cache.
+ */
+export async function fetchFriendsActivityCandidatesUncached({
+  maxPages = FRIENDS_REC_MAX_PAGES,
+  pageSize = FRIENDS_REC_ACTIVITY_PAGE_SIZE,
+  targetUniquePerKind = FRIENDS_REC_TARGET_UNIQUE_PER_KIND,
+  mediaKind = null,
+} = {}) {
+  const supabase = getSupabase();
+  if (!supabase) {
+    throw markCoded('config');
+  }
+  await requireUserId(supabase);
+  const fallback = await fetchActivityFeedFallback({
+    supabase,
+    maxPages,
+    pageSize,
+    targetUniquePerKind,
+  });
+  const movieCandidates = aggregateFriendsLikedMedia(fallback.events, { mediaKind: 'movie' });
+  const showCandidates = aggregateFriendsLikedMedia(fallback.events, { mediaKind: 'show' });
+  const byKind = {
+    movie: movieCandidates,
+    show: showCandidates,
+  };
+  const kind = mediaKind === 'show' || mediaKind === 'tv'
+    ? 'show'
+    : (mediaKind === 'movie' ? 'movie' : null);
+  return {
+    events: fallback.events,
+    truncated: fallback.truncated,
+    pageCount: fallback.pageCount,
+    uniqueCounts: fallback.uniqueCounts,
+    feedExhausted: fallback.feedExhausted,
+    source: 'activity_feed',
+    byKind,
+    candidates: kind ? byKind[kind] : null,
+    ceilings: {
+      maxPages,
+      pageSize,
+      targetUniquePerKind,
+      note: 'Activity feed stops early when unique ≥8 targets are met or pages stagnate; not a full DB dump.',
+    },
+  };
+}
+
+/**
+ * DEV/diagnostics: one-shot RPC health probe (authenticated session). Does not touch production cache.
+ */
+export async function probeFriendsLikedMediaRpc({ mediaKind = 'movie' } = {}) {
+  const supabase = getSupabase();
+  const projectRef = resolveSupabaseProjectRef(process.env.EXPO_PUBLIC_SUPABASE_URL);
+  if (!supabase) {
+    return {
+      projectRef,
+      authenticated: false,
+      rpcStatus: 'config',
+      source: null,
+      fallbackUsed: false,
+      fallbackReason: null,
+      rpcErrorCode: 'config',
+      totalCount: null,
+      itemCount: null,
+    };
+  }
+
+  let authenticated = false;
+  try {
+    await requireUserId(supabase);
+    authenticated = true;
+  } catch (error) {
+    return {
+      projectRef,
+      authenticated: false,
+      rpcStatus: 'unauthenticated',
+      source: null,
+      fallbackUsed: false,
+      fallbackReason: null,
+      rpcErrorCode: safeFriendsRpcErrorCode(error),
+      totalCount: null,
+      itemCount: null,
+    };
+  }
+
+  try {
+    const page = await fetchLikedMediaPage({
+      supabase,
+      mediaKind: mediaKind === 'show' || mediaKind === 'tv' ? 'show' : 'movie',
+      minRating: FRIENDS_LIKE_MIN_RATING,
+      limit: 1,
+      cursorMediaId: null,
+    });
+    return {
+      projectRef,
+      authenticated,
+      rpcStatus: 'ok',
+      source: page.source || 'media_entries',
+      fallbackUsed: false,
+      fallbackReason: null,
+      rpcErrorCode: null,
+      totalCount: page.totalCount,
+      itemCount: page.items.length,
+      hasMore: page.hasMore,
+    };
+  } catch (error) {
+    const unavailable = classifyFriendsLikedMediaRpcUnavailableError(error);
+    return {
+      projectRef,
+      authenticated,
+      rpcStatus: unavailable ? 'unavailable' : 'error',
+      source: null,
+      fallbackUsed: false,
+      fallbackReason: unavailable ? 'rpc_unavailable' : null,
+      rpcErrorCode: safeFriendsRpcErrorCode(error.cause || error),
+      totalCount: null,
+      itemCount: null,
+    };
+  }
 }

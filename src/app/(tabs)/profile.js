@@ -264,6 +264,20 @@ export default function ProfileScreen() {
             onPress={() => router.push('/dev/recommendation-test')}
           />
         ) : null}
+        {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+          <PrimaryButton
+            label={t('devRecAudit.open')}
+            variant="secondary"
+            onPress={() => router.push('/dev/recommendation-audit')}
+          />
+        ) : null}
+        {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+          <PrimaryButton
+            label={t('devFriendsRec.open')}
+            variant="secondary"
+            onPress={() => router.push('/dev/friends-recommendations')}
+          />
+        ) : null}
 
         <View style={styles.creditsBlock}>
           <Text style={styles.kicker}>{t('profile.creditsKicker')}</Text>

@@ -181,6 +181,12 @@ function RootStack() {
       {typeof __DEV__ !== 'undefined' && __DEV__ ? (
         <Stack.Screen name="dev/recommendation-test" options={{ title: t('devRecTest.title') }} />
       ) : null}
+      {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+        <Stack.Screen name="dev/recommendation-audit" options={{ title: t('devRecAudit.title') }} />
+      ) : null}
+      {typeof __DEV__ !== 'undefined' && __DEV__ ? (
+        <Stack.Screen name="dev/friends-recommendations" options={{ title: t('devFriendsRec.title') }} />
+      ) : null}
       <Stack.Screen name="show/[id]" options={{ title: '' }} />
       <Stack.Screen name="movie/[id]" options={{ title: '' }} />
       <Stack.Screen name="sign-in" options={{ title: t('auth.signInTitle') }} />

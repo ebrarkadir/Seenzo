@@ -15,7 +15,6 @@ import useFriendsRecommendations, {
   FRIENDS_REC_MODE_FOR_YOU,
   FRIENDS_REC_MODE_MOST_LIKED,
   normalizeMode,
-  resolveFriendsSeeAllInitialLimit,
   resolveFriendsSeeAllNextLimit,
 } from '../../hooks/useFriendsRecommendations';
 import { colors, spacing, typography } from '../../theme';
@@ -52,6 +51,7 @@ export default function DiscoverFriendsRecommendationsScreen() {
     items,
     candidateCount,
     reason,
+    seeAllInitialLimit,
     seeAllPageSize,
   } = useFriendsRecommendations({
     mediaKind,
@@ -64,9 +64,9 @@ export default function DiscoverFriendsRecommendationsScreen() {
     navigation.setOptions({ title: t('discover.friendsRec.title') });
   }, [navigation, t]);
 
-  // Reset / grow the visible window when the ranked list changes (mode, kind, data).
+  // Reset visible window when ranked list / mode / kind changes. Modes keep independent caps via reset.
   useEffect(() => {
-    const initial = resolveFriendsSeeAllInitialLimit(items.length);
+    const initial = seeAllInitialLimit;
     let active = true;
     Promise.resolve().then(() => {
       if (active) {
@@ -76,7 +76,7 @@ export default function DiscoverFriendsRecommendationsScreen() {
     return () => {
       active = false;
     };
-  }, [items, mode, mediaKind]);
+  }, [seeAllInitialLimit, items, mode, mediaKind]);
 
   const openItem = (row) => {
     const item = row.media || row.item;

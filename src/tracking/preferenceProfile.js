@@ -6,7 +6,7 @@
  * Episode ratings intentionally omitted.
  */
 
-import { buildInterestClusters, mediaOverviewTokens, mediaSubgenres, multiFacetEvidenceFactor, prepareCandidateIndex, prepareSimilarityIndex, RELEVANCE_BROAD_GENRES, RELEVANCE_INCIDENTAL_SUBGENRES, selectDiversifiedSeeds, scoreItemSimilarity, subgenreEvidenceFactor, subgenreFocusFactor } from './itemSimilarity';
+import { buildInterestClusters, distinctiveTasteFamily, hasHistoricalPeriodSignal, hasHistoricalWarfareFraming, hasModernMilitarySignal, mediaOverviewTokens, mediaSubgenres, multiFacetEvidenceFactor, prepareCandidateIndex, prepareSimilarityIndex, RELEVANCE_AUDIENCE_MISMATCH_FACTOR, RELEVANCE_BROAD_GENRES, RELEVANCE_INCIDENTAL_SUBGENRES, RELEVANCE_MULTIFACET_WEAK_SPECIALTY, selectDiversifiedSeeds, scoreItemSimilarity, subgenreEvidenceFactor, subgenreFocusFactor } from './itemSimilarity';
 import { SEMANTIC_SCORE_WEIGHT, scoreSemanticAgainstSeeds } from './semanticRelevance';
 import { deriveShowStatus, releasedEpisodes } from './status';
 
@@ -45,6 +45,11 @@ export function relatedSeedLimitForProfile(profile) {
   const clusters = Array.isArray(profile?.interestClusters) ? profile.interestClusters : [];
   const families = new Set();
   clusters.forEach((cluster) => {
+    const family = distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    if (family) {
+      families.add(family);
+      return;
+    }
     const primary = (Array.isArray(cluster.distinctive) && cluster.distinctive[0])
       || (Array.isArray(cluster.genres)
         ? cluster.genres.find((genre) => !RELEVANCE_BROAD_GENRES.has(genre))
@@ -245,6 +250,24 @@ export const PREFERENCE_SOFT_PRIMARY_SHARE = 0.42;
 export const PREFERENCE_PRIMARY_SUPPORT_RATIO = 1.1;
 export const PREFERENCE_SECONDARY_INDEPENDENCE_SHARE = 0.15;
 export const PREFERENCE_SOFT_PRIMARY_UNIQUE_SHARE = 0.1;
+/**
+ * Strong specialty co-labeled on at least this fraction of soft-primary title
+ * support counts as a dual interest (comedy|crime) without needing
+ * companion-only seeds. Keep above ~0.5 so action|crime on half of an
+ * action+thriller catalog does not fake a crime dual.
+ */
+export const PREFERENCE_CO_LABELED_DUAL_SHARE = 0.6;
+/**
+ * V4.9.8: when a genre also has positive affinity, genre-level negatives do not
+ * pull distinctive candidates down. Item-similarity negative seeds still reject
+ * MobLand-like near-neighbors without erasing Breaking Bad taste.
+ */
+export const PREFERENCE_DISTINCTIVE_NEGATIVE_SKIP_AFFINITY = 0.08;
+/**
+ * Soft format caution when anime/animation candidates ride a live-action
+ * specialty (fantasy) without positive animated evidence. Absence ≠ dislike.
+ */
+export const PREFERENCE_ANIMATED_FORMAT_CAUTION = 0.55;
 
 /**
  * Evidence mass for a positively learned genre: affinity × max(1, count).
@@ -296,6 +319,12 @@ function positiveGenreRows(profile) {
  * OR remains the plurality primary despite frequent weak co-tags (action seeds
  * that are also tagged thriller). Used to avoid distinctive-coverage penalties
  * and wrong genre-popular pages that punish the real primary taste.
+ *
+ * V4.9.7: weak multiface companions (thriller/mystery/adventure/…) do not break
+ * "standalone" soft-primary evidence — action|thriller is still action-led.
+ * Strong specialties co-labeled on most of the same titles (comedy|crime dual)
+ * remain a second interest even without standalone companion-only seeds.
+ * Truly independent thriller (or other) titles still block soft-dominance.
  */
 export function softBroadTasteDominates(profile) {
   // Cached on buildPreferenceProfile — scoring calls this per candidate.
@@ -325,13 +354,26 @@ export function softBroadTasteDominates(profile) {
   // Path A: soft mass dwarfs distinctives (incidental co-tag).
   // Multi-interest fantasy+war where action soft-mass is only ~2× fantasy must
   // NOT dominate via this path (keep coverage).
-  if (softPrimary.mass > Math.max(maxDist * 2.5, sumDist)) {
+  // V4.9.8: after positive/negative affinity split, ubiquitous drama mass can
+  // outvote fantasy+crime specialties — skip Path A when ≥2 distinctive
+  // interest clusters already prove independent tastes.
+  const clusterFamilies = new Set();
+  (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    const family = distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    if (family && !PREFERENCE_SOFT_BROAD_GENRES.has(family)) {
+      clusterFamilies.add(family);
+    }
+  });
+  if (
+    clusterFamilies.size < 2
+    && softPrimary.mass > Math.max(maxDist * 2.5, sumDist)
+  ) {
     return true;
   }
   // Path B: the primary is supported by more positively rated titles than
   // any distinctive companion, and the companions are supported mostly on the
   // SAME titles. Independent positives indicate a genuine second interest.
-  // This is an evidence test, not a genre-name allowlist.
+  // This is an evidence test, not a title/franchise allowlist.
   const positiveSeeds = Array.isArray(profile?.similaritySeeds?.positive)
     ? profile.similaritySeeds.positive
     : [];
@@ -362,7 +404,12 @@ export function softBroadTasteDominates(profile) {
         independentSupport.set(genre, (independentSupport.get(genre) || 0) + weight);
       }
     });
-    if (hasPrimary && companions.length === 0) {
+    // Weak multiface co-tags alone do not disqualify standalone soft-primary
+    // evidence (action+thriller is still an action-led title).
+    const strongCompanions = companions.filter(
+      (genre) => !RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(genre)
+    );
+    if (hasPrimary && strongCompanions.length === 0) {
       standalonePrimarySupport += weight;
     }
   });
@@ -379,6 +426,16 @@ export function softBroadTasteDominates(profile) {
     const independent = independentSupport.get(genre) || 0;
     if (support >= primarySupport * PREFERENCE_PRIMARY_MASS_FLOOR
         && independent >= primarySupport * PREFERENCE_SECONDARY_INDEPENDENCE_SHARE) {
+      return false;
+    }
+    // Co-labeled dual: a strong specialty on most of the same titles as the
+    // soft primary (comedy|crime) is a second interest even without
+    // companion-only seeds. Weak multiface tags (thriller on action) never
+    // qualify — they stay co-tags of the soft primary.
+    if (
+      !RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(genre)
+      && support >= primarySupport * PREFERENCE_CO_LABELED_DUAL_SHARE
+    ) {
       return false;
     }
   }
@@ -424,8 +481,19 @@ export function meaningfulPositiveGenres(profile) {
     return out;
   }
 
+  // V4.9.8: interest-cluster families stay meaningful even when ubiquitous
+  // drama mass would fail the softMass floor (HotD+BB both tagged drama).
+  const clusteredFamilies = new Set();
+  (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    const family = distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    if (family && !PREFERENCE_SOFT_BROAD_GENRES.has(family)) {
+      clusteredFamilies.add(family);
+    }
+  });
   const strongDist = distRows.filter((row) => (
-    softMass <= 0 || row.mass >= softMass * PREFERENCE_PRIMARY_MASS_FLOOR
+    clusteredFamilies.has(row.genre)
+    || softMass <= 0
+    || row.mass >= softMass * PREFERENCE_PRIMARY_MASS_FLOOR
   ));
 
   if (!strongDist.length) {
@@ -443,17 +511,41 @@ export function meaningfulPositiveGenres(profile) {
 /**
  * Distinctives that drive coverage rewards / broad-only penalties.
  * Empty when soft-broad taste dominates (incidental co-tags must not punish
- * primary comedy/action). Otherwise use classic top-positive distinctives so
- * secondary war/history interests beside fantasy still receive coverage.
+ * primary comedy/action).
+ *
+ * V4.9.3: do NOT use affinity-ranked topPositiveGenres (top-5). Loud co-tags
+ * (thriller/crime) crowd that list and drop strong specialties (fantasy/
+ * western) that interest clusters already proved — causing false broad-only
+ * penalties and a 0.55 similarity damp on true specialty matches.
+ * Prefer cluster taste-family heads, then mass-backed meaningful distinctives.
  */
 export function meaningfulDistinctiveGenres(profile) {
   if (softBroadTasteDominates(profile)) {
     return [];
   }
-  return (Array.isArray(profile?.topPositiveGenres) ? profile.topPositiveGenres : [])
-    .map((genre) => normalizeGenre(genre))
-    .filter((genre) => genre && !PREFERENCE_SOFT_BROAD_GENRES.has(genre))
-    .slice(0, 3);
+  const ordered = [];
+  const seen = new Set();
+  const push = (genre) => {
+    const key = normalizeGenre(genre);
+    if (!key || seen.has(key) || PREFERENCE_SOFT_BROAD_GENRES.has(key)) {
+      return;
+    }
+    if ((Number(profile?.genreAffinity?.[key]) || 0) <= 0) {
+      return;
+    }
+    seen.add(key);
+    ordered.push(key);
+  };
+
+  (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    const family = normalizeGenre(cluster?.tasteFamily)
+      || distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    push(family);
+  });
+  meaningfulPositiveGenres(profile).forEach((genre) => push(genre));
+
+  // Collapse weak co-labels but keep independent taste-family heads.
+  return collapseCoLabeledRetrievalGenres(ordered, profile).slice(0, 4);
 }
 
 /**
@@ -555,6 +647,90 @@ function independentDistinctiveRetrievalGenres(profile, selected) {
 }
 
 /**
+ * Collapse distinctive genres that mostly co-occur on the same positive seeds
+ * into one retrieval family (highest-support representative). Prevents
+ * crime+thriller+mystery from consuming every genre-popular page.
+ */
+export function collapseCoLabeledRetrievalGenres(genres, profile) {
+  const list = (Array.isArray(genres) ? genres : [])
+    .map((genre) => normalizeGenre(genre))
+    .filter(Boolean);
+  if (list.length <= 1) {
+    return list;
+  }
+  const positives = Array.isArray(profile?.similaritySeeds?.positive)
+    ? profile.similaritySeeds.positive
+    : [];
+  // V4.9.3: shared weak companions (thriller) must not absorb independent
+  // cluster taste-family heads (horror/crime/western/fantasy).
+  const protectedHeads = new Set();
+  (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    const family = normalizeGenre(cluster?.tasteFamily)
+      || distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    if (
+      family
+      && list.includes(family)
+      && !PREFERENCE_SOFT_BROAD_GENRES.has(family)
+      && !RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(family)
+    ) {
+      protectedHeads.add(family);
+    }
+  });
+  const supportOf = (genre) => positives.reduce((sum, seed) => {
+    const weight = Math.max(0, Number(seed.weight) || 0);
+    if (!(weight > 0)) {
+      return sum;
+    }
+    const tags = new Set((seed.genres || []).map(normalizeGenre).filter(Boolean));
+    return tags.has(genre) ? sum + weight : sum;
+  }, 0);
+  const jointOf = (left, right) => positives.reduce((sum, seed) => {
+    const weight = Math.max(0, Number(seed.weight) || 0);
+    if (!(weight > 0)) {
+      return sum;
+    }
+    const tags = new Set((seed.genres || []).map(normalizeGenre).filter(Boolean));
+    return tags.has(left) && tags.has(right) ? sum + weight : sum;
+  }, 0);
+
+  const ranked = list.slice().sort((left, right) => {
+    const bySupport = supportOf(right) - supportOf(left);
+    if (bySupport) {
+      return bySupport;
+    }
+    const byMass = positiveGenreEvidenceMass(right, profile) - positiveGenreEvidenceMass(left, profile);
+    if (byMass) {
+      return byMass;
+    }
+    return left.localeCompare(right);
+  });
+  const dropped = new Set();
+  ranked.forEach((genre) => {
+    if (dropped.has(genre)) {
+      return;
+    }
+    ranked.forEach((other) => {
+      if (other === genre || dropped.has(other)) {
+        return;
+      }
+      const otherSupport = supportOf(other);
+      if (!(otherSupport > 0)) {
+        return;
+      }
+      const joint = jointOf(genre, other);
+      // Weaker tag is mostly a co-label of the stronger family head.
+      if (joint >= otherSupport * 0.6 && supportOf(genre) >= otherSupport) {
+        if (protectedHeads.has(other)) {
+          return;
+        }
+        dropped.add(other);
+      }
+    });
+  });
+  return list.filter((genre) => !dropped.has(genre));
+}
+
+/**
  * Trakt genre-popular slugs for Discover expansion, independent from the
  * dominance decision used by ranking. Preserve distinctive families, include
  * independently supported second tastes, and grant a shared broad label a
@@ -564,26 +740,104 @@ export function preferenceGenrePoolSlugs(profile, { limit = PREFERENCE_GENRE_POO
   const max = Number.isFinite(limit) ? Math.max(0, limit) : PREFERENCE_GENRE_POOL_LIMIT;
   const meaningful = meaningfulPositiveGenres(profile);
   const meaningfulSet = new Set(meaningful);
-  // Cluster distinctives that are soft-broad (adventure on fantasy seeds) must not
-  // jump the queue ahead of the real specialty (fantasy/family/…).
+  const softPrimary = meaningful.filter((genre) => PREFERENCE_SOFT_BROAD_GENRES.has(genre));
+  // Soft-broad-dominant profiles own retrieval — incidental cluster co-tags
+  // (one crime sitcom) must not replace the comedy/action page.
+  if (softBroadTasteDominates(profile)) {
+    const slugs = [];
+    const seen = new Set();
+    softPrimary.forEach((genre) => {
+      if (slugs.length >= max) {
+        return;
+      }
+      const key = normalizeGenre(genre);
+      if (!key || seen.has(key)) {
+        return;
+      }
+      const slug = genreApiSlug(key);
+      if (!slug) {
+        return;
+      }
+      seen.add(key);
+      slugs.push(slug);
+    });
+    return slugs;
+  }
+  // Cluster taste-family heads first (strength order). Soft-broad cluster tags
+  // (adventure on fantasy seeds) must not jump ahead of the real specialty.
+  // V4.9.3: family heads may enter even when Bayesian mass floor dropped them
+  // from meaningful (western beside louder thriller co-tags) — cluster strength
+  // already proved an independent interest. API limit stays unchanged.
   const fromClusters = [];
+  const seenCluster = new Set();
+  const pushCluster = (genre) => {
+    const key = normalizeGenre(genre);
+    if (
+      !key
+      || seenCluster.has(key)
+      || PREFERENCE_SOFT_BROAD_GENRES.has(key)
+      || RELEVANCE_MULTIFACET_WEAK_SPECIALTY.has(key)
+    ) {
+      return;
+    }
+    if ((Number(profile?.genreAffinity?.[key]) || 0) <= 0) {
+      return;
+    }
+    seenCluster.add(key);
+    fromClusters.push(key);
+  };
   (Array.isArray(profile?.interestClusters) ? profile.interestClusters : []).forEach((cluster) => {
+    const family = normalizeGenre(cluster?.tasteFamily)
+      || distinctiveTasteFamily(cluster?.genres || cluster?.distinctive || []);
+    pushCluster(family);
     (cluster.distinctive || []).forEach((genre) => {
       const key = normalizeGenre(genre);
-      if (key && meaningfulSet.has(key) && !PREFERENCE_SOFT_BROAD_GENRES.has(key)) {
-        fromClusters.push(key);
+      if (key && meaningfulSet.has(key)) {
+        pushCluster(key);
       }
     });
   });
-  const distinctive = meaningful.filter((genre) => !PREFERENCE_SOFT_BROAD_GENRES.has(genre));
-  const softPrimary = meaningful.filter((genre) => PREFERENCE_SOFT_BROAD_GENRES.has(genre));
+  const distinctiveRaw = meaningful.filter((genre) => !PREFERENCE_SOFT_BROAD_GENRES.has(genre));
+  // One page per co-labeled family so crime/thriller/mystery cannot fill all 3 slots.
+  // Preserve cluster-first ordering among survivors (stronger interest keys lead).
+  const collapsedSet = new Set(collapseCoLabeledRetrievalGenres(
+    [...fromClusters, ...distinctiveRaw],
+    profile
+  ));
+  const fromClustersKept = fromClusters.filter((genre) => collapsedSet.has(genre));
+  const distinctiveKept = distinctiveRaw.filter((genre) => (
+    collapsedSet.has(genre) && !fromClustersKept.includes(genre)
+  ));
+  const distinctive = [...fromClustersKept, ...distinctiveKept];
   // Keep existing specialty pages first unless repeated co-labeled evidence
   // supports a broad primary; don't let a generic co-tag crowd independent
   // distinctive interests out of the three genre slots.
   const broadRetrieval = distinctive.length ? coLabeledBroadRetrievalGenre(profile) : null;
   const independent = independentDistinctiveRetrievalGenres(profile, distinctive);
+  // V4.9.7: historical warfare — complement war with history inside the same
+  // genre budget (no extra request beyond PREFERENCE_GENRE_POOL_LIMIT). Related
+  // seeds already diversify by cluster; Trakt history popular fills period epics
+  // that war-popular alone may miss (e.g. The Last Kingdom-class titles).
+  const historicalComplement = [];
+  if (
+    profileWarInterestIsHistorical(profile)
+    && (distinctive.includes('war') || distinctive.includes('history'))
+  ) {
+    if (!distinctive.includes('history') && !fromClustersKept.includes('history')) {
+      historicalComplement.push('history');
+    }
+    if (!distinctive.includes('war') && !fromClustersKept.includes('war')) {
+      historicalComplement.push('war');
+    }
+  }
   const ordered = distinctive.length
-    ? [...(broadRetrieval ? [broadRetrieval] : []), ...fromClusters, ...distinctive, ...independent]
+    ? [
+      ...fromClustersKept,
+      ...distinctiveKept,
+      ...historicalComplement,
+      ...independent,
+      ...(broadRetrieval ? [broadRetrieval] : []),
+    ]
     : [...softPrimary];
   const slugs = [];
   const seen = new Set();
@@ -914,6 +1168,17 @@ export function buildPreferenceProfile(state, {
   let ratedCount = ratedRows.length;
   let ratedWithGenresCount = 0;
 
+  // V4.9.8: split positive/negative genre evidence. Netting a single low rating
+  // into the same Bayesian bucket as strong likes erased independent secondaries
+  // (BB 8 + MobLand 2 → crime negative; HotD 10 + GoT 2 → fantasy ~0).
+  const posSums = sums;
+  const posCounts = counts;
+  const negSums = new Map();
+  const negCounts = new Map();
+  const pairPosSums = pairSums;
+  const pairPosCounts = pairCounts;
+  const pairNegSums = new Map();
+  const pairNegCounts = new Map();
   ratedRows.forEach((row) => {
     const genres = row.genres;
     if (!genres.length) {
@@ -921,12 +1186,19 @@ export function buildPreferenceProfile(state, {
     }
     ratedWithGenresCount += 1;
     const signal = (row.rating - PREFERENCE_RATING_NEUTRAL) * PREFERENCE_RATING_SIGNAL_WEIGHT * (Number(row.ratingConfidence) || 1);
+    if (!(signal > 0) && !(signal < 0)) {
+      return;
+    }
     const share = signal / genres.length;
+    const targetSums = signal > 0 ? posSums : negSums;
+    const targetCounts = signal > 0 ? posCounts : negCounts;
     genres.forEach((genre) => {
-      sums.set(genre, (sums.get(genre) || 0) + share);
-      counts.set(genre, (counts.get(genre) || 0) + 1);
+      targetSums.set(genre, (targetSums.get(genre) || 0) + share);
+      targetCounts.set(genre, (targetCounts.get(genre) || 0) + 1);
     });
     // Learn co-occurring pairs from the same rated title (positive and mild negative).
+    const pairTargetSums = signal > 0 ? pairPosSums : pairNegSums;
+    const pairTargetCounts = signal > 0 ? pairPosCounts : pairNegCounts;
     for (let i = 0; i < genres.length; i += 1) {
       for (let j = i + 1; j < genres.length; j += 1) {
         const pair = genrePairKey(genres[i], genres[j]);
@@ -934,24 +1206,37 @@ export function buildPreferenceProfile(state, {
           continue;
         }
         // Pair gets the full title signal (not per-genre share) so combos stay distinctive.
-        pairSums.set(pair, (pairSums.get(pair) || 0) + signal);
-        pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1);
+        pairTargetSums.set(pair, (pairTargetSums.get(pair) || 0) + signal);
+        pairTargetCounts.set(pair, (pairTargetCounts.get(pair) || 0) + 1);
       }
     }
   });
 
   const genreAffinity = {};
+  const genreNegativeAffinity = {};
   const genreCounts = {};
-  counts.forEach((count, genre) => {
-    const sum = sums.get(genre) || 0;
+  posCounts.forEach((count, genre) => {
+    const sum = posSums.get(genre) || 0;
     genreAffinity[genre] = sum / (count + PREFERENCE_PRIOR_WEIGHT);
     genreCounts[genre] = count;
   });
+  negCounts.forEach((count, genre) => {
+    const sum = negSums.get(genre) || 0;
+    genreNegativeAffinity[genre] = sum / (count + PREFERENCE_PRIOR_WEIGHT);
+    // Count negatives in genreCounts for specificity / diagnostics without
+    // letting them erase positive affinity mass.
+    genreCounts[genre] = (genreCounts[genre] || 0) + count;
+  });
 
   const pairAffinity = {};
-  pairCounts.forEach((count, pair) => {
-    const sum = pairSums.get(pair) || 0;
+  const pairNegativeAffinity = {};
+  pairPosCounts.forEach((count, pair) => {
+    const sum = pairPosSums.get(pair) || 0;
     pairAffinity[pair] = sum / (count + PREFERENCE_PAIR_PRIOR_WEIGHT);
+  });
+  pairNegCounts.forEach((count, pair) => {
+    const sum = pairNegSums.get(pair) || 0;
+    pairNegativeAffinity[pair] = sum / (count + PREFERENCE_PAIR_PRIOR_WEIGHT);
   });
 
   // Sparse Trakt subgenres: stronger Bayesian prior; missing never becomes a negative.
@@ -1147,8 +1432,10 @@ export function buildPreferenceProfile(state, {
     historyWithGenresCount,
     ratingConfidenceById,
     genreAffinity,
+    genreNegativeAffinity,
     genreCounts,
     pairAffinity,
+    pairNegativeAffinity,
     subgenreAffinity,
     subgenreCounts,
     weakGenreAffinity,
@@ -1329,6 +1616,181 @@ export function scoringAffinityMap(profile, candidateId = null) {
 }
 
 /**
+ * Positive seed rows with genre/subgenre Sets (similarityIndex preferred).
+ */
+function preferencePositiveSeedRows(profile) {
+  if (profile?.similarityIndex?.positive?.length) {
+    return profile.similarityIndex.positive;
+  }
+  return (Array.isArray(profile?.similaritySeeds?.positive)
+    ? profile.similaritySeeds.positive
+    : []
+  ).map((seed) => ({
+    ...seed,
+    weight: Math.max(0, Number(seed?.weight) || 0),
+    genreSet: new Set((seed?.genres || []).map(normalizeGenre).filter(Boolean)),
+    subgenreSet: new Set((seed?.subgenres || []).map(normalizeGenre).filter(Boolean)),
+  }));
+}
+
+/**
+ * True when the profile's war/history positives are mostly period-historical.
+ * Used so modern military titles do not inherit historical-warfare coverage.
+ */
+export function profileWarInterestIsHistorical(profile) {
+  const seeds = preferencePositiveSeedRows(profile);
+  let warMass = 0;
+  let historicalWarMass = 0;
+  seeds.forEach((seed) => {
+    const weight = Math.max(0, Number(seed.weight) || 0);
+    if (!(weight > 0)) {
+      return;
+    }
+    const genres = seed.genreSet || new Set();
+    const hasWar = genres.has('war') || genres.has('history');
+    const period = hasHistoricalPeriodSignal(seed.subgenreSet);
+    if (hasWar || period) {
+      warMass += weight;
+      if (period) {
+        historicalWarMass += weight;
+      }
+    }
+  });
+  if (warMass > 0) {
+    return historicalWarMass / warMass >= 0.45;
+  }
+  const subAff = profile?.subgenreAffinity || {};
+  return ['historicaldrama', 'historicalepic', 'peplum', 'perioddrama']
+    .some((key) => (Number(subAff[key]) || 0) > 0.2);
+}
+
+/**
+ * Whether a candidate satisfies a distinctive specialty tag for coverage.
+ * V4.9.6/7: war/history match via warfare-framed period evidence when the
+ * profile's war taste is historical — not bare period drama, not family/
+ * religious framing, not modern military. Modern-military profiles reject
+ * period epics without military markers. Missing subgenres stay neutral.
+ */
+export function candidateMatchesDistinctiveSpecialty(genre, genreSet, subgenreSet, profile) {
+  const key = normalizeGenre(genre);
+  if (!key || !genreSet) {
+    return false;
+  }
+  if (key !== 'war' && key !== 'history') {
+    return genreSet.has(key);
+  }
+  const period = hasHistoricalPeriodSignal(subgenreSet);
+  const historicalProfile = profileWarInterestIsHistorical(profile);
+  if (historicalProfile) {
+    if (genreSet.has('family')) {
+      return false;
+    }
+    if (period && hasHistoricalWarfareFraming(genreSet, subgenreSet)) {
+      return true;
+    }
+    // Metadata-safe: war/history genre with unknown subs may still be period.
+    if (!subgenreSet?.size && (genreSet.has('war') || genreSet.has('history'))) {
+      return true;
+    }
+    // Explicit non-period subs + war → modern military, not historical coverage.
+    return false;
+  }
+  // Modern / non-historical war taste: require war/history genre; period epics
+  // without modern-military markers are a different interest.
+  if (!(genreSet.has('war') || genreSet.has('history'))) {
+    return false;
+  }
+  if (period && subgenreSet?.size && !hasModernMilitarySignal(subgenreSet)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Soft caution for family/faith period drama under a historical-warfare profile.
+ * Not a negative preference from missing family evidence on seeds.
+ */
+export function familyHistoricalVsWarfareFactor(genreSet, subgenreSet, profile) {
+  if (!genreSet?.has('family')) {
+    return 1;
+  }
+  if (!profileWarInterestIsHistorical(profile)) {
+    return 1;
+  }
+  if (!hasHistoricalPeriodSignal(subgenreSet)) {
+    return 1;
+  }
+  // Stronger than similarity-only audience dampen — family/faith period drama
+  // must not sit in historical-warfare Top8 via soft-broad adventure|drama pairs.
+  return Math.min(RELEVANCE_AUDIENCE_MISMATCH_FACTOR, 0.38);
+}
+
+/**
+ * Soft cross-era caution on preference channels when a modern-military profile
+ * meets a period epic (or the reverse with modern-military framing). Missing
+ * candidate subgenres → 1 (metadata-safe).
+ */
+export function crossEraWarfarePreferenceFactor(genreSet, subgenreSet, profile) {
+  if (!genreSet || !profile) {
+    return 1;
+  }
+  const historicalProfile = profileWarInterestIsHistorical(profile);
+  const period = hasHistoricalPeriodSignal(subgenreSet);
+  const modernMarks = hasModernMilitarySignal(subgenreSet);
+  if (historicalProfile) {
+    if (modernMarks) {
+      return RELEVANCE_AUDIENCE_MISMATCH_FACTOR;
+    }
+    return 1;
+  }
+  // Non-historical war taste facing period warfare without military markers.
+  const hasWarTaste = (Number(profile?.genreAffinity?.war) || 0) > 0.12
+    || (Number(profile?.genreAffinity?.history) || 0) > 0.12
+    || (Array.isArray(profile?.interestClusters) && profile.interestClusters.some((c) => {
+      const family = normalizeGenre(c?.tasteFamily) || '';
+      return family === 'war' || family === 'history';
+    }));
+  if (!hasWarTaste) {
+    return 1;
+  }
+  if (period && subgenreSet?.size && !modernMarks
+    && hasHistoricalWarfareFraming(genreSet, subgenreSet)) {
+    return RELEVANCE_AUDIENCE_MISMATCH_FACTOR;
+  }
+  return 1;
+}
+
+/**
+ * Soft format caution for anime/animation candidates when the user has no
+ * positive animated evidence. Not a dislike — only softens specialty/coverage
+ * earned via live-action genre overlap (fantasy ≠ anime).
+ * V4.9.8: covers animation as well as anime; stronger caution (was 0.72).
+ */
+export function animeLiveActionCoverageFactor(genreSet, profile) {
+  if (!genreSet?.has('anime') && !genreSet?.has('animation')) {
+    return 1;
+  }
+  const animeAff = Number(profile?.genreAffinity?.anime) || 0;
+  const animationAff = Number(profile?.genreAffinity?.animation) || 0;
+  if (animeAff > 0.12 || animationAff > 0.12) {
+    return 1;
+  }
+  const seeds = preferencePositiveSeedRows(profile);
+  let animeMass = 0;
+  seeds.forEach((seed) => {
+    const genres = seed.genreSet || new Set();
+    if (genres.has('anime') || genres.has('animation')) {
+      animeMass += Math.max(0, Number(seed.weight) || 0);
+    }
+  });
+  if (animeMass >= 0.35) {
+    return 1;
+  }
+  // Soft caution only — absence of anime ratings is not treated as a dislike.
+  return PREFERENCE_ANIMATED_FORMAT_CAUTION;
+}
+
+/**
  * Preference relevance with explainable parts (same numeric score as before).
  * Does not change ranking math — only exposes component contributions for diagnostics.
  */
@@ -1380,6 +1842,12 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
   const subgenres = candidateIndex?.subgenres || mediaSubgenres(media);
   const genreSet = candidateIndex?.genreSet || new Set(genres);
   const subgenreSet = candidateIndex?.subgenreSet || new Set(subgenres);
+  // V4.9.6/7: soft anime↔live-action and family-period↔warfare caution
+  // (not negative preferences from missing evidence).
+  const animeFormatFactor = animeLiveActionCoverageFactor(genreSet, profile);
+  const familyWarfareFactor = familyHistoricalVsWarfareFactor(genreSet, subgenreSet, profile);
+  const crossEraFactor = crossEraWarfarePreferenceFactor(genreSet, subgenreSet, profile);
+  const specialtyFormatFactor = animeFormatFactor * familyWarfareFactor * crossEraFactor;
   // V4.9: concentrated subgenre focus agreement (missing candidate subs → 1;
   // strong distinctive genre hits use a soft floor when sub lexicons differ).
   focusFactor = subgenreFocusFactor(profile, subgenres, genres);
@@ -1451,13 +1919,49 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
         + mean(positiveWeighted) * PREFERENCE_POSITIVE_MEAN_WEIGHT)
         * multiFacetFactor
         * focusFactor;
+      // V4.9.8: format caution also softens the positive blend so anime/animation
+      // cannot fully inherit live-action fantasy affinity (absence ≠ dislike).
+      if (animeFormatFactor < 1) {
+        const damp = positiveBlend * (1 - animeFormatFactor);
+        positiveBlend -= damp;
+      }
+      // Family-period vs warfare also softens the soft-broad blend so religious
+      // historical drama cannot ride adventure|drama pairs into warfare Top8.
+      if (familyWarfareFactor < 1) {
+        const damp = positiveBlend * (1 - familyWarfareFactor);
+        positiveBlend -= damp;
+      }
       score += positiveBlend;
     }
     // Soft-broad negatives (e.g. animation from one disliked comedy) transfer weakly.
+    // V4.9.8: negatives live in genreNegativeAffinity so one MobLand 2 cannot
+    // flip crime affinity negative; distinctive genres with positive likes skip
+    // genre-level negative pull (item-similarity negatives stay content-specific).
+    // Soft-broad co-tag negatives (drama on Vikings/VQ) also skip when the
+    // candidate already hits a liked distinctive specialty — otherwise every
+    // crime|drama title inherits an unrelated drama tax.
     const softNegatives = [];
+    const negMap = profile.genreNegativeAffinity || {};
+    const hitsDistinctivePositive = genres.some((genre) => (
+      !PREFERENCE_SOFT_BROAD_GENRES.has(genre)
+      && (Number(affinityMap?.[genre] ?? profile.genreAffinity?.[genre]) || 0)
+        >= PREFERENCE_DISTINCTIVE_NEGATIVE_SKIP_AFFINITY
+    ));
     genres.forEach((genre, index) => {
-      const value = effective[index];
+      const legacyNeg = effective[index] < 0 ? effective[index] : 0;
+      const splitNeg = Number(negMap[genre]) || 0;
+      const value = legacyNeg < 0 ? legacyNeg : splitNeg;
       if (!(value < 0)) {
+        return;
+      }
+      const positiveAff = Number(affinityMap?.[genre] ?? profile.genreAffinity?.[genre]) || 0;
+      if (
+        !PREFERENCE_SOFT_BROAD_GENRES.has(genre)
+        && positiveAff >= PREFERENCE_DISTINCTIVE_NEGATIVE_SKIP_AFFINITY
+      ) {
+        return;
+      }
+      if (PREFERENCE_SOFT_BROAD_GENRES.has(genre) && hitsDistinctivePositive) {
         return;
       }
       softNegatives.push(
@@ -1556,7 +2060,7 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
       * focusFactor;
 
     if (bestPairWeighted > 0) {
-      pairContribution = bestPairWeighted * PREFERENCE_PAIR_BOOST * evidenceFactor;
+      pairContribution = bestPairWeighted * PREFERENCE_PAIR_BOOST * evidenceFactor * specialtyFormatFactor;
       score += pairContribution;
     }
 
@@ -1579,7 +2083,9 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
         if (!focus.length) {
           return;
         }
-        const matched = focus.filter((genre) => genreSet.has(genre));
+        const matched = focus.filter((genre) => (
+          candidateMatchesDistinctiveSpecialty(genre, genreSet, subgenreSet, profile)
+        ));
         if (!matched.length) {
           return;
         }
@@ -1588,14 +2094,20 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
           .map((genre) => effectiveGenreAffinity(genre, profile, affinityMap))
           .filter((value) => value > 0));
         if (hitAffinity > 0) {
-          clusterScores.push(hitAffinity * coverage);
+          clusterScores.push({
+            score: hitAffinity * coverage,
+            family: distinctiveTasteFamily(cluster.genres || focus) || cluster.key || matched[0],
+          });
         }
       });
-      clusterScores.sort((left, right) => right - left);
+      clusterScores.sort((left, right) => right.score - left.score);
       if (clusterScores.length) {
-        // Primary cluster full credit; second interest gets a smaller share.
-        const multi = clusterScores[0] + (clusterScores[1] || 0) * 0.4;
-        clusterContribution = multi * PREFERENCE_CLUSTER_MATCH_BOOST * evidenceFactor;
+        // Primary cluster full credit; second share only from a different taste family
+        // so crime|thriller + crime|mystery do not double-pay as "multi-interest".
+        const primary = clusterScores[0];
+        const secondary = clusterScores.find((row) => row.family !== primary.family) || null;
+        const multi = primary.score + (secondary ? secondary.score * 0.4 : 0);
+        clusterContribution = multi * PREFERENCE_CLUSTER_MATCH_BOOST * evidenceFactor * specialtyFormatFactor;
         score += clusterContribution;
       }
     }
@@ -1603,11 +2115,21 @@ export function scoreCandidatePreferenceBreakdown(media, profile, {
     // Distinctive coverage uses *meaningful* non-soft-broad positives only.
     // Incidental co-tags (one crime label on a comedy-primary profile) must not
     // punish candidates that match the dominant soft-broad taste.
-    const topDistinctive = meaningfulDistinctiveGenres(profile).slice(0, 3);
+    // V4.9.3: evaluate the full specialty set (cluster families included). A
+    // fantasy/western hit must not be treated as broad-only because louder
+    // crime/thriller tags filled an affinity top-3 list.
+    const topDistinctive = meaningfulDistinctiveGenres(profile);
     if (topDistinctive.length) {
-      const matchedDistinctive = topDistinctive.filter((genre) => genreSet.has(genre));
+      const matchedDistinctive = topDistinctive.filter((genre) => (
+        candidateMatchesDistinctiveSpecialty(genre, genreSet, subgenreSet, profile)
+      ));
       if (matchedDistinctive.length) {
-        const coverage = matchedDistinctive.length / topDistinctive.length;
+        // V4.9.3: a clean hit on any strong specialty family earns full coverage
+        // credit for that hit. Unrelated other families (fantasy beside crime)
+        // must not dilute Sons-of-Anarchy-style mono-specialty matches; affinity
+        // strength already differentiates fantasy vs crime via hitMean.
+        // V4.9.6/7: anime / family-period soft-caution on specialty coverage.
+        const coverage = 1 * specialtyFormatFactor;
         const hitMean = mean(matchedDistinctive
           .map((genre) => effectiveGenreAffinity(genre, profile, affinityMap))
           .filter((value) => value > 0));

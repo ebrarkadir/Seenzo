@@ -10,12 +10,16 @@ import {
 } from '../services/supabase/friendsRecommendations';
 import { useTracking } from '../tracking/TrackingContext';
 import {
+  FRIENDS_LIKE_MIN_RATING,
   FRIENDS_RECOMMEND_RAIL_LIMIT,
-  FRIENDS_RECOMMEND_SEE_ALL_LIMIT,
   FRIENDS_RECOMMEND_SEE_ALL_PAGE_SIZE,
+  FRIENDS_SOCIAL_RECENCY_AVAILABLE,
   buildFriendsForYouRecommendations,
   buildFriendsMostLikedRecommendations,
   filterFriendsLikedCandidates,
+  resolveContributingFriendCount,
+  resolveContributingFriendCountSource,
+  resolveFriendsContributingInitialLimit,
   resolveFriendsSeeAllInitialLimit,
   resolveFriendsSeeAllNextLimit,
 } from '../tracking/friendsRecommendations';
@@ -71,6 +75,11 @@ export default function useFriendsRecommendations({
   const [truncated, setTruncated] = useState(false);
   const [poolComplete, setPoolComplete] = useState(true);
   const [source, setSource] = useState(null);
+  const [fallbackUsed, setFallbackUsed] = useState(false);
+  const [fallbackReason, setFallbackReason] = useState(null);
+  const [rpcErrorCode, setRpcErrorCode] = useState(null);
+  const [rpcContributingFriendCount, setRpcContributingFriendCount] = useState(null);
+  const [poolTruncated, setPoolTruncated] = useState(false);
   const [uniqueCounts, setUniqueCounts] = useState({ movie: 0, show: 0 });
   const runId = useRef(0);
   const hydrateRunId = useRef(0);
@@ -122,6 +131,11 @@ export default function useFriendsRecommendations({
       setUniqueCounts({ movie: 0, show: 0 });
       setPoolComplete(true);
       setSource(null);
+      setFallbackUsed(false);
+      setFallbackReason(null);
+      setRpcErrorCode(null);
+      setRpcContributingFriendCount(null);
+      setPoolTruncated(false);
       return;
     }
     const current = runId.current + 1;
@@ -140,9 +154,16 @@ export default function useFriendsRecommendations({
       }
       setRawCandidates(result.candidates || []);
       setTruncated(Boolean(result.truncated));
+      setPoolTruncated(Boolean(result.truncated));
       setPoolComplete(Boolean(result.poolComplete));
       setUniqueCounts(result.uniqueCounts || { movie: 0, show: 0 });
       setSource(result.source || null);
+      setFallbackUsed(Boolean(result.fallbackUsed));
+      setFallbackReason(result.fallbackReason || null);
+      setRpcErrorCode(result.rpcErrorCode || null);
+      setRpcContributingFriendCount(
+        result.contributingFriendCount == null ? null : result.contributingFriendCount
+      );
       setError(null);
     } catch (requestError) {
       if (runId.current !== current) {
@@ -153,6 +174,11 @@ export default function useFriendsRecommendations({
       setUniqueCounts({ movie: 0, show: 0 });
       setPoolComplete(true);
       setSource(null);
+      setFallbackUsed(false);
+      setFallbackReason(null);
+      setRpcErrorCode(requestError?.code || requestError?.cause?.code || null);
+      setRpcContributingFriendCount(null);
+      setPoolTruncated(false);
       setError(requestError);
     } finally {
       if (runId.current === current) {
@@ -239,13 +265,28 @@ export default function useFriendsRecommendations({
     || null
   ), [hydrated, kind]);
 
+  const contributingFriendCount = useMemo(
+    () => resolveContributingFriendCount(candidates, rpcContributingFriendCount),
+    [candidates, rpcContributingFriendCount]
+  );
+
+  const contributingFriendCountSource = useMemo(
+    () => resolveContributingFriendCountSource(candidates, rpcContributingFriendCount),
+    [candidates, rpcContributingFriendCount]
+  );
+
+  const initialDisplayLimit = useMemo(
+    () => resolveFriendsContributingInitialLimit(contributingFriendCount),
+    [contributingFriendCount]
+  );
+
+  // Always rank the full eligible pool; apply Discover rail / See All caps after ranking.
   const rankLimit = useMemo(() => {
     if (limitProp != null && Number.isFinite(limitProp)) {
       return Math.max(0, limitProp);
     }
     if (isSeeAll) {
-      // Rank the full loaded eligible pool; UI paginates 20 at a time.
-      return Math.max(candidates.length, FRIENDS_RECOMMEND_SEE_ALL_LIMIT);
+      return candidates.length;
     }
     return FRIENDS_RECOMMEND_RAIL_LIMIT;
   }, [candidates.length, isSeeAll, limitProp]);
@@ -289,12 +330,15 @@ export default function useFriendsRecommendations({
       ...buildFriendsMostLikedRecommendations(candidates, {
         resolveMedia,
         limit: rankLimit,
+        contributingFriendCount,
+        recencyAvailable: FRIENDS_SOCIAL_RECENCY_AVAILABLE,
         t,
       }),
       candidateCount: candidates.length,
     };
   }, [
     candidates,
+    contributingFriendCount,
     kind,
     mode,
     profile,
@@ -308,16 +352,28 @@ export default function useFriendsRecommendations({
   ]);
 
   const items = result.items || [];
+  const seeAllInitialLimit = resolveFriendsSeeAllInitialLimit(
+    items.length,
+    contributingFriendCount
+  );
 
   return {
     signedIn,
     loading: loading || hydrating,
     error,
-    truncated,
+    truncated: truncated || poolTruncated,
     poolComplete,
     feedExhausted: poolComplete,
     uniqueCounts,
     source,
+    fallbackUsed,
+    fallbackReason,
+    rpcErrorCode,
+    contributingFriendCount,
+    contributingFriendCountSource,
+    initialDisplayLimit,
+    minRating: FRIENDS_LIKE_MIN_RATING,
+    recencyAvailable: FRIENDS_SOCIAL_RECENCY_AVAILABLE,
     mode,
     mediaKind: kind,
     profile,
@@ -327,7 +383,7 @@ export default function useFriendsRecommendations({
     reason: result.reason || null,
     total: result.total ?? items.length,
     candidateCount: result.candidateCount ?? candidates.length,
-    seeAllInitialLimit: resolveFriendsSeeAllInitialLimit(items.length),
+    seeAllInitialLimit,
     seeAllPageSize: FRIENDS_RECOMMEND_SEE_ALL_PAGE_SIZE,
     refresh,
   };
@@ -335,9 +391,9 @@ export default function useFriendsRecommendations({
 
 export {
   FRIENDS_RECOMMEND_RAIL_LIMIT,
-  FRIENDS_RECOMMEND_SEE_ALL_LIMIT,
   FRIENDS_RECOMMEND_SEE_ALL_PAGE_SIZE,
   normalizeMode,
+  resolveFriendsContributingInitialLimit,
   resolveFriendsSeeAllInitialLimit,
   resolveFriendsSeeAllNextLimit,
 };
