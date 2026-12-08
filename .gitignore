@@ -53,3 +53,14 @@ uidump.xml
 .tmp_*.png
 .tmp_*.xml
 scripts/parse-ui-dump.js
+@'
+
+# Local recommendation audits and review packages
+/audit-results/
+/recommendation-review/
+/recommendation-review*.zip
+/scripts/stress/.trakt-export-cache/
+/scripts/_tmp-*
+/scripts/_diag-*
+/scripts/_repro-*
+'@ | Add-Content .gitignore
