@@ -9,11 +9,15 @@ export default function BookmarkButton({ active, label, onPress, style }) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      hitSlop={8}
+      hitSlop={10}
       onPress={onPress}
       style={[styles.button, style]}
     >
-      <Ionicons name={active ? 'bookmark' : 'bookmark-outline'} size={18} color={active ? colors.primary : colors.text} />
+      <Ionicons
+        name={active ? 'bookmark' : 'bookmark-outline'}
+        size={18}
+        color={active ? colors.primary : colors.text}
+      />
     </Pressable>
   );
 }
@@ -25,6 +29,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(12, 16, 21, 0.78)',
+    backgroundColor: 'rgba(12, 16, 21, 0.82)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
   },
 });

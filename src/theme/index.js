@@ -24,6 +24,8 @@ export const colors = {
 export const spacing = {
   xs: 4,
   sm: 8,
+  /** Mid step on the 4/8/12/16/24/32 scale (between sm and md). */
+  ms: 12,
   md: 16,
   lg: 24,
   xl: 32,

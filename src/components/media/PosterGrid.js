@@ -12,16 +12,19 @@ export default function PosterGrid({
   ListEmptyComponent,
   contentBottom = spacing.lg,
   onEndReached,
+  /** Optional override for column/row gap (recommendation See All uses ~15). */
+  gap = null,
 }) {
   const { width } = useWindowDimensions();
-  const size = posterSize(width);
+  const size = posterSize(width, Number.isFinite(gap) ? { gap } : undefined);
+  const rowGap = size.gap;
 
   return (
     <FlatList
       data={data}
       keyExtractor={keyExtractor}
       numColumns={2}
-      columnWrapperStyle={data.length ? { gap: size.gap, paddingHorizontal: spacing.md, marginBottom: size.gap } : undefined}
+      columnWrapperStyle={data.length ? { gap: rowGap, paddingHorizontal: spacing.md, marginBottom: rowGap } : undefined}
       contentContainerStyle={{ paddingTop: spacing.sm, paddingBottom: contentBottom, flexGrow: 1 }}
       ListHeaderComponent={ListHeaderComponent}
       ListFooterComponent={ListFooterComponent}

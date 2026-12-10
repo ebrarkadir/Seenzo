@@ -6,10 +6,65 @@ import { colors, radii, spacing, typography } from '../../theme';
 import BookmarkButton from './BookmarkButton';
 import MatchFitLabel from './MatchFitLabel';
 
-export function posterSize(windowWidth) {
-  const gap = spacing.sm + 4;
+const TITLE_LINES = 2;
+const RATING_AMBER = '#FBBF24';
+const DEFAULT_GRID_GAP = spacing.ms;
+/** Row gap for recommendation See All grids (16 on the design scale). */
+export const RECOMMENDATION_GRID_GAP = spacing.md;
+
+export function posterSize(windowWidth, options = {}) {
+  const gap = Number.isFinite(options.gap) ? options.gap : DEFAULT_GRID_GAP;
   const width = Math.floor((windowWidth - spacing.md * 2 - gap) / 2);
   return { width, height: Math.round(width * 1.5), gap };
+}
+
+function RecommendationMeta({ metaLine, rating }) {
+  const hasMeta = typeof metaLine === 'string' && metaLine.trim().length > 0;
+  const hasRating = rating != null && Number.isFinite(Number(rating));
+  if (!hasMeta && !hasRating) {
+    return null;
+  }
+  return (
+    <View style={styles.recMetaRow}>
+      {hasMeta ? (
+        <Text style={styles.recMeta} numberOfLines={1}>
+          {metaLine}
+        </Text>
+      ) : null}
+      {hasMeta && hasRating ? <Text style={styles.metaSep}>·</Text> : null}
+      {hasRating ? (
+        <View style={styles.ratingChip} accessibilityLabel={`Trakt ${rating}`}>
+          <Ionicons name="star" size={11} color={RATING_AMBER} />
+          <Text style={styles.ratingText} numberOfLines={1}>
+            {String(rating)}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function RecommendationReason({ text, tone = 'personal' }) {
+  if (typeof text !== 'string' || !text.trim()) {
+    return null;
+  }
+  const isSocial = tone === 'social';
+  return (
+    <View style={[styles.reasonChip, isSocial && styles.reasonChipSocial]}>
+      <Ionicons
+        name={isSocial ? 'people' : 'sparkles'}
+        size={11}
+        color={isSocial ? colors.textSecondary : colors.primary}
+        style={styles.reasonIcon}
+      />
+      <Text
+        style={[styles.reasonText, isSocial && styles.reasonTextSocial]}
+        numberOfLines={3}
+      >
+        {text}
+      </Text>
+    </View>
+  );
 }
 
 export default function PosterTile({
@@ -18,6 +73,10 @@ export default function PosterTile({
   title,
   meta,
   detail = null,
+  metaLine = null,
+  rating = null,
+  /** personal = taste reason; social = friends proof line */
+  detailTone = 'personal',
   width,
   height,
   status,
@@ -33,9 +92,20 @@ export default function PosterTile({
   bottomOverlay = null,
   matchPercent = null,
   matchAvailable = false,
+  /**
+   * default — browse/search/library cards.
+   * recommendation — rails / See All / friends cards.
+   */
+  variant = 'default',
+  /** @deprecated No longer reserves empty title height; kept for call-site compatibility. */
+  alignText: _alignText = false,
 }) {
+  const isRecommendation = variant === 'recommendation';
+  const hasLegacyMeta = typeof meta === 'string' ? meta.trim().length > 0 : Boolean(meta);
+  const hasLegacyDetail = typeof detail === 'string' ? detail.trim().length > 0 : Boolean(detail);
+
   return (
-    <View style={{ width }}>
+    <View style={[styles.root, { width }]}>
       <View style={[styles.posterFrame, { width, height }]}>
         <Pressable
           accessibilityRole="button"
@@ -53,7 +123,7 @@ export default function PosterTile({
           ) : null}
           {badge ? (
             <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badge}</Text>
+              <Text style={styles.badgeText} numberOfLines={1}>{badge}</Text>
             </View>
           ) : null}
         </Pressable>
@@ -63,6 +133,14 @@ export default function PosterTile({
           variant="capsule"
           style={styles.matchCapsule}
         />
+        {onBookmark ? (
+          <BookmarkButton
+            active={watchlisted}
+            label={bookmarkLabel}
+            onPress={onBookmark}
+            style={styles.bookmark}
+          />
+        ) : null}
         {bottomOverlay ? (
           <View pointerEvents="box-none" style={styles.bottomOverlaySlot}>
             {bottomOverlay}
@@ -74,29 +152,43 @@ export default function PosterTile({
         accessibilityLabel={accessibilityLabel || title}
         accessibilityState={accessibilityState}
         onPress={onPress}
+        style={styles.textPress}
       >
-        <Text style={styles.title} numberOfLines={2}>
+        <Text
+          style={isRecommendation ? styles.recTitle : styles.title}
+          numberOfLines={TITLE_LINES}
+        >
           {title}
         </Text>
-        {meta ? (
-          <Text style={styles.meta} numberOfLines={1}>
-            {meta}
-          </Text>
-        ) : null}
-        {detail ? (
-          <Text style={styles.detail} numberOfLines={1}>
-            {detail}
-          </Text>
-        ) : null}
+
+        {isRecommendation ? (
+          <>
+            <RecommendationMeta metaLine={metaLine} rating={rating} />
+            <RecommendationReason text={detail} tone={detailTone} />
+          </>
+        ) : (
+          <>
+            {hasLegacyMeta ? (
+              <Text style={styles.meta} numberOfLines={1}>
+                {meta}
+              </Text>
+            ) : null}
+            {hasLegacyDetail ? (
+              <Text style={styles.detail} numberOfLines={1}>
+                {detail}
+              </Text>
+            ) : null}
+          </>
+        )}
       </Pressable>
-      {onBookmark ? (
-        <BookmarkButton active={watchlisted} label={bookmarkLabel} onPress={onBookmark} style={styles.bookmark} />
-      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    position: 'relative',
+  },
   posterFrame: {
     position: 'relative',
     overflow: 'hidden',
@@ -107,33 +199,103 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  image: {
-    borderRadius: radii.md,
-    backgroundColor: colors.surfaceElevated,
-  },
   indicator: {
     height: 4,
     marginTop: -4,
     borderBottomLeftRadius: radii.md,
     borderBottomRightRadius: radii.md,
   },
+  textPress: {
+    width: '100%',
+  },
   title: {
     ...typography.caption,
+    fontSize: 13,
+    lineHeight: 17,
     color: colors.text,
     fontWeight: '600',
-    marginTop: spacing.sm,
+    marginTop: spacing.sm - 1,
+  },
+  recTitle: {
+    fontSize: 14,
+    lineHeight: 18,
+    color: colors.text,
+    fontWeight: '700',
+    marginTop: 7,
   },
   meta: {
     ...typography.label,
     color: colors.textSecondary,
     fontWeight: '500',
-    marginTop: 2,
+    marginTop: 3,
   },
   detail: {
     ...typography.label,
     color: colors.textMuted,
     fontWeight: '500',
-    marginTop: 2,
+    marginTop: 3,
+  },
+  recMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'nowrap',
+    gap: 4,
+    marginTop: 3,
+    minWidth: 0,
+  },
+  recMeta: {
+    fontSize: 11,
+    lineHeight: 14,
+    color: colors.textSecondary,
+    fontWeight: '500',
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  metaSep: {
+    fontSize: 11,
+    lineHeight: 14,
+    color: colors.textMuted,
+    flexShrink: 0,
+  },
+  ratingChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    flexShrink: 0,
+  },
+  ratingText: {
+    fontSize: 11,
+    lineHeight: 14,
+    color: RATING_AMBER,
+    fontWeight: '700',
+  },
+  reasonChip: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 5,
+    marginTop: 4,
+    paddingHorizontal: spacing.sm - 2,
+    paddingVertical: spacing.xs,
+    borderRadius: radii.sm + 2,
+    backgroundColor: 'rgba(121, 196, 255, 0.12)',
+    minWidth: 0,
+  },
+  reasonChipSocial: {
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+  },
+  reasonIcon: {
+    marginTop: 1,
+  },
+  reasonText: {
+    fontSize: 11,
+    lineHeight: 15,
+    color: colors.textSecondary,
+    fontWeight: '500',
+    flex: 1,
+    minWidth: 0,
+  },
+  reasonTextSocial: {
+    color: colors.textSecondary,
   },
   check: {
     position: 'absolute',
@@ -155,6 +317,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: spacing.sm,
     bottom: spacing.sm + 4,
+    maxWidth: '70%',
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
     borderRadius: radii.full,
@@ -162,6 +325,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.label,
+    fontSize: 11,
     color: colors.text,
   },
   matchCapsule: {
@@ -178,8 +342,8 @@ const styles = StyleSheet.create({
   },
   bookmark: {
     position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
+    top: 6,
+    right: 6,
     zIndex: 3,
   },
 });

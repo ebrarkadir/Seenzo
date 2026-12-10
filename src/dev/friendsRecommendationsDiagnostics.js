@@ -24,7 +24,6 @@ import {
   FRIENDS_RECOMMEND_RAIL_LIMIT,
   FRIENDS_RECOMMEND_SEE_ALL_PAGE_SIZE,
   FRIENDS_SOCIAL_RECENCY_AVAILABLE,
-  buildFriendsForYouRecommendations,
   buildFriendsMostLikedRecommendations,
   filterFriendsLikedCandidates,
   resolveContributingFriendCount,
@@ -34,7 +33,10 @@ import {
   summarizeFriendsExclusionCounts,
 } from '../tracking/friendsRecommendations';
 import { resolveMovie, resolveShow } from '../data/mediaLibrary';
-import { buildPreferenceProfile, PREFERENCE_ENGINE_VERSION } from '../tracking/preferenceProfile';
+import { buildPreferenceProfile } from '../tracking/preferenceProfile';
+
+import { buildFriendsForYouRecommendationsRuntime } from '../tracking/recommendEngineRuntime';
+import { V5_ENGINE_VERSION } from '../tracking/v5/constants';
 
 const TOP_N = 20;
 
@@ -159,7 +161,7 @@ function buildKindReport({
     eligible,
     profileReady: Boolean(profile?.ready),
     profileReason: profile?.reason || null,
-    engineVersion: PREFERENCE_ENGINE_VERSION,
+    engineVersion: V5_ENGINE_VERSION,
     t,
   };
 }
@@ -200,11 +202,11 @@ async function rankKindReport(base, {
     total: 0,
     candidateCount: filteredEligible.length,
   };
-  let forYouDroppedByV49 = 0;
+  let forYouDroppedByEngine = 0;
 
   if (profile?.ready) {
     forYou = {
-      ...buildFriendsForYouRecommendations(filteredEligible, {
+      ...buildFriendsForYouRecommendationsRuntime(filteredEligible, {
         profile,
         mediaKind: kind,
         moviesState,
@@ -217,7 +219,7 @@ async function rankKindReport(base, {
       }),
       candidateCount: filteredEligible.length,
     };
-    forYouDroppedByV49 = Math.max(0, filteredEligible.length - (forYou.total || forYou.items.length || 0));
+    forYouDroppedByEngine = Math.max(0, filteredEligible.length - (forYou.total || forYou.items.length || 0));
   }
 
   const mostLikedTop = mapRankedRows(mostLiked.items.slice(0, TOP_N), { includeMatch: false });
@@ -229,7 +231,7 @@ async function rankKindReport(base, {
     mostLikedEligibleCount: mostLiked.total ?? mostLiked.items.length,
     forYouEligibleCount: forYou.total ?? (forYou.items || []).length,
     forYouInputCount: filteredEligible.length,
-    forYouDroppedByV49,
+    forYouDroppedByEngine,
     discoverRailCount: Math.min(FRIENDS_RECOMMEND_RAIL_LIMIT, mostLiked.items.length),
     seeAllTotalCount: mostLiked.total ?? mostLiked.items.length,
     seeAllInitialWindow: resolveFriendsSeeAllInitialLimit(

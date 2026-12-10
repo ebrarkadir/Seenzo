@@ -15,7 +15,12 @@ export default function SegmentedControl({ options, value, onChange }) {
             onPress={() => onChange(option.value)}
             style={[styles.option, selected && styles.optionSelected]}
           >
-            <Text style={[styles.label, selected && styles.labelSelected]}>{option.label}</Text>
+            <Text
+              style={[styles.label, selected && styles.labelSelected]}
+              numberOfLines={1}
+            >
+              {option.label}
+            </Text>
           </Pressable>
         );
       })}
@@ -33,23 +38,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
+    gap: 3,
   },
   option: {
     flex: 1,
     minHeight: 36,
+    minWidth: 0,
     borderRadius: radii.sm + 2,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
   optionSelected: {
-    backgroundColor: colors.surfaceElevated,
+    backgroundColor: 'rgba(121, 196, 255, 0.16)',
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(121, 196, 255, 0.35)',
   },
   label: {
     ...typography.label,
-    color: colors.textSecondary,
+    color: colors.textMuted,
+    textAlign: 'center',
+    fontWeight: '600',
   },
   labelSelected: {
     color: colors.primary,
+    fontWeight: '700',
   },
 });

@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import { colors, radii, typography } from '../../theme';
+import { matchBadgeTone } from './matchBadgeTone';
 
 /**
  * Seenzo Match Score label. Hides when unavailable (cold-start / no genres).
@@ -30,6 +31,7 @@ export default function MatchFitLabel({
   if (!Number.isFinite(value)) {
     return null;
   }
+  const tone = matchBadgeTone(value);
   // New keys have English fallbacks until the app's locale catalog is updated.
   // No existing numeric scoring or ranking logic is changed here.
   const a11y = t('match.indexBadgeA11y', {
@@ -50,18 +52,29 @@ export default function MatchFitLabel({
         style={[
           styles.capsule,
           variant === 'inline' && styles.capsuleInline,
+          {
+            backgroundColor: tone.background,
+            borderColor: `${tone.foreground}33`,
+          },
           style,
         ]}
       >
         {showSparkle ? (
           <Ionicons
             name="sparkles"
-            size={variant === 'inline' ? 9 : 10}
-            color={colors.text}
+            size={variant === 'inline' ? 9 : 11}
+            color={tone.foreground}
             style={styles.sparkle}
           />
         ) : null}
-        <Text style={[styles.capsuleText, variant === 'inline' && styles.capsuleTextInline]} numberOfLines={1}>
+        <Text
+          style={[
+            styles.capsuleText,
+            variant === 'inline' && styles.capsuleTextInline,
+            { color: tone.foreground },
+          ]}
+          numberOfLines={1}
+        >
           {label}
         </Text>
       </View>
@@ -70,7 +83,7 @@ export default function MatchFitLabel({
 
   return (
     <Text
-      style={[styles.label, style]}
+      style={[styles.label, { color: tone.foreground }, style]}
       numberOfLines={numberOfLines}
       accessibilityLabel={a11y}
     >
@@ -89,29 +102,26 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 3,
-    maxWidth: '78%',
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    maxWidth: '76%',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     borderRadius: radii.full,
-    backgroundColor: 'rgba(8, 10, 14, 0.72)',
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
   },
   capsuleInline: {
     maxWidth: '100%',
     alignSelf: 'flex-start',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    backgroundColor: 'rgba(8, 10, 14, 0.55)',
+    paddingHorizontal: 7,
+    paddingVertical: 3,
   },
   sparkle: {
     marginTop: 0.5,
   },
   capsuleText: {
-    ...typography.label,
-    color: colors.text,
+    fontSize: 11,
+    lineHeight: 14,
     fontWeight: '700',
-    letterSpacing: 0.2,
+    letterSpacing: 0.15,
     flexShrink: 1,
   },
   capsuleTextInline: {

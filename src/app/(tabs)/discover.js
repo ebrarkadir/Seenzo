@@ -38,10 +38,10 @@ import {
 } from '../../services/trakt/catalog';
 import { getTraktConfigStatus } from '../../services/trakt/config';
 import { mergeCatalogPage } from '../../services/trakt/normalize';
+import { createBrowseRequestGate, normalizeSearchQuery, rankSearchResults } from '../../services/trakt/searchRelevance';
 import { colors, spacing, typography } from '../../theme';
 import {
   DISCOVER_RECOMMEND_RAIL_LIMIT,
-  buildDiscoverRecommendations,
   discoverPreferenceMessage,
 } from '../../tracking/discoverRecommendations';
 import { logDiscoverRanking } from '../../tracking/discoverDiagnostics';
@@ -50,6 +50,10 @@ import {
   buildPreferenceProfile,
   preferenceGenrePoolSlugs,
 } from '../../tracking/preferenceProfile';
+import {
+  buildDiscoverRecommendationsRuntime,
+  useRecommendEngine,
+} from '../../tracking/recommendEngineRuntime';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
   isMovieWatchlisted,
@@ -81,9 +85,11 @@ export default function DiscoverScreen() {
   const [moviePoolError, setMoviePoolError] = useState(null);
   const [showPoolError, setShowPoolError] = useState(null);
   const [friendsMode, setFriendsMode] = useState(FRIENDS_REC_MODE_MOST_LIKED);
-  const requestId = useRef(0);
-  const timer = useRef(null);
+  const requestGate = useRef(null);
+  if (!requestGate.current) requestGate.current = createBrowseRequestGate();
+  const [resultKey, setResultKey] = useState(null);
   const recommendRunId = useRef(0);
+  const recommendEngine = useRecommendEngine();
   const config = getTraktConfigStatus();
   const {
     shows: trackedShows,
@@ -93,7 +99,16 @@ export default function DiscoverScreen() {
     toggleMovieWatchlist,
   } = useTracking();
   const { favorites } = useProfile();
-  const searching = debounced.length >= 2;
+  const searchText = normalizeSearchQuery(query);
+  const searching = searchText.length > 0;
+  const pendingSearch = searchText !== debounced;
+  const browseKey = JSON.stringify([filter, debounced]);
+  const resultCurrent = !pendingSearch && resultKey === browseKey;
+  const displayLoading = !resultCurrent || loading;
+  const visibleItems = useMemo(() => {
+    if (!resultCurrent) return [];
+    return searching ? rankSearchResults(items, debounced) : items;
+  }, [resultCurrent, searching, items, debounced]);
   const isMovieFilter = filter === 'movie';
   const friendsMediaKind = isMovieFilter ? 'movie' : 'show';
   const friendsRec = useFriendsRecommendations({
@@ -153,19 +168,22 @@ export default function DiscoverScreen() {
     );
   }, [favoriteShowIds, mediaRevision, showRatings, trackedShows]);
 
-  const movieRecommendations = useMemo(
-    () => buildDiscoverRecommendations(moviePool, {
+  const movieRecommendations = useMemo(() => {
+    const engineKey = `${recommendEngine.mode}:${recommendEngine.revision}`;
+    return buildDiscoverRecommendationsRuntime(moviePool, {
       profile: movieProfile,
       mediaKind: 'movie',
       moviesState: trackedMovies,
       limit: DISCOVER_RECOMMEND_RAIL_LIMIT,
       t,
-    }),
-    [moviePool, movieProfile, t, trackedMovies]
-  );
+      engineKey,
+      engineMode: recommendEngine.mode,
+    });
+  }, [moviePool, movieProfile, recommendEngine.mode, recommendEngine.revision, t, trackedMovies]);
 
   const showRecommendations = useMemo(() => {
-    const next = buildDiscoverRecommendations(showPool, {
+    const engineKey = `${recommendEngine.mode}:${recommendEngine.revision}`;
+    const next = buildDiscoverRecommendationsRuntime(showPool, {
       profile: showProfile,
       mediaKind: 'show',
       showsState: trackedShows,
@@ -173,6 +191,8 @@ export default function DiscoverScreen() {
       resolveShow,
       limit: DISCOVER_RECOMMEND_RAIL_LIMIT,
       t,
+      engineKey,
+      engineMode: recommendEngine.mode,
     });
     logDiscoverRanking({
       mediaKind: 'show',
@@ -183,23 +203,22 @@ export default function DiscoverScreen() {
       limit: 20,
     });
     return next;
-  }, [showPool, showProfile, showRatings, t, trackedShows]);
+  }, [recommendEngine.mode, recommendEngine.revision, showPool, showProfile, showRatings, t, trackedShows]);
 
-  const onQuery = (text) => {
-    setQuery(text);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setLoading(true);
-      setDebounced(text.trim());
-    }, 400);
-  };
+  const onQuery = setQuery;
+
+  useEffect(() => {
+    if (!pendingSearch) return undefined;
+    const timer = setTimeout(() => setDebounced(searchText), searching ? 400 : 0);
+    return () => clearTimeout(timer);
+  }, [pendingSearch, searchText, searching]);
 
   const moviePoolKey = movieProfile.ready
-    ? `m:${(movieProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(movieProfile).join(',')}`
-    : 'm:base';
+    ? `m:${recommendEngine.mode}:r${recommendEngine.revision}:${(movieProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(movieProfile).join(',')}`
+    : `m:${recommendEngine.mode}:r${recommendEngine.revision}:base`;
   const showPoolKey = showProfile.ready
-    ? `s:${(showProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(showProfile).join(',')}`
-    : 's:base';
+    ? `s:${recommendEngine.mode}:r${recommendEngine.revision}:${(showProfile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(showProfile).join(',')}`
+    : `s:${recommendEngine.mode}:r${recommendEngine.revision}:base`;
   const activePoolKey = isMovieFilter ? moviePoolKey : showPoolKey;
 
   useEffect(() => {
@@ -288,70 +307,73 @@ export default function DiscoverScreen() {
   }, [activePoolKey, config.ready, isMovieFilter, searching]);
 
   useEffect(() => {
-    if (!config.ready) {
-      return undefined;
-    }
-    const current = requestId.current + 1;
-    requestId.current = current;
-    let active = true;
-    const searchText = searching ? debounced : '';
-    const task = searchText
+    if (!config.ready || pendingSearch) return undefined;
+    const gate = requestGate.current;
+    const generation = gate.begin();
+    setLoading(true);
+    setItems([]);
+    setPage(1);
+    setPageCount(1);
+    setError(null);
+    setResultKey(null);
+    const task = debounced
       ? filter === 'tv'
-        ? searchShowsPage(searchText, 1)
-        : searchMoviesPage(searchText, 1)
+        ? searchShowsPage(debounced, 1)
+        : searchMoviesPage(debounced, 1)
       : filter === 'tv'
         ? trendingShowsPage(1)
         : trendingMoviesPage(1);
     task
       .then((result) => {
-        if (!active || requestId.current !== current) {
-          return;
-        }
-        setItems(result.items);
+        if (!gate.isCurrent(generation)) return;
+        gate.completeFirst(generation, result.page);
+        setItems(mergeCatalogPage([], result.items));
         setPage(result.page);
         setPageCount(result.pageCount);
-        setError(null);
+        setResultKey(browseKey);
       })
       .catch((requestError) => {
-        if (!active || requestId.current !== current) {
-          return;
-        }
+        if (!gate.isCurrent(generation)) return;
         setItems([]);
         setError(requestError);
+        setResultKey(browseKey);
       })
       .finally(() => {
-        if (active && requestId.current === current) {
-          setLoading(false);
-        }
+        if (gate.isCurrent(generation)) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
-  }, [config.ready, debounced, filter, searching]);
+    return () => gate.cancel(generation);
+  }, [config.ready, debounced, filter, pendingSearch, browseKey]);
 
   const loadMore = () => {
-    if (!config.ready || loading || page >= pageCount) {
-      return;
-    }
+    if (!config.ready || displayLoading || page >= pageCount) return;
+    const gate = requestGate.current;
     const nextPage = page + 1;
-    const searchText = searching ? debounced : '';
-    const task = searchText
+    const generation = gate.tryNext(nextPage);
+    if (generation === null) return;
+    let loadedPage;
+    const task = debounced
       ? filter === 'tv'
-        ? searchShowsPage(searchText, nextPage)
-        : searchMoviesPage(searchText, nextPage)
+        ? searchShowsPage(debounced, nextPage)
+        : searchMoviesPage(debounced, nextPage)
       : filter === 'tv'
         ? trendingShowsPage(nextPage)
         : trendingMoviesPage(nextPage);
     setLoading(true);
     task
       .then((result) => {
+        if (!gate.isCurrent(generation)) return;
+        loadedPage = result.page;
         setItems((current) => mergeCatalogPage(current, result.items));
         setPage(result.page);
         setPageCount(result.pageCount);
         setError(null);
       })
-      .catch((requestError) => setError(requestError))
-      .finally(() => setLoading(false));
+      .catch((requestError) => {
+        if (gate.isCurrent(generation)) setError(requestError);
+      })
+      .finally(() => {
+        if (gate.finishNext(generation, loadedPage)) setLoading(false);
+      });
   };
 
   const openItem = (item) => {
@@ -420,7 +442,7 @@ export default function DiscoverScreen() {
   const canSeeAll = !searching
     && !poolLoading
     && activeProfile.ready
-    && activeRecommendations.items.length > 0;
+    && activeRecommendations.total > 0;
 
   const header = (
     <View>
@@ -428,8 +450,7 @@ export default function DiscoverScreen() {
       <SegmentedControl
         value={filter}
         onChange={(value) => {
-          setLoading(true);
-          setItems([]);
+          if (value === filter) return;
           setManualFilter({ routeType, value });
           if (value === 'movie' && moviePool.length === 0) {
             setMoviePoolLoading(true);
@@ -568,8 +589,8 @@ export default function DiscoverScreen() {
           <DiscoverBrowseHeading label={t('discover.trendingNow')} />
         </View>
       ) : null}
-      {loading ? <ActivityIndicator color={colors.primary} style={{ marginBottom: spacing.sm }} /> : null}
-      {error ? (
+      {displayLoading ? <ActivityIndicator color={colors.primary} style={{ marginBottom: spacing.sm }} /> : null}
+      {resultCurrent && error ? (
         <Text style={errorStyle}>
           {t(`trakt.errors.${error.code}`, { status: error.status ?? '', seconds: error.retryAfter ?? '' })}
         </Text>
@@ -588,16 +609,16 @@ export default function DiscoverScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <PosterGrid
-        data={items}
+        data={visibleItems}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={header}
         contentBottom={spacing.lg}
         onEndReached={loadMore}
         ListEmptyComponent={
-          loading ? null : <EmptyState title={t('discover.empty')} body={t('discover.emptyBody')} />
+          displayLoading ? null : <EmptyState title={t('discover.empty')} body={t('discover.emptyBody')} />
         }
         ListFooterComponent={
-          page < pageCount ? (
+          resultCurrent && page < pageCount ? (
             <Text style={footerStyle} onPress={loadMore}>
               {t('discover.loadMore')}
             </Text>
@@ -636,6 +657,7 @@ const errorStyle = {
   marginHorizontal: spacing.md,
   marginBottom: spacing.sm,
 };
+
 
 const footerStyle = {
   ...typography.body,

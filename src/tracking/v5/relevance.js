@@ -2,7 +2,7 @@
  * V5 signed relevance — Active-set aggregation, R_SCALE domain, tension.
  */
 
-import { V5_R_MAX, V5_R_SCALE, V5_PRIOR_WEIGHT, V5_SUPPORT_WEIGHT, V5_CONFLICT_WEIGHT, V5_TENSION_WEIGHT, V5_GLOBAL_CONFLICT_WEIGHT, V5_EPS_PRIOR_ACTIVE, } from './constants';
+import { V5_R_MAX, V5_R_SCALE, V5_PRIOR_WEIGHT, V5_SUPPORT_WEIGHT, V5_CONFLICT_WEIGHT, V5_TENSION_WEIGHT, V5_ASSOCIATION_POWER, V5_GLOBAL_CONFLICT_WEIGHT, V5_EPS_PRIOR_ACTIVE, } from './constants';
 import { buildMediaFeatures, metadataConfidence } from './mediaFeatures';
 import { sim, compatibility, seedWeight } from './similarity';
 
@@ -20,19 +20,22 @@ function asCandidateFeatures(candidate) {
   });
 }
 
-function maxSimWeighted(candidateFeatures, seeds) {
+function seedEvidence(candidateFeatures, seeds) {
   let best = 0;
+  let affinity = 0;
   (seeds || []).forEach((seed) => {
     const seedFeatures = seed.features || seed;
     const weight = Number.isFinite(Number(seed.weight))
       ? Number(seed.weight)
       : seedWeight(seed);
-    const value = sim(candidateFeatures, seedFeatures) * weight;
+    const similarity = sim(candidateFeatures, seedFeatures);
+    affinity = Math.max(affinity, similarity);
+    const value = similarity * weight;
     if (value > best) {
       best = value;
     }
   });
-  return best;
+  return { weighted: best, affinity };
 }
 
 /**
@@ -117,7 +120,12 @@ export function interestCompat(candidateFeatures, interest) {
 }
 
 export function priorPos(candidateFeatures, interest) {
-  return priorOverlap(candidateFeatures, interest) * interestCompat(candidateFeatures, interest);
+  const seeds = interest?.positiveSeeds || [];
+  const historyOnly = seeds.length > 0 && seeds.every((seed) => seed.evidenceType === 'history');
+  // Normalizing a weak-only genre distribution must not convert it into
+  // a confident explicit like. Rated-profile relevance is unchanged.
+  const confidence = historyOnly ? Math.max(0, Math.min(1, Number(interest.confidence) || 0)) : 1;
+  return priorOverlap(candidateFeatures, interest) * interestCompat(candidateFeatures, interest) * confidence;
 }
 
 export function hasEvidence(support, conflict, prior) {
@@ -169,7 +177,7 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
   const unc = candidateFeatures?.avail?.G
     ? metadataConfidence(candidateFeatures)
     : 0.70;
-  const globalConflict = maxSimWeighted(candidateFeatures, taste.globalNegatives || []);
+  const globalConflict = seedEvidence(candidateFeatures, taste.globalNegatives || []).weighted;
   const globalPart = -V5_GLOBAL_CONFLICT_WEIGHT * globalConflict;
 
   const active = [];
@@ -177,8 +185,10 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
     if (!interest.eligible) {
       return;
     }
-    const support = maxSimWeighted(candidateFeatures, interest.positiveSeeds);
-    const conflict = maxSimWeighted(candidateFeatures, interest.negativeSeeds);
+    const positive = seedEvidence(candidateFeatures, interest.positiveSeeds);
+    const negative = seedEvidence(candidateFeatures, interest.negativeSeeds);
+    const support = positive.weighted;
+    const conflict = negative.weighted;
     const prior = priorPos(candidateFeatures, interest);
     if (!hasEvidence(support, conflict, prior)) {
       return;
@@ -189,6 +199,7 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
       id: interest.id,
       family: interest.family,
       importance: interest.importance,
+      affinity: Math.max(positive.affinity, negative.affinity),
       support,
       conflict,
       prior,
@@ -197,21 +208,29 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
     });
   });
 
+  // Profile importance is a presentation share, not a candidate-fit multiplier.
+  // Normalize candidate-local association across active interests.
   let interestPart = 0;
   if (active.length) {
-    const Z = active.reduce((sum, row) => sum + row.importance, 0);
+    const Z = active.reduce((sum, row) => sum + row.affinity ** V5_ASSOCIATION_POWER, 0);
     if (Z > 0) {
-      interestPart = active.reduce((sum, row) => sum + (row.importance / Z) * row.core, 0);
+      interestPart = active.reduce((sum, row) => sum + (row.affinity ** V5_ASSOCIATION_POWER / Z) * row.core, 0);
     }
   }
 
-  const R_raw = interestPart * V5_R_SCALE + globalPart;
+  // Both assigned and unassigned negative evidence use the same core units.
+  const R_raw = (interestPart + globalPart) * V5_R_SCALE;
   const R = clip(R_raw * unc, -V5_R_MAX, V5_R_MAX);
 
-  // Family membership from strongest seed support (not residual prior cores).
+  // Attribute recommendations to the interest that contributes the most
+  // positive candidate-local evidence, not the most popular profile family.
+  // For conflict-only rows keep a diagnostic association, never a positive reason.
+  const anyPositive = active.some((row) => row.core > 0);
   let primary = null;
   active.forEach((row) => {
-    const score = row.importance * Math.max(row.support, row.conflict * 0.5, row.prior * 0.25);
+    const score = anyPositive
+      ? row.affinity ** V5_ASSOCIATION_POWER * Math.max(0, row.core)
+      : row.affinity;
     if (!primary || score > primary.score || (score === primary.score && row.family < primary.family)) {
       primary = { score, family: row.family, id: row.id };
     }
@@ -237,6 +256,8 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
       prior: row.prior,
       core: row.core,
       importance: row.importance,
+      affinity: row.affinity,
+      associationWeight: row.affinity ** V5_ASSOCIATION_POWER,
     })),
   };
 }
@@ -244,16 +265,18 @@ export function scoreRelevance(candidate, taste, { features = null } = {}) {
 /** Analytic reachable bounds helper for tests. */
 export function relevanceDomainBounds() {
   return {
-    coreMin: -1,
+    coreMin: -V5_CONFLICT_WEIGHT,
     coreMax: 1,
-    interestPartMin: -1,
+    interestPartMin: -V5_CONFLICT_WEIGHT,
     interestPartMax: 1,
     globalPartMin: -V5_GLOBAL_CONFLICT_WEIGHT,
     globalPartMax: 0,
     R_SCALE: V5_R_SCALE,
     R_MAX: V5_R_MAX,
     reachableMax: V5_R_MAX,
-    reachableMin: -V5_R_MAX,
+    // The combined assigned + global terms are clipped at this bound.
+    lowerBound: -V5_R_MAX,
+    negativeOnlyGlobalMin: -V5_GLOBAL_CONFLICT_WEIGHT * V5_R_SCALE,
     zeroEvidence: 0,
   };
 }

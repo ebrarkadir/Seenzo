@@ -596,6 +596,7 @@ export function buildFriendsForYouRecommendations(candidates, {
   resolveMedia,
   limit = FRIENDS_RECOMMEND_RAIL_LIMIT,
   t = null,
+  personalBuilder = buildDiscoverRecommendations,
 } = {}) {
   const kind = normalizeMediaKind(mediaKind);
   const pool = (Array.isArray(candidates) ? candidates : []).map((row) => {
@@ -625,7 +626,7 @@ export function buildFriendsForYouRecommendations(candidates, {
     (Array.isArray(candidates) ? candidates : []).map((row) => [row.id, row])
   );
 
-  const ranked = buildDiscoverRecommendations(pool, {
+  const ranked = personalBuilder(pool, {
     profile,
     mediaKind: kind,
     moviesState,
@@ -648,7 +649,7 @@ export function buildFriendsForYouRecommendations(candidates, {
       averageRating: social.averageRating || 0,
       socialProof,
       // Keep personal match separate; put social proof in a dedicated field.
-      // `reason` stays the personal V4.9 reason when available.
+      // `reason` stays the personal reason when available.
       friendsReason: socialProof,
     };
   });

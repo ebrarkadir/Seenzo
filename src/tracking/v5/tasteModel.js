@@ -2,10 +2,10 @@
  * V5 TasteModel — interests, zero-preserving importance, negative routing.
  */
 
-import { V5_ENGINE_VERSION, V5_RATING_NEUTRAL, V5_MIN_RATED_WITH_GENRES, V5_POS_RATING_MIN, V5_STRENGTH_SCALE, V5_MAX_INTERESTS, V5_TAU_ASSIGN, } from './constants';
+import { V5_ENGINE_VERSION, V5_RATING_NEUTRAL, V5_MIN_RATED_WITH_GENRES, V5_POS_RATING_MIN, V5_STRENGTH_SCALE, V5_MAX_INTERESTS, V5_TAU_ASSIGN, V5_HISTORY_MAX_SEED_WEIGHT, } from './constants';
 import { buildMediaFeatures } from './mediaFeatures';
 import { thematicSimilarity, seedWeight } from './similarity';
-import { buildPreferenceProfile, mediaGenres, genrePairKey, } from '../preferenceProfile';
+import { buildPreferenceProfile, mediaGenres, genrePairKey, PREFERENCE_CONFIDENCE_HISTORY, } from '../preferenceProfile';
 import { mediaSubgenres, distinctiveTasteFamily, buildInterestClusters, } from '../itemSimilarity';
 
 function clip01(value) {
@@ -177,7 +177,7 @@ export function buildTasteModelFromSeeds({
     weight: seedWeight(seed),
   }));
 
-  const clusterInput = positives.map((seed) => ({
+  const clusterInput = positives.filter((seed) => seed.evidenceType !== 'history').map((seed) => ({
     id: seed.id,
     rating: seed.rating,
     ratingConfidence: seed.ratingConfidence ?? 1,
@@ -335,7 +335,10 @@ function rowsFromV4Profile(profile) {
   const negatives = (profile?.similaritySeeds?.negative || []).map((seed) => ({
     id: seed.id,
     rating: seed.rating,
-    ratingConfidence: 1,
+    ratingConfidence: profile?.ratingConfidenceById?.[seed.id]?.confidence
+      ?? (Number.isFinite(seed.weight)
+        ? Math.min(1, seed.weight / Math.max(1e-6, Math.abs(seed.rating - V5_RATING_NEUTRAL) / 4.5))
+        : 1),
     genres: seed.genres,
     subgenres: seed.subgenres,
     media: {
@@ -345,6 +348,36 @@ function rowsFromV4Profile(profile) {
       overview: (seed.overviewTokens || []).join(' '),
     },
   }));
+  // History-ready profiles may have few or no explicit likes. Preserve the
+  // existing low-confidence unlock without inventing ratings or treating a
+  // saved-but-unwatched title as a like. Allocate only capped observed mass.
+  if (profile?.ready && profile.confidence === PREFERENCE_CONFIDENCE_HISTORY) {
+    const weakRows = Object.values(profile.weakById || {});
+    const totals = new Map();
+    weakRows.forEach((row) => {
+      const genres = row.genres || [];
+      const share = Math.max(0, Number(row.perGenre) || 0);
+      genres.forEach((genre) => totals.set(genre, (totals.get(genre) || 0) + share));
+    });
+    weakRows.filter((row) => ['unrated_watched', 'unrated_watching', 'unrated_progress'].includes(row.source))
+      .forEach((row) => {
+        if (!row.id || positives.some((seed) => seed.id === row.id)) return;
+        const genres = row.genres || [];
+        const share = Math.max(0, Number(row.perGenre) || 0);
+        const signal = genres.reduce((sum, genre) => {
+          const raw = totals.get(genre) || 0;
+          const cap = Math.max(0, Number(profile.weakGenreAffinity?.[genre]) || 0);
+          return sum + (raw > 0 ? share * Math.min(1, cap / raw) : 0);
+        }, 0);
+        const historyWeight = Math.min(V5_HISTORY_MAX_SEED_WEIGHT, signal / 4.5);
+        if (!(historyWeight > 0)) return;
+        positives.push({
+          id: row.id, evidenceType: 'history', historyWeight,
+          ratingConfidence: historyWeight / V5_HISTORY_MAX_SEED_WEIGHT,
+          media: { id: row.id, genres },
+        });
+      });
+  }
   return { positives, negatives };
 }
 

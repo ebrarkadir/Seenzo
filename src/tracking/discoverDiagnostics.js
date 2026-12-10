@@ -291,6 +291,19 @@ export function logDiscoverRanking({
 } = {}) {
   deferDiag(() => {
     const items = Array.isArray(recommendations?.items) ? recommendations.items : [];
+    if (String(recommendations?.engineVersion || '').startsWith('5.')) {
+      console.log('[seenzo:discover-diag] ranking-v5', safeJson({
+        mediaKind, surface, engineVersion: recommendations.engineVersion,
+        poolSize: Array.isArray(pool) ? pool.length : null,
+        total: recommendations.total, resultCount: items.length,
+        top: items.slice(0, limit).map((row, i) => ({
+          rank: i + 1, id: row.id, title: row.media?.title,
+          match: row.matchPercent, R: row.score, family: row.primaryFamily,
+          parts: row.breakdown?.parts,
+        })),
+      }));
+      return;
+    }
     const neighborIds = Array.isArray(pool?.relatedNeighborIds) ? pool.relatedNeighborIds : null;
     const rows = items.slice(0, limit).map((row, index) => buildCandidateRow(row, {
       profile,

@@ -22,14 +22,11 @@ import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 import { useUndoTimer } from '../../tracking/useUndoTimer';
 import { startupLog } from '../../diagnostics/startup';
-import { logWatchlistForYou } from '../../tracking/discoverDiagnostics';
 import {
   PREFERENCE_CONFIDENCE_HISTORY,
-  WATCHLIST_SORT_FOR_YOU,
   buildPreferenceProfile,
-  rankCandidatesDetailed,
 } from '../../tracking/preferenceProfile';
-import { buildMatchScoreFromTotal } from '../../tracking/seenzoMatchScore';
+import { rankWatchlistForYouRuntime } from '../../tracking/recommendEngineRuntime';
 import {
   deriveShowStatus,
   episodeCode,
@@ -132,34 +129,13 @@ export default function TvShowsScreen() {
       const items = sortItemsByWatchlistOrder(planned, showWatchlistOrder, (item) => item.show.id);
       return { items, matchById: new Map() };
     }
-    const detailed = rankCandidatesDetailed(planned, {
+    const result = rankWatchlistForYouRuntime(planned, {
       profile: showPreferenceProfile,
-      mode: WATCHLIST_SORT_FOR_YOU,
       getId: (item) => item.show.id,
-      getTitle: (item) => mediaTitle(t, item.show),
       getMedia: (item) => item.show,
     });
-    const matchById = new Map();
-    detailed.forEach((row) => {
-      matchById.set(
-        String(row.id),
-        buildMatchScoreFromTotal(row.score, {
-          profile: showPreferenceProfile,
-          media: row.media,
-        })
-      );
-    });
-    const ranked = detailed.map((row) => row.item);
-    logWatchlistForYou({
-      mediaKind: 'show',
-      profile: showPreferenceProfile,
-      rankedItems: ranked,
-      getId: (item) => item.show.id,
-      getTitle: (item) => mediaTitle(t, item.show),
-      getMedia: (item) => item.show,
-      limit: 10,
-    });
-    return { items: ranked, matchById };
+    const matchById = new Map(result.items.map((row) => [String(row.id), row.match]));
+    return { items: result.items.map((row) => row.item), matchById };
   }, [planned, showPreferenceProfile, showWatchlistOrder, t]);
 
   const forYouPlan = forYouRanked.items;

@@ -3,8 +3,10 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import RecommendationScreenHeader from '../../components/discover/RecommendationScreenHeader';
 import PosterGrid from '../../components/media/PosterGrid';
-import PosterTile from '../../components/media/PosterTile';
+import PosterTile, { RECOMMENDATION_GRID_GAP } from '../../components/media/PosterTile';
+import { buildRecommendationCardMeta } from '../../components/media/recommendationCardMeta';
 import EmptyState from '../../components/ui/EmptyState';
 import SegmentedControl from '../../components/ui/SegmentedControl';
 import {
@@ -147,6 +149,13 @@ export default function DiscoverFriendsRecommendationsScreen() {
 
   const header = (
     <View>
+      <RecommendationScreenHeader
+        blurb={t('discover.friendsRec.blurb')}
+        showFitInfo={mode === FRIENDS_REC_MODE_FOR_YOU}
+        fitExplanation={t('match.indexExplanation', {
+          defaultValue: 'Fit is a 0–100 taste index, not a chance you will like a title.',
+        })}
+      />
       <SegmentedControl
         value={mode}
         onChange={setMode}
@@ -172,6 +181,7 @@ export default function DiscoverFriendsRecommendationsScreen() {
       <PosterGrid
         data={visibleItems}
         keyExtractor={(row) => row.id}
+        gap={RECOMMENDATION_GRID_GAP}
         ListHeaderComponent={header}
         contentBottom={spacing.lg}
         onEndReached={loadMore}
@@ -201,14 +211,17 @@ export default function DiscoverFriendsRecommendationsScreen() {
           const detail = mode === FRIENDS_REC_MODE_FOR_YOU
             ? (row.socialProof || row.friendsReason || null)
             : (row.socialProof || row.reason || null);
-          const metaParts = [media.year, row.genreLine].filter(Boolean);
+          const cardMeta = buildRecommendationCardMeta(t, media, row.genreLine);
           return (
             <PosterTile
+              variant="recommendation"
               posterPath={media.posterPath}
               uri={media.poster}
               title={media.title || ''}
-              meta={metaParts.length ? metaParts.join(' · ') : null}
+              metaLine={cardMeta.metaLine}
+              rating={cardMeta.rating}
               detail={detail}
+              detailTone="social"
               badge={tracked ? t('discover.inLibrary') : null}
               watchlisted={watchlisted}
               bookmarkLabel={t(

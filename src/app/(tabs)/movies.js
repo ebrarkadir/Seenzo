@@ -19,11 +19,9 @@ import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
   PREFERENCE_CONFIDENCE_HISTORY,
-  WATCHLIST_SORT_FOR_YOU,
   buildPreferenceProfile,
-  rankCandidatesDetailed,
 } from '../../tracking/preferenceProfile';
-import { buildMatchScoreFromTotal } from '../../tracking/seenzoMatchScore';
+import { rankWatchlistForYouRuntime } from '../../tracking/recommendEngineRuntime';
 import {
   MY_LIST_SORT_MY_ORDER,
   sortWatchlistItems,
@@ -96,24 +94,13 @@ export default function MoviesScreen() {
       const items = sortItemsByWatchlistOrder(toWatchBase, movieWatchlistOrder, (item) => item.id);
       return { items, matchById: new Map() };
     }
-    const detailed = rankCandidatesDetailed(toWatchBase, {
+    const result = rankWatchlistForYouRuntime(toWatchBase, {
       profile: preferenceProfile,
-      mode: WATCHLIST_SORT_FOR_YOU,
       getId: (item) => item.id,
-      getTitle: (item) => mediaTitle(t, item.movie),
       getMedia: (item) => item.movie,
     });
-    const matchById = new Map();
-    detailed.forEach((row) => {
-      matchById.set(
-        String(row.id),
-        buildMatchScoreFromTotal(row.score, {
-          profile: preferenceProfile,
-          media: row.media,
-        })
-      );
-    });
-    return { items: detailed.map((row) => row.item), matchById };
+    const matchById = new Map(result.items.map((row) => [String(row.id), row.match]));
+    return { items: result.items.map((row) => row.item), matchById };
   }, [movieWatchlistOrder, preferenceProfile, t, toWatchBase]);
 
   const forYouItems = forYouRanked.items;

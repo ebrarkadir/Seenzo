@@ -745,6 +745,9 @@
     "loadError": "This account's lists could not be loaded. Nothing was cleared.",
     "loadRetry": "Try again"
   },
+  "devRecEngine": {
+    "active": "Engine: {{engine}}"
+  },
   "devRecTest": {
     "title": "Recommendation Test",
     "open": "Recommendation Test (DEV)",
@@ -761,7 +764,7 @@
     "title": "Recommendation Audit",
     "open": "Export Recommendation Audit (DEV)",
     "kicker": "Development only",
-    "blurb": "Runs the real Discover Recommended pipeline on your signed-in tracking data (movies + shows), then writes JSON audit files you can share or copy from the device. Does not change ratings, algorithms, or From Friends.",
+    "blurb": "Exports the retained V4 baseline on your signed-in tracking data (movies + shows) for offline engine comparisons, then writes JSON audit files you can share or copy from the device. Does not change ratings, algorithms, or From Friends.",
     "export": "Export Recommendation Audit",
     "busy": "Running audit…",
     "busyHint": "Fetching Trakt pools and scoring candidates. This can take a minute.",
@@ -824,6 +827,7 @@
     "ratingOnly": "{{rating}}",
     "unavailable": "Not provided",
     "communityRating": "Trakt rating {{rating}}",
+    "communityRatingShort": "{{rating}}",
     "year": "Year",
     "status": "Status",
     "released": "Release date",
@@ -1020,6 +1024,12 @@
     "badge": "{{percent}}% Match",
     "badgeA11y": "{{percent}} percent Seenzo match. Personal fit from your ratings and watch history. Not a Trakt community rating.",
     "explainer": "Seenzo’s personal fit score from your watch history and ratings. Not a likelihood you will like it.",
+    "indexExplanation": "Fit is a 0–100 taste index, not a chance you will like a title.",
+    "fitInfoTitle": "About Fit",
+    "fitInfoA11y": "About the Fit score",
+    "indexBadge": "{{score}}/100 Fit",
+    "indexBadgeCompact": "{{score}}/100",
+    "indexBadgeA11y": "Personal fit index: {{score}} out of 100. Not a probability.",
     "learning": "Learning your preferences"
   },
   "discover": {
@@ -1041,6 +1051,7 @@
     "rateOrWatchMoreToUnlock": "Rate more titles or keep watching to improve your recommendations.",
     "basedOnWatchingHistory": "Based on your watching history",
     "basedOnRatings": "Based on your ratings",
+    "recommendedBlurb": "Picks shaped by what you’ve watched and rated.",
     "noRecommendations": "No matching titles in the current catalog pool.",
     "becauseYouLike": "Because you like {{genre}}",
     "becauseYouEnjoyCombo": "Because you enjoy {{combo}}",
@@ -1048,11 +1059,12 @@
     "seeAll": "See All",
     "friendsRec": {
       "title": "From Friends",
+      "blurb": "Titles people you follow rated highly.",
       "modeMostLiked": "Most Liked",
       "modeForYou": "For You",
       "likedByCount_one": "{{count}} friend liked this",
       "likedByCount_other": "{{count}} friends liked this",
-      "friendsAverage": "Friends avg. {{average}}/10",
+      "friendsAverage": "avg {{average}}/10",
       "emptyNoLikes": "No 7+ ratings from people you follow yet. Follow friends who rate shows and movies.",
       "emptyAllSeen": "You have already tracked every title your friends liked in this list.",
       "emptyTitle": "No friend picks yet",

@@ -1,6 +1,6 @@
 /**
- * V5.0 shadow engine public surface.
- * Production default remains V4.9.8 — import shadow adapters explicitly.
+ * V5 recommendation engine public surface.
+ * V5 is the default; V4 comparison adapters remain explicitly available.
  */
 
 export * from './constants';

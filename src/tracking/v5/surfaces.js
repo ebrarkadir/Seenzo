@@ -4,13 +4,13 @@
  */
 
 import { isMovieExcludedFromDiscover, isShowExcludedFromDiscover, DISCOVER_RECOMMEND_RAIL_LIMIT, } from '../discoverRecommendations';
-import { isMovieWatchlisted, isShowWatchlisted } from '../watchlist';
 import { scoreRelevance } from './relevance';
 import { buildMatchScoreV5 } from './matchV5';
 import { presentDiscoverRanking, presentPersonalRelevanceOrder } from './present';
 import { recommendationReasonV5, formatReasonV5 } from './reasons';
 import { V5_ENGINE_VERSION } from './constants';
 import { buildMediaFeatures } from './mediaFeatures';
+import { mediaGenreLine } from '../../data/labels';
 
 function scoreRow(item, taste, {
   getId = (row) => row?.id,
@@ -89,6 +89,7 @@ function toResultItems(rows, { t = null, taste = null } = {}) {
     reasonGenre: row.reasonGenre,
     reasonDescriptor: row.reasonDescriptor,
     reason: formatReasonV5(row.reasonDescriptor, t),
+    genreLine: typeof t === 'function' ? mediaGenreLine(t, row.media, { limit: 2 }) : null,
     discoverSources: Array.isArray(row.item?.discoverSources) ? row.item.discoverSources : null,
     primaryFamily: row.primaryFamily,
     engineVersion: V5_ENGINE_VERSION,
@@ -111,6 +112,8 @@ export function buildDiscoverRecommendationsV5(candidates, {
   getId = (item) => item?.id,
   getMedia = (item) => item,
   applyInterestDiversity = true,
+  personalOrderOnly = false,
+  includeTail = false,
 } = {}) {
   if (!taste?.ready) {
     return {
@@ -135,30 +138,20 @@ export function buildDiscoverRecommendationsV5(candidates, {
 
   const scored = filtered.map((item) => scoreRow(item, taste, { getId, getMedia }));
 
-  const watchlisted = [];
-  const fresh = [];
-  scored.forEach((row) => {
-    const entry = kind === 'movie' ? moviesState?.[row.id] : showsState?.[row.id];
-    const onList = kind === 'movie' ? isMovieWatchlisted(entry) : isShowWatchlisted(entry);
-    if (onList) {
-      watchlisted.push(row);
-    } else {
-      fresh.push(row);
-    }
-  });
-
-  const presentedFresh = presentDiscoverRanking(fresh, taste, {
-    limit: Number.isFinite(limit) ? Math.max(limit, fresh.length) : fresh.length,
-    applyDiversity: applyInterestDiversity,
-  });
-  const orderedFull = [...presentedFresh, ...presentPersonalRelevanceOrder(watchlisted)];
-  const max = Number.isFinite(limit) ? Math.max(0, limit) : orderedFull.length;
-  const ordered = orderedFull.slice(0, max);
+  // The shared exclusion helpers already remove tracked/watchlisted items.
+  // Discover applies quality; Friends For You keeps all eligible personal rows.
+  const ordered = personalOrderOnly
+    ? presentPersonalRelevanceOrder(scored, { limit })
+    : presentDiscoverRanking(scored, taste, {
+      limit,
+      applyDiversity: applyInterestDiversity,
+      includeTail,
+    });
 
   return {
     ready: true,
     reason: null,
-    total: orderedFull.length,
+    total: personalOrderOnly ? scored.length : scored.filter((row) => Number.isFinite(row.R) && Number.isFinite(row.matchPercent)).length,
     engineVersion: V5_ENGINE_VERSION,
     items: toResultItems(ordered, { t, taste }),
   };
@@ -198,6 +191,7 @@ export function buildFriendsForYouV5(candidates, options = {}) {
   return buildDiscoverRecommendationsV5(candidates, {
     ...options,
     applyInterestDiversity: false,
+    personalOrderOnly: true,
   });
 }
 

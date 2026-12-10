@@ -14,7 +14,6 @@ import {
   FRIENDS_RECOMMEND_RAIL_LIMIT,
   FRIENDS_RECOMMEND_SEE_ALL_PAGE_SIZE,
   FRIENDS_SOCIAL_RECENCY_AVAILABLE,
-  buildFriendsForYouRecommendations,
   buildFriendsMostLikedRecommendations,
   filterFriendsLikedCandidates,
   resolveContributingFriendCount,
@@ -29,6 +28,7 @@ import {
   useMediaRevision,
 } from '../data/mediaLibrary';
 import { buildPreferenceProfile } from '../tracking/preferenceProfile';
+import { buildFriendsForYouRecommendationsRuntime } from '../tracking/recommendEngineRuntime';
 import { useProfile } from '../profile/ProfileContext';
 
 export const FRIENDS_REC_MODE_MOST_LIKED = 'mostLiked';
@@ -312,7 +312,7 @@ export default function useFriendsRecommendations({
         };
       }
       return {
-        ...buildFriendsForYouRecommendations(candidates, {
+        ...buildFriendsForYouRecommendationsRuntime(candidates, {
           profile,
           mediaKind: kind,
           moviesState: trackedMovies,

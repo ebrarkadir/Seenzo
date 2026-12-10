@@ -32,13 +32,13 @@ import { getTraktConfigStatus } from '../../services/trakt/config';
 import { colors, radii, spacing, typography } from '../../theme';
 import {
   DISCOVER_RECOMMEND_SEE_ALL_LIMIT,
-  buildDiscoverRecommendations,
 } from '../../tracking/discoverRecommendations';
 import {
   buildPreferenceProfile,
   preferenceGenrePoolSlugs,
-  scoreCandidateBreakdown,
 } from '../../tracking/preferenceProfile';
+
+import { buildDiscoverRecommendationsRuntime } from '../../tracking/recommendEngineRuntime';
 
 const IS_DEV = typeof __DEV__ !== 'undefined' && __DEV__;
 const POOL = { trendingPages: 2, popularPages: 2 };
@@ -98,32 +98,10 @@ function buildSimulatedState(mediaKind, ratedMedia) {
   return { movies, shows: {}, showRatings: {} };
 }
 
-function formatDebug(breakdown, { relatedHit = false } = {}) {
-  if (!breakdown) {
-    return '';
-  }
-  const pref = Number(breakdown.preference);
-  const sim = Number(breakdown.similarity);
-  const total = Number(breakdown.total);
-  const parts = [
-    `total ${Number.isFinite(total) ? total.toFixed(3) : '—'}`,
-    `pref ${Number.isFinite(pref) ? pref.toFixed(3) : '—'}`,
-    `sim ${Number.isFinite(sim) ? sim.toFixed(3) : '—'}`,
-  ];
-  const pair = breakdown.preferenceParts?.bestPairKey;
-  if (pair) {
-    parts.push(`pair ${pair}`);
-  }
-  const focus = breakdown.preferenceParts?.focusFactor;
-  if (Number.isFinite(focus) && focus < 1) {
-    parts.push(`focus ${focus.toFixed(2)}`);
-  }
-  const related = Number(breakdown.similarityParts?.relatedContribution)
-    || Number(breakdown.similarityParts?.related);
-  if (relatedHit || (Number.isFinite(related) && related > 0)) {
-    parts.push('related');
-  }
-  return parts.join(' · ');
+function formatDebug(breakdown) {
+  if (!breakdown) return '';
+  const total = Number(breakdown.R);
+  return `${breakdown.engine || 'V5'} · R ${Number.isFinite(total) ? total.toFixed(3) : '—'}`;
 }
 
 export default function RecommendationTestScreen() {
@@ -198,7 +176,8 @@ export default function RecommendationTestScreen() {
           profile: preferenceProfile,
         });
 
-      const recommendations = buildDiscoverRecommendations(pool, {
+      const recommendations = buildDiscoverRecommendationsRuntime(pool, {
+        includeTail: true,
         profile: preferenceProfile,
         mediaKind: profile.mediaKind,
         moviesState: state.movies,
@@ -209,20 +188,8 @@ export default function RecommendationTestScreen() {
         t,
       });
 
-      // Must reuse ranking breakdown / same relatedNeighborIds — a bare rescore
-      // omits related-neighbor similarity and looks "out of order" vs the list.
-      const relatedNeighborIds = recommendations.relatedNeighborIds
-        || pool.relatedNeighborIds
-        || null;
-      const relatedSet = relatedNeighborIds instanceof Set
-        ? relatedNeighborIds
-        : new Set(Array.isArray(relatedNeighborIds) ? relatedNeighborIds : []);
-
       const items = (recommendations.items || []).slice(0, RESULT_LIMIT).map((row, index) => {
-        const breakdown = row.breakdown || scoreCandidateBreakdown(row.media, preferenceProfile, {
-          id: row.id,
-          relatedNeighborIds,
-        });
+        const breakdown = row.breakdown;
         return {
           rank: index + 1,
           id: row.id,
@@ -232,7 +199,7 @@ export default function RecommendationTestScreen() {
           reason: row.reason || '—',
           matchPercent: row.matchPercent,
           matchAvailable: Boolean(row.match?.available),
-          debug: formatDebug(breakdown, { relatedHit: relatedSet.has(row.id) }),
+          debug: formatDebug(breakdown),
           sources: Array.isArray(row.discoverSources) ? row.discoverSources.join(',') : '',
         };
       });
@@ -250,7 +217,7 @@ export default function RecommendationTestScreen() {
         rankedTotal: recommendations.total || 0,
         genreSlugs: preferenceGenrePoolSlugs(preferenceProfile),
         unresolved,
-        engine: preferenceProfile.engineVersion,
+        engine: recommendations.engineVersion,
       });
     } catch (err) {
       setError(err);

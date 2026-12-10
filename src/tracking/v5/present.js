@@ -3,7 +3,7 @@
  * Watchlist / Friends For You must NOT call this (personal R order only).
  */
 
-import { V5_R_MAX, V5_QUALITY_GAP, V5_QUALITY_SLACK, V5_LAMBDA_REL, V5_LAMBDA_DEFICIT, V5_LAMBDA_REDUNDANCY, V5_STREAK_SOFT_CAP, V5_MIN_ALTERNATIVES_FOR_STREAK, } from './constants';
+import { V5_R_MAX, V5_QUALITY_MIN_R, V5_QUALITY_GAP, V5_QUALITY_SLACK, V5_LAMBDA_REL, V5_LAMBDA_DEFICIT, V5_LAMBDA_REDUNDANCY, V5_STREAK_SOFT_CAP, V5_MIN_ALTERNATIVES_FOR_STREAK, V5_PRESENTATION_MATCH_GAP, V5_PRESENTATION_DEEP_MATCH_GAP, } from './constants';
 import { thematicSimilarity } from './similarity';
 
 function clip01(value) {
@@ -17,10 +17,10 @@ export function isQualityCandidate(row, topRow, { gap = V5_QUALITY_GAP, slack = 
   if (!row || !topRow) {
     return false;
   }
-  if (!(row.R > 0)) {
+  if (!Number.isFinite(row.R) || row.R < V5_QUALITY_MIN_R) {
     return false;
   }
-  if (!row.hasEvidence) {
+  if (!row.hasEvidence || !Number.isFinite(row.matchPercent) || !row.primaryInterestId) {
     return false;
   }
   const topR = Number(topRow.R) || 0;
@@ -62,15 +62,11 @@ export function boundedDeficit(effImportance, count, nSelected) {
   return Math.min(1, rawGap);
 }
 
-function redundancyScore(candidateFeatures, selectedFeatures) {
-  let best = 0;
-  (selectedFeatures || []).forEach((features) => {
-    const value = thematicSimilarity(candidateFeatures, features);
-    if (value > best) {
-      best = value;
-    }
-  });
-  return best;
+export function presentationMatchGap(nSelected) {
+  // First eight positions keep the same tight bound; a linear increase
+  // thereafter makes room for secondary interests deeper in See All.
+  return Math.min(V5_PRESENTATION_DEEP_MATCH_GAP,
+    V5_PRESENTATION_MATCH_GAP + Math.max(0, nSelected - 7));
 }
 
 function familyOf(row) {
@@ -78,160 +74,107 @@ function familyOf(row) {
 }
 
 /**
- * Present Discover ranking from already-scored rows.
- * Protects top-1 by R; fills remaining seats by utility among quality.
- * Non-quality appended by R desc after quality pool is used.
- * Streak soft-cap only when ≥2 qualified alternatives remain.
+ * One quality policy, relative to the candidate's own interest leader.
+ * A global leader may be from a different interest with less conflict evidence.
+ */
+export function qualifiedDiscoverRows(scoredRows) {
+  const leaders = new Map();
+  (scoredRows || []).forEach((row) => {
+    const id = row.primaryInterestId;
+    if (!id || !isQualityCandidate(row, row)) return;
+    if (!leaders.has(id) || row.R > leaders.get(id).R) leaders.set(id, row);
+  });
+  return (scoredRows || []).filter((row) => isQualityCandidate(row, leaders.get(row.primaryInterestId)));
+}
+
+/**
+ * Quality controls eligibility for diversity, not See All membership.
+ * Rail is the qualified-only view; See All keeps every matchable candidate.
+ * A non-qualified title can appear only when it is the raw-score leader,
+ * never because of novelty or an interest deficit.
  */
 export function presentDiscoverRanking(scoredRows, taste, {
   limit = 40,
   applyDiversity = true,
+  includeTail = false,
 } = {}) {
-  const rows = (Array.isArray(scoredRows) ? scoredRows : [])
-    .slice()
-    .sort((a, b) => {
-      if (b.R !== a.R) {
-        return b.R - a.R;
-      }
-      return String(a.id).localeCompare(String(b.id));
-    });
-
-  if (!rows.length) {
-    return [];
-  }
-
-  if (!taste?.ready) {
-    return rows.slice(0, limit);
-  }
-
+  const rows = presentPersonalRelevanceOrder(scoredRows);
+  const maxSeats = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : rows.length;
+  if (!rows.length || maxSeats <= 0) return [];
+  if (!taste?.ready) return [];
+  const matchable = rows.filter((row) => Number.isFinite(row.R) && Number.isFinite(row.matchPercent));
+  const quality = qualifiedDiscoverRows(matchable);
+  const qualifiedIds = new Set(quality.map((row) => row.id));
+  const remaining = (includeTail ? matchable : quality).slice();
   const eligibleCount = (taste.interests || []).filter((i) => i.importance > 0).length;
-  if (!applyDiversity || eligibleCount <= 1) {
-    return rows.slice(0, limit);
+  if (!applyDiversity || eligibleCount <= 1 || qualifiedIds.size <= 1 || remaining.length <= 1) {
+    return remaining.slice(0, maxSeats);
   }
-
-  const top1 = rows[0];
-  const quality = [];
-  const nonQuality = [];
-  rows.forEach((row) => {
-    if (isQualityCandidate(row, top1)) {
-      quality.push(row);
-    } else {
-      nonQuality.push(row);
-    }
-  });
 
   const selected = [];
-  const selectedFeatures = [];
   const counts = new Map();
-  const exhausted = new Set();
   let streakFamily = null;
   let streakLen = 0;
+  let qualityLeft = qualifiedIds.size;
+  // Cache max similarity to selected rows; compute only for promotable items.
+  const redundancy = new Map();
 
-  const maxSeats = Math.max(0, Number(limit) || 0);
-  if (maxSeats <= 0) {
-    return [];
-  }
-
-  // Protect top-1
-  selected.push(top1);
-  selectedFeatures.push(top1.features);
-  counts.set(familyOf(top1), 1);
-  streakFamily = familyOf(top1);
-  streakLen = 1;
-  const remainingQuality = quality.filter((row) => row.id !== top1.id);
-
-  while (selected.length < maxSeats && remainingQuality.length) {
-    const nSelected = selected.length;
-    const eff = effectiveImportanceMap(taste, exhausted);
-
-    // Mark exhausted interests with no remaining quality supply.
-    (taste.interests || []).forEach((interest) => {
-      if (exhausted.has(interest.id) || !(interest.importance > 0)) {
-        return;
-      }
-      const hasSupply = remainingQuality.some(
-        (row) => (row.primaryInterestId === interest.id || row.primaryFamily === interest.family)
-          && isQualityCandidate(row, top1)
-      );
-      if (!hasSupply) {
-        exhausted.add(interest.id);
-      }
-    });
-    const effLive = effectiveImportanceMap(taste, exhausted);
-
-    let best = null;
-    let bestU = -Infinity;
-    remainingQuality.forEach((row) => {
-      const family = familyOf(row);
-      const interest = (taste.interests || []).find(
-        (item) => item.id === row.primaryInterestId || item.family === family
-      );
-      const interestId = interest?.id;
-      const effImp = interestId ? (effLive[interestId] || 0) : 0;
-      const deficit = boundedDeficit(effImp, counts.get(family) || 0, nSelected);
-      const relNorm = clip01(row.R / V5_R_MAX);
-      const red = redundancyScore(row.features, selectedFeatures);
-      let U = V5_LAMBDA_REL * relNorm
-        + V5_LAMBDA_DEFICIT * deficit
-        - V5_LAMBDA_REDUNDANCY * red;
-
-      // Conditional streak soft-cap
-      if (
-        streakFamily
-        && family === streakFamily
-        && streakLen >= V5_STREAK_SOFT_CAP
-      ) {
-        const alternatives = remainingQuality.filter((other) => (
-          other.id !== row.id
-          && familyOf(other) !== streakFamily
-          && isQualityCandidate(other, top1)
-        )).length;
-        if (alternatives >= V5_MIN_ALTERNATIVES_FOR_STREAK) {
-          U -= 0.20;
-        }
-      }
-
-      if (U > bestU || (U === bestU && row.R > (best?.R || -Infinity))) {
-        bestU = U;
-        best = row;
-      }
-    });
-
-    if (!best) {
+  while (selected.length < maxSeats && remaining.length) {
+    if (!qualityLeft) {
+      selected.push(...remaining.slice(0, maxSeats - selected.length));
       break;
     }
+    const leader = remaining[0];
+    let bestIndex = 0;
+    // Protect global raw leader at the first seat. Later promotions compete
+    // only against remaining items within the fixed Match gap.
+    if (selected.length && qualifiedIds.has(leader.id)) {
+      const competitive = remaining.filter((row) => qualifiedIds.has(row.id)
+        && row.matchPercent >= leader.matchPercent - presentationMatchGap(selected.length));
+      const supply = new Set(competitive.map((row) => row.primaryInterestId));
+      const exhausted = new Set((taste.interests || []).filter((i) => !supply.has(i.id)).map((i) => i.id));
+      const effective = effectiveImportanceMap(taste, exhausted);
+      const activeSeats = [...counts].reduce((sum, [id, count]) => sum + (supply.has(id) ? count : 0), 0);
+      const alternatives = competitive.filter((row) => familyOf(row) !== streakFamily).length;
+      const competitiveIds = new Set(competitive.map((row) => row.id));
+      let bestUtility = -Infinity;
+      remaining.forEach((row, index) => {
+        const eligible = competitiveIds.has(row.id);
+        if (!eligible) return;
+        const relNorm = clip01(row.R / V5_R_MAX);
+        let utility = V5_LAMBDA_REL * relNorm;
+        if (eligible) {
+          const id = row.primaryInterestId;
+          const deficit = boundedDeficit(effective[id] || 0, counts.get(id) || 0, activeSeats);
+          utility += V5_LAMBDA_DEFICIT * deficit - V5_LAMBDA_REDUNDANCY * (redundancy.get(row.id) || 0);
+          if (familyOf(row) === streakFamily && streakLen >= V5_STREAK_SOFT_CAP && alternatives >= V5_MIN_ALTERNATIVES_FOR_STREAK) {
+            utility -= 0.10;
+          }
+        }
+        // Iterating raw-score order keeps deterministic relevance/id ties.
+        if (utility > bestUtility) {
+          bestUtility = utility;
+          bestIndex = index;
+        }
+      });
+    }
+    const [best] = remaining.splice(bestIndex, 1);
     selected.push(best);
-    selectedFeatures.push(best.features);
-    const fam = familyOf(best);
-    counts.set(fam, (counts.get(fam) || 0) + 1);
-    if (fam === streakFamily) {
-      streakLen += 1;
-    } else {
-      streakFamily = fam;
+    if (qualifiedIds.has(best.id)) qualityLeft -= 1;
+    redundancy.delete(best.id);
+    remaining.forEach((row) => {
+      if (!qualifiedIds.has(row.id)) return;
+      redundancy.set(row.id, Math.max(redundancy.get(row.id) || 0, thematicSimilarity(row.features, best.features)));
+    });
+    const id = best.primaryInterestId;
+    if (id && best.R > 0) counts.set(id, (counts.get(id) || 0) + 1);
+    const family = familyOf(best);
+    if (family === streakFamily) streakLen += 1;
+    else {
+      streakFamily = family;
       streakLen = 1;
     }
-    const idx = remainingQuality.findIndex((row) => row.id === best.id);
-    if (idx >= 0) {
-      remainingQuality.splice(idx, 1);
-    }
-    void eff;
   }
-
-  if (selected.length < maxSeats) {
-    const selectedIds = new Set(selected.map((row) => row.id));
-    const tail = [...remainingQuality, ...nonQuality]
-      .filter((row) => !selectedIds.has(row.id))
-      .sort((a, b) => {
-        if (b.R !== a.R) {
-          return b.R - a.R;
-        }
-        return String(a.id).localeCompare(String(b.id));
-      });
-    for (let i = 0; i < tail.length && selected.length < maxSeats; i += 1) {
-      selected.push(tail[i]);
-    }
-  }
-
   return selected;
 }
 

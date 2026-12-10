@@ -3,8 +3,10 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import RecommendationScreenHeader from '../../components/discover/RecommendationScreenHeader';
 import PosterGrid from '../../components/media/PosterGrid';
-import PosterTile from '../../components/media/PosterTile';
+import PosterTile, { RECOMMENDATION_GRID_GAP } from '../../components/media/PosterTile';
+import { buildRecommendationCardMeta } from '../../components/media/recommendationCardMeta';
 import EmptyState from '../../components/ui/EmptyState';
 import { mediaGenreLine } from '../../data/labels';
 import {
@@ -26,7 +28,6 @@ import { getTraktConfigStatus } from '../../services/trakt/config';
 import { colors, spacing, typography } from '../../theme';
 import {
   DISCOVER_RECOMMEND_SEE_ALL_LIMIT,
-  buildDiscoverRecommendations,
   discoverPreferenceMessage,
 } from '../../tracking/discoverRecommendations';
 import { logDiscoverRanking } from '../../tracking/discoverDiagnostics';
@@ -35,6 +36,10 @@ import {
   buildPreferenceProfile,
   preferenceGenrePoolSlugs,
 } from '../../tracking/preferenceProfile';
+import {
+  buildDiscoverRecommendationsRuntime,
+  useRecommendEngine,
+} from '../../tracking/recommendEngineRuntime';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
   isMovieWatchlisted,
@@ -42,13 +47,6 @@ import {
   movieBookmarkVisible,
   showBookmarkVisible,
 } from '../../tracking/watchlist';
-
-function formatCommunityRating(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return null;
-  }
-  return Number(value.toFixed(1));
-}
 
 /** See All: modest base catalog + multi-interest related/genre expansion (≤11 uncached). */
 const SEE_ALL_POOL = { trendingPages: 2, popularPages: 2 };
@@ -74,6 +72,7 @@ export default function DiscoverRecommendationsScreen() {
   const [error, setError] = useState(null);
   const [poolMediaKind, setPoolMediaKind] = useState(mediaKind);
   const poolRunId = useRef(0);
+  const recommendEngine = useRecommendEngine();
   // Keep loading true until the first pool response for this media kind.
   if (poolMediaKind !== mediaKind) {
     setPoolMediaKind(mediaKind);
@@ -119,8 +118,8 @@ export default function DiscoverRecommendationsScreen() {
   }, [favoriteIds, mediaKind, mediaRevision, showRatings, trackedMovies, trackedShows]);
 
   const poolKey = profile.ready
-    ? `${mediaKind}:${(profile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(profile).join(',')}`
-    : `${mediaKind}:base`;
+    ? `${mediaKind}:${recommendEngine.mode}:r${recommendEngine.revision}:${(profile.topRatedSeeds || []).map((seed) => seed.traktId).join(',')}:${preferenceGenrePoolSlugs(profile).join(',')}`
+    : `${mediaKind}:${recommendEngine.mode}:r${recommendEngine.revision}:base`;
 
   useEffect(() => {
     if (!config.ready) {
@@ -191,7 +190,8 @@ export default function DiscoverRecommendationsScreen() {
   }, [config.ready, mediaKind, poolKey]);
 
   const recommendations = useMemo(() => {
-    const next = buildDiscoverRecommendations(pool, {
+    const engineKey = `${recommendEngine.mode}:${recommendEngine.revision}`;
+    const next = buildDiscoverRecommendationsRuntime(pool, {
       profile,
       mediaKind,
       moviesState: trackedMovies,
@@ -199,7 +199,10 @@ export default function DiscoverRecommendationsScreen() {
       showRatings,
       resolveShow,
       limit: DISCOVER_RECOMMEND_SEE_ALL_LIMIT,
+      includeTail: true,
       t,
+      engineKey,
+      engineMode: recommendEngine.mode,
     });
     logDiscoverRanking({
       mediaKind,
@@ -212,11 +215,27 @@ export default function DiscoverRecommendationsScreen() {
     if (typeof __DEV__ !== 'undefined' && __DEV__) {
       console.log(
         '[seenzo:discover-diag] see-all poolKey',
-        JSON.stringify({ poolKey, genreSlugs: preferenceGenrePoolSlugs(profile) })
+        JSON.stringify({
+          poolKey,
+          engine: next.engineLabel,
+          engineKey,
+          genreSlugs: preferenceGenrePoolSlugs(profile),
+        })
       );
     }
     return next;
-  }, [mediaKind, pool, poolKey, profile, showRatings, t, trackedMovies, trackedShows]);
+  }, [
+    mediaKind,
+    pool,
+    poolKey,
+    profile,
+    recommendEngine.mode,
+    recommendEngine.revision,
+    showRatings,
+    t,
+    trackedMovies,
+    trackedShows,
+  ]);
 
   const openRow = (row) => {
     const item = row.media || row.item;
@@ -265,21 +284,25 @@ export default function DiscoverRecommendationsScreen() {
       <PosterGrid
         data={recommendations.items}
         keyExtractor={(row) => row.id}
+        gap={RECOMMENDATION_GRID_GAP}
         contentBottom={spacing.xl}
         ListHeaderComponent={
           loading || error || profile.ready ? (
-            <View style={styles.headerBlock}>
-              {loading ? <ActivityIndicator color={colors.primary} /> : null}
-              {!loading && profile.ready ? (
-                <Text style={styles.historyNote}>
-                  {t('match.indexExplanation', {
-                    defaultValue: 'Fit is a 0–100 taste index, not a chance you will like a title.',
-                  })}
-                </Text>
-              ) : null}
-              {!loading && profile.confidence === PREFERENCE_CONFIDENCE_HISTORY ? (
-                <Text style={styles.historyNote}>{t('discover.basedOnWatchingHistory')}</Text>
-              ) : null}
+            <View>
+              <RecommendationScreenHeader
+                blurb={profile.ready ? t('discover.recommendedBlurb') : null}
+                showFitInfo={Boolean(profile.ready)}
+                fitExplanation={t('match.indexExplanation', {
+                  defaultValue: 'Fit is a 0–100 taste index, not a chance you will like a title.',
+                })}
+                footnote={
+                  !loading && profile.confidence === PREFERENCE_CONFIDENCE_HISTORY
+                    ? t('discover.basedOnWatchingHistory')
+                    : null
+                }
+                loading={loading}
+              />
+              {loading ? <ActivityIndicator color={colors.primary} style={styles.headerLoader} /> : null}
               {error ? (
                 <Text style={styles.error}>
                   {t(`trakt.errors.${error.code}`, {
@@ -306,20 +329,18 @@ export default function DiscoverRecommendationsScreen() {
             ? showBookmarkVisible(entry)
             : movieBookmarkVisible(entry);
           const genreLine = row.genreLine || mediaGenreLine(t, row.media, { limit: 2 });
-          const rating = formatCommunityRating(row.media?.communityRating);
-          const meta = [
-            row.media?.year,
-            genreLine,
-            rating != null ? t('trakt.communityRating', { rating }) : null,
-          ].filter(Boolean).join(' · ');
           const matchAvailable = Boolean(row.match?.available) && row.matchPercent != null;
+          const cardMeta = buildRecommendationCardMeta(t, row.media, genreLine);
           return (
             <PosterTile
+              variant="recommendation"
               posterPath={row.media?.posterPath}
               uri={row.media?.poster}
               title={row.media?.title || ''}
-              meta={meta || null}
+              metaLine={cardMeta.metaLine}
+              rating={cardMeta.rating}
               detail={row.reason || null}
+              detailTone="personal"
               width={size.width}
               height={size.height}
               badge={tracked ? t('discover.inLibrary') : null}
@@ -345,17 +366,13 @@ const styles = {
     flex: 1,
     backgroundColor: colors.background,
   },
-  headerBlock: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  historyNote: {
-    ...typography.caption,
-    color: colors.textMuted,
+  headerLoader: {
+    marginBottom: spacing.sm,
   },
   error: {
     ...typography.caption,
     color: colors.favorite,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
   },
 };

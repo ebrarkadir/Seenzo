@@ -111,7 +111,7 @@ function KindStats({ label, kind }) {
       <Line label="Most Liked eligible" value={kind.mostLikedEligibleCount} />
       <Line label="For You input pool" value={kind.forYouInputCount} />
       <Line label="For You ranked total" value={kind.forYouEligibleCount} />
-      <Line label="Dropped inside V4.9 filters" value={kind.forYouDroppedByV49} />
+      <Line label="Dropped inside personal ranking filters" value={kind.forYouDroppedByEngine} />
       <Line label="Discover rail cards" value={kind.discoverRailCount} />
       <Line label="See All total" value={kind.seeAllTotalCount} />
       <Line label="See All initial window" value={kind.seeAllInitialWindow} />

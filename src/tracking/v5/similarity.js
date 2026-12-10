@@ -2,7 +2,7 @@
  * V5 similarity — thematic (content) × compat (format/era). Same for pos and neg.
  */
 
-import { V5_THEMATIC_WEIGHTS, V5_FORMAT_MISMATCH, V5_FORMAT_ANIME_ANIMATION_MISMATCH, V5_ERA_MISMATCH, } from './constants';
+import { V5_THEMATIC_WEIGHTS, V5_FORMAT_MISMATCH, V5_FORMAT_ANIME_ANIMATION_MISMATCH, V5_ERA_MISMATCH, V5_HISTORY_MAX_SEED_WEIGHT, } from './constants';
 import { buildMediaFeatures } from './mediaFeatures';
 
 function asFeatures(input) {
@@ -123,6 +123,10 @@ export function sim(leftInput, rightInput) {
 }
 
 export function seedWeight(seed) {
+  if (seed?.evidenceType === 'history') {
+    const weight = Number(seed.historyWeight);
+    return Number.isFinite(weight) ? Math.max(0, Math.min(V5_HISTORY_MAX_SEED_WEIGHT, weight)) : 0;
+  }
   const rating = Number(seed?.rating);
   if (!Number.isFinite(rating)) {
     return 0;

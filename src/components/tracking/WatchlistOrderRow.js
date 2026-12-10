@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-    gap: 2,
+    gap: 3,
     minWidth: 0,
   },
   titleRow: {
@@ -193,22 +193,26 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    ...typography.body,
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: '700',
     color: colors.text,
     flex: 1,
     minWidth: 0,
   },
   matchInline: {
-    marginTop: 2,
+    marginTop: 1,
     flexShrink: 0,
   },
   meta: {
-    ...typography.caption,
+    fontSize: 12,
+    lineHeight: 16,
     color: colors.textSecondary,
+    fontWeight: '500',
   },
   genres: {
-    ...typography.label,
+    fontSize: 11,
+    lineHeight: 14,
     color: colors.textMuted,
     fontWeight: '500',
   },

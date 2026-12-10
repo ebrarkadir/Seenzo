@@ -1,6 +1,6 @@
 /**
  * V5 shadow adapter — dual-run V4 + V5 on identical candidate pools.
- * Production Discover default remains V4 unless RECOMMEND_ENGINE overrides.
+ * V5 is the runtime default; explicit V4 comparison remains available.
  */
 
 import { buildDiscoverRecommendations } from '../discoverRecommendations';
@@ -224,7 +224,7 @@ function compareMatchParity(candidates, profile, taste, {
 
 /**
  * Resolve which Discover builder the app should call.
- * Production default: V4. Shadow mode returns dual payload.
+ * Default: V5. Explicit shadow mode returns dual payload.
  */
 export function resolveDiscoverBuilder(mode = getRecommendEngineMode()) {
   if (mode === RECOMMEND_ENGINE_V5) {

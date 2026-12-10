@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import PosterTile from '../media/PosterTile';
+import { buildRecommendationCardMeta } from '../media/recommendationCardMeta';
 import SegmentedControl from '../ui/SegmentedControl';
 import { colors, spacing, typography } from '../../theme';
 import {
@@ -87,6 +88,10 @@ export default function DiscoverFriendsRecommendRail({
         ) : null}
       </View>
 
+      <Text style={styles.blurb} numberOfLines={2}>
+        {t('discover.friendsRec.blurb')}
+      </Text>
+
       <View style={styles.modeWrap}>
         <SegmentedControl
           value={mode}
@@ -122,19 +127,22 @@ export default function DiscoverFriendsRecommendRail({
           renderItem={({ item: row }) => {
             const watch = typeof getWatchState === 'function' ? getWatchState(row) : {};
             const media = row.media || row.item;
-            const metaParts = [media?.year, row.genreLine].filter(Boolean);
             const matchAvailable = Boolean(row.match?.available) && row.matchPercent != null;
             const detail = mode === FRIENDS_REC_MODE_FOR_YOU
               ? (row.socialProof || row.friendsReason || null)
               : (row.socialProof || row.reason || null);
+            const cardMeta = buildRecommendationCardMeta(t, media, row.genreLine);
             return (
               <View style={styles.card}>
                 <PosterTile
+                  variant="recommendation"
                   posterPath={media?.posterPath}
                   uri={media?.poster}
                   title={media?.title || ''}
-                  meta={metaParts.length ? metaParts.join(' · ') : null}
+                  metaLine={cardMeta.metaLine}
+                  rating={cardMeta.rating}
                   detail={detail}
+                  detailTone="social"
                   width={CARD_WIDTH}
                   height={CARD_HEIGHT}
                   badge={watch.tracked ? t('discover.inLibrary') : null}
@@ -163,7 +171,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm,
     marginHorizontal: spacing.md,
   },
@@ -178,15 +186,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
     flexShrink: 0,
+    marginTop: 2,
   },
   seeAllLabel: {
     ...typography.label,
     color: colors.primary,
     fontWeight: '700',
   },
+  blurb: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.xs,
+  },
   modeWrap: {
     marginTop: spacing.sm,
-    // SegmentedControl already has horizontal margin; tighten bottom gap.
     marginBottom: -spacing.sm,
   },
   hint: {
@@ -205,5 +219,6 @@ const styles = StyleSheet.create({
   },
   card: {
     marginRight: spacing.sm,
+    width: CARD_WIDTH,
   },
 });

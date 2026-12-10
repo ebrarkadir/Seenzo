@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 
 import PosterTile from '../media/PosterTile';
+import { buildRecommendationCardMeta } from '../media/recommendationCardMeta';
 import { colors, spacing, typography } from '../../theme';
 
 const CARD_WIDTH = 112;
@@ -40,7 +41,7 @@ export default function DiscoverRecommendRail({
           </Pressable>
         ) : null}
       </View>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
       {loading ? (
         <ActivityIndicator color={colors.primary} style={styles.loader} />
       ) : null}
@@ -59,16 +60,19 @@ export default function DiscoverRecommendRail({
           contentContainerStyle={styles.list}
           renderItem={({ item: row }) => {
             const watch = typeof getWatchState === 'function' ? getWatchState(row) : {};
-            const metaParts = [row.media?.year, row.genreLine].filter(Boolean);
             const matchAvailable = Boolean(row.match?.available) && row.matchPercent != null;
+            const cardMeta = buildRecommendationCardMeta(t, row.media, row.genreLine);
             return (
               <View style={styles.card}>
                 <PosterTile
+                  variant="recommendation"
                   posterPath={row.media?.posterPath}
                   uri={row.media?.poster}
                   title={row.media?.title || ''}
-                  meta={metaParts.length ? metaParts.join(' · ') : null}
+                  metaLine={cardMeta.metaLine}
+                  rating={cardMeta.rating}
                   detail={row.reason || null}
+                  detailTone="personal"
                   width={CARD_WIDTH}
                   height={CARD_HEIGHT}
                   badge={watch.tracked ? t('discover.inLibrary') : null}
@@ -109,7 +113,7 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     gap: spacing.sm,
     marginHorizontal: spacing.md,
   },
@@ -124,6 +128,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
     flexShrink: 0,
+    marginTop: 2,
   },
   seeAllLabel: {
     ...typography.label,
@@ -152,6 +157,7 @@ const styles = StyleSheet.create({
   },
   card: {
     marginRight: spacing.sm,
+    width: CARD_WIDTH,
   },
   divider: {
     height: 1,
