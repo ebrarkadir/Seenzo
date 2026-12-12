@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.movie-performance-vote]
 verify_jwt = true
+
+[functions.taste-compatibility]
+verify_jwt = true

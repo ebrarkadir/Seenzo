@@ -84,6 +84,7 @@ import {
   showEntry,
 } from './watchlist';
 import { nowWatchlistAddedAt } from './watchlistSort';
+import { invalidateTasteCompatibilityAfterTitleRatingChange } from './compatibility/tasteCompatibilitySession';
 
 const TrackingContext = createContext(null);
 const ACCOUNT_LOAD_TIMEOUT_MS = 15000;
@@ -884,6 +885,7 @@ export function TrackingProvider({ children }) {
   }, [commit, updateUndo]);
 
   const removeShow = useCallback((showId) => {
+    // removeTrackedShow preserves title-level ratings in showRatings — no Compatibility invalidation.
     updateUndo(null);
     commit((prev) => removeTrackedShow(prev, showId));
   }, [commit, updateUndo]);
@@ -907,8 +909,13 @@ export function TrackingProvider({ children }) {
     if (!getShow(showId)) {
       return;
     }
+    const before = stateRef.current;
+    const previousRating = before?.shows?.[showId]?.rating
+      ?? before?.showRatings?.[showId]
+      ?? null;
     const nextRating = clampRating(rating);
     commit((prev) => applyShowRating(prev, showId, rating));
+    invalidateTasteCompatibilityAfterTitleRatingChange(userId, previousRating, nextRating);
     if (!stateRef.current?.demoMode) {
       void publishSocialRatingEvent({
         activityType: 'show_rated',
@@ -916,7 +923,7 @@ export function TrackingProvider({ children }) {
         rating: nextRating,
       });
     }
-  }, [commit]);
+  }, [commit, userId]);
 
   const setEpisodeRating = useCallback((episodeId, rating) => {
     if (!episodeId) {
@@ -932,6 +939,7 @@ export function TrackingProvider({ children }) {
     const seasonNumber = lookedUp?.season ?? kept?.season ?? null;
     const episodeNumber = lookedUp?.number ?? kept?.number ?? null;
     const nextRating = clampRating(rating);
+    // Episode ratings do not feed title-level Compatibility — do not invalidate.
     commit((prev) => applyEpisodeRating(prev, episodeId, rating));
     if (!stateRef.current?.demoMode && showMediaId) {
       void publishSocialRatingEvent({
@@ -965,11 +973,14 @@ export function TrackingProvider({ children }) {
   }, [commit]);
 
   const removeMovie = useCallback((movieId) => {
+    const previousRating = stateRef.current?.movies?.[movieId]?.rating ?? null;
+    let removed = false;
     commit((prev) => {
       const entry = prev.movies[movieId];
       if (!entry) {
         return prev;
       }
+      removed = true;
       const wasWatchlisted = Boolean(entry.saved && !entry.watched);
       const movies = { ...prev.movies };
       delete movies[movieId];
@@ -984,7 +995,11 @@ export function TrackingProvider({ children }) {
           : prev.watchlistOrderMeta,
       });
     });
-  }, [commit]);
+    if (removed) {
+      // Movie tracking deletion removes the title-level rating with the entry.
+      invalidateTasteCompatibilityAfterTitleRatingChange(userId, previousRating, null);
+    }
+  }, [commit, userId]);
 
   const moveMovieWatchlistOrder = useCallback((movieId, toPosition) => {
     let result = { ok: false, reason: 'missing' };
@@ -1029,8 +1044,10 @@ export function TrackingProvider({ children }) {
     if (!stateRef.current?.movies?.[movieId]?.watched) {
       return;
     }
+    const previousRating = stateRef.current?.movies?.[movieId]?.rating ?? null;
     const nextRating = clampRating(rating);
     commit((prev) => applyMovieRating(prev, movieId, rating));
+    invalidateTasteCompatibilityAfterTitleRatingChange(userId, previousRating, nextRating);
     if (!stateRef.current?.demoMode) {
       void publishSocialRatingEvent({
         activityType: 'movie_rated',
@@ -1038,7 +1055,7 @@ export function TrackingProvider({ children }) {
         rating: nextRating,
       });
     }
-  }, [commit]);
+  }, [commit, userId]);
 
   const completeOnboarding = useCallback(({ shows: selectedShows = [], movies: selectedMovies = [] }) => {
     updateUndo(null);

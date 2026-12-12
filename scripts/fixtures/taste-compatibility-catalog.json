@@ -1,0 +1,720 @@
+{
+  "show": [
+    {
+      "id": "trakt-show-43973",
+      "title": "Vikings",
+      "year": 2013,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "mythology",
+        "historical-epic",
+        "epic"
+      ]
+    },
+    {
+      "id": "trakt-show-119913",
+      "title": "Ozark",
+      "year": 2017,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "psychological-thriller",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ]
+    },
+    {
+      "id": "trakt-show-1390",
+      "title": "Game of Thrones",
+      "year": 2011,
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "swordandsorcery",
+        "epic",
+        "darkfantasy"
+      ]
+    },
+    {
+      "id": "trakt-show-154574",
+      "title": "House of the Dragon",
+      "year": 2022,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "political-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-1388",
+      "title": "Breaking Bad",
+      "year": 2008,
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "darkcomedy",
+        "psychologicalthriller",
+        "psychologicaldrama",
+        "tragedy",
+        "neowestern",
+        "drugcrime"
+      ]
+    },
+    {
+      "id": "trakt-show-228595",
+      "title": "MobLand",
+      "year": 2025,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "psychological-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-291441",
+      "title": "Scrubs",
+      "year": 2026,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "bromance",
+        "dramedy",
+        "sitcom",
+        "workplace-comedy",
+        "medical-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-180675",
+      "title": "Abbott Elementary",
+      "year": 2021,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "mockumentary",
+        "sitcom",
+        "workplace-comedy"
+      ]
+    },
+    {
+      "id": "trakt-show-321007",
+      "title": "Fool Night",
+      "year": 2026,
+      "genres": [
+        "anime",
+        "drama",
+        "fantasy",
+        "science-fiction",
+        "mystery"
+      ],
+      "subgenres": [
+        "dystopia",
+        "cyberpunk",
+        "dark-fantasy",
+        "political-thriller"
+      ]
+    },
+    {
+      "id": "trakt-show-162639",
+      "title": "Ted Lasso",
+      "year": 2020,
+      "genres": [
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "sitcom",
+        "workplace-comedy",
+        "football-soccer"
+      ]
+    },
+    {
+      "id": "trakt-show-1657",
+      "title": "Friends",
+      "year": 1994,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "romcom",
+        "sitcom",
+        "epic",
+        "young-adult"
+      ]
+    },
+    {
+      "id": "trakt-show-1409",
+      "title": "The Big Bang Theory",
+      "year": 2007,
+      "genres": [
+        "comedy"
+      ],
+      "subgenres": [
+        "sitcom"
+      ]
+    },
+    {
+      "id": "trakt-show-243992",
+      "title": "Gachiakuta",
+      "year": 2025,
+      "genres": [
+        "anime",
+        "action",
+        "fantasy"
+      ],
+      "subgenres": [
+        "dystopia",
+        "survival",
+        "adult-animation",
+        "coming-of-age",
+        "dark-fantasy",
+        "shounen",
+        "psychological-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-250204",
+      "title": "Daemons of the Shadow Realm",
+      "year": 2026,
+      "genres": [
+        "anime",
+        "action",
+        "adventure",
+        "fantasy",
+        "science-fiction"
+      ],
+      "subgenres": [
+        "supernatural",
+        "adult-animation",
+        "dark-fantasy",
+        "shounen",
+        "urban-fantasy",
+        "political-thriller",
+        "hand-drawn-animation"
+      ]
+    },
+    {
+      "id": "trakt-show-198225",
+      "title": "Frieren: Beyond Journey's End",
+      "year": 2023,
+      "genres": [
+        "anime",
+        "adventure",
+        "drama",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "combat",
+        "adult-animation",
+        "iyashikei",
+        "shounen",
+        "slice-of-life"
+      ]
+    },
+    {
+      "id": "trakt-show-194536",
+      "title": "Witch Hat Atelier",
+      "year": 2026,
+      "genres": [
+        "anime",
+        "fantasy",
+        "science-fiction",
+        "drama"
+      ],
+      "subgenres": [
+        "coming-of-age",
+        "magic",
+        "supernatural",
+        "epic",
+        "witch",
+        "seinen",
+        "hand-drawn-animation"
+      ]
+    },
+    {
+      "id": "trakt-show-7184",
+      "title": "Merlin",
+      "year": 2008,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "supernatural",
+        "sword-and-sorcery",
+        "mythology",
+        "epic"
+      ]
+    },
+    {
+      "id": "trakt-show-138163",
+      "title": "The Witcher",
+      "year": 2019,
+      "genres": [
+        "drama",
+        "action",
+        "adventure",
+        "fantasy"
+      ],
+      "subgenres": [
+        "magic",
+        "monster",
+        "sword-and-sorcery",
+        "epic",
+        "dark-fantasy",
+        "one-man-army"
+      ]
+    },
+    {
+      "id": "trakt-show-140100",
+      "title": "The Wheel of Time",
+      "year": 2021,
+      "genres": [
+        "fantasy",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "magic",
+        "sword-and-sorcery",
+        "epic",
+        "high-fantasy",
+        "quest"
+      ]
+    },
+    {
+      "id": "trakt-show-100688",
+      "title": "The Last Kingdom",
+      "year": 2015,
+      "genres": [
+        "action",
+        "adventure",
+        "drama",
+        "history",
+        "war"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "historical-epic"
+      ]
+    },
+    {
+      "id": "trakt-show-155359",
+      "title": "The Chosen",
+      "year": 2019,
+      "genres": [
+        "family",
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "historical-epic"
+      ]
+    },
+    {
+      "id": "trakt-show-60272",
+      "title": "Marco Polo",
+      "year": 2014,
+      "genres": [
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "historical-epic",
+        "peplum"
+      ]
+    },
+    {
+      "id": "trakt-show-116346",
+      "title": "Knightfall",
+      "year": 2017,
+      "genres": [
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-155511",
+      "title": "Vikings: Valhalla",
+      "year": 2022,
+      "genres": [
+        "action",
+        "drama",
+        "adventure",
+        "war",
+        "history"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "survival",
+        "epic",
+        "historical-epic"
+      ]
+    },
+    {
+      "id": "trakt-show-1878",
+      "title": "Rome",
+      "year": 2005,
+      "genres": [
+        "drama",
+        "action",
+        "adventure"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "peplum"
+      ]
+    },
+    {
+      "id": "trakt-show-33089",
+      "title": "The Pillars of the Earth",
+      "year": 2010,
+      "genres": [
+        "drama"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "political-thriller"
+      ]
+    },
+    {
+      "id": "trakt-show-146504",
+      "title": "Barbarians",
+      "year": 2020,
+      "genres": [
+        "action",
+        "adventure",
+        "drama"
+      ],
+      "subgenres": [
+        "peplum"
+      ]
+    },
+    {
+      "id": "trakt-show-47374",
+      "title": "Black Sails",
+      "year": 2014,
+      "genres": [
+        "drama",
+        "adventure",
+        "action"
+      ],
+      "subgenres": [
+        "historical-drama",
+        "epic",
+        "tragedy",
+        "swashbuckler"
+      ]
+    },
+    {
+      "id": "trakt-show-94630",
+      "title": "Narcos",
+      "year": 2015,
+      "genres": [
+        "drama",
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "police-procedural",
+        "psychological-thriller",
+        "true-crime",
+        "docudrama",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ]
+    },
+    {
+      "id": "trakt-show-59660",
+      "title": "Better Call Saul",
+      "year": 2015,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "neo-noir",
+        "psychological-drama",
+        "tragedy",
+        "neo-western",
+        "legal-drama",
+        "drug-crime"
+      ]
+    },
+    {
+      "id": "trakt-show-103963",
+      "title": "Animal Kingdom",
+      "year": 2016,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "coming-of-age"
+      ]
+    },
+    {
+      "id": "trakt-show-1400",
+      "title": "Sons of Anarchy",
+      "year": 2008,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "psychological-thriller",
+        "psychological-drama"
+      ]
+    },
+    {
+      "id": "trakt-show-1389",
+      "title": "The Sopranos",
+      "year": 1999,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "satire",
+        "gangster",
+        "mafia",
+        "organized-crime",
+        "epic",
+        "psychological-drama",
+        "football-soccer"
+      ]
+    },
+    {
+      "id": "trakt-show-105214",
+      "title": "Queen of the South",
+      "year": 2016,
+      "genres": [
+        "crime",
+        "drama"
+      ],
+      "subgenres": [
+        "epic",
+        "drug-crime"
+      ]
+    },
+    {
+      "id": "trakt-show-1429",
+      "title": "The Wire",
+      "year": 2002,
+      "genres": [
+        "drama",
+        "crime"
+      ],
+      "subgenres": [
+        "gangster",
+        "organized-crime",
+        "police-procedural",
+        "epic",
+        "psychological-drama",
+        "drug-crime"
+      ]
+    }
+  ],
+  "movie": [
+    {
+      "id": "trakt-movie-410927",
+      "title": "El Camino: A Breaking Bad Movie",
+      "year": 2019,
+      "genres": [
+        "crime",
+        "drama",
+        "thriller"
+      ],
+      "subgenres": [
+        "psychologicalthriller",
+        "neowestern",
+        "psychologicaldrama"
+      ]
+    },
+    {
+      "id": "trakt-movie-964934",
+      "title": "Wicker",
+      "year": 2026,
+      "genres": [
+        "romance",
+        "fantasy",
+        "comedy"
+      ],
+      "subgenres": [
+        "absurd",
+        "romcom",
+        "satire",
+        "interspecies-romance",
+        "romantic-fantasy"
+      ]
+    },
+    {
+      "id": "trakt-movie-50131",
+      "title": "Django Unchained",
+      "year": 2012,
+      "genres": [
+        "drama",
+        "western"
+      ],
+      "subgenres": [
+        "darkcomedy",
+        "epic",
+        "onemanarmy"
+      ]
+    },
+    {
+      "id": "trakt-movie-392",
+      "title": "Reservoir Dogs",
+      "year": 1992,
+      "genres": [
+        "crime",
+        "thriller"
+      ],
+      "subgenres": [
+        "darkcomedy",
+        "gangster",
+        "heist",
+        "organizedcrime"
+      ]
+    },
+    {
+      "id": "trakt-movie-171149",
+      "title": "The Hateful Eight",
+      "year": 2015,
+      "genres": [
+        "western",
+        "drama",
+        "mystery"
+      ],
+      "subgenres": [
+        "absurd",
+        "murder-mystery",
+        "psychological-thriller"
+      ]
+    },
+    {
+      "id": "trakt-movie-1352",
+      "title": "Death Proof",
+      "year": 2007,
+      "genres": [
+        "action",
+        "thriller"
+      ],
+      "subgenres": [
+        "stalker",
+        "darkcomedy",
+        "gore",
+        "slasher",
+        "exploitation",
+        "womensprison",
+        "grindhouse"
+      ]
+    },
+    {
+      "id": "trakt-movie-1320148",
+      "title": "In a Holidaze",
+      "year": 2026,
+      "genres": [
+        "science-fiction",
+        "romance",
+        "comedy"
+      ],
+      "subgenres": [
+        "christmas",
+        "romcom"
+      ]
+    },
+    {
+      "id": "trakt-movie-1145472",
+      "title": "Focker In-Law",
+      "year": 2026,
+      "genres": [
+        "comedy",
+        "romance"
+      ],
+      "subgenres": [
+        "romcom"
+      ]
+    },
+    {
+      "id": "trakt-movie-1324811",
+      "title": "Holiday Ever After: A Disney World Wish Come True",
+      "year": 2026,
+      "genres": [
+        "romance",
+        "comedy",
+        "family"
+      ],
+      "subgenres": [
+        "christmas",
+        "romcom"
+      ]
+    },
+    {
+      "id": "trakt-movie-1083999",
+      "title": "The Drama",
+      "year": 2026,
+      "genres": [
+        "romance",
+        "comedy",
+        "drama"
+      ],
+      "subgenres": [
+        "dark-comedy",
+        "romcom"
+      ]
+    }
+  ]
+}

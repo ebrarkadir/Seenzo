@@ -55,7 +55,14 @@ function RootStack() {
       return;
     }
     startupLog('splash_hide');
-    SplashScreen.hide();
+    // Prefer hideAsync so a failed/no-op sync hide cannot leave a black native splash.
+    Promise.resolve(SplashScreen.hideAsync?.() ?? SplashScreen.hide()).catch(() => {
+      try {
+        SplashScreen.hide();
+      } catch {
+        // ignore — content is already gated
+      }
+    });
   }, [authReady, catalogReady, ready]);
 
   useEffect(() => {
@@ -199,6 +206,10 @@ function RootStack() {
       <Stack.Screen name="social/notifications" options={{ title: t('social.notificationsTitle') }} />
       <Stack.Screen name="social/discussion" options={{ title: t('social.discussion.title') }} />
       <Stack.Screen name="user/[username]" options={{ title: t('social.profileTitle') }} />
+      <Stack.Screen
+        name="compatibility/[username]"
+        options={{ title: t('compatibility.title'), headerShown: false }}
+      />
       <Stack.Screen name="personal-ratings" options={{ title: t('personalRatings.title') }} />
       <Stack.Screen name="insights" options={{ title: t('insights.title') }} />
     </Stack>

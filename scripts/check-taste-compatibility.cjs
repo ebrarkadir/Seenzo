@@ -1,0 +1,67 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const Module=require('node:module');
+const ts=require('typescript');
+const src=path.resolve(__dirname,'../src')+path.sep;
+const prev=Module._extensions['.js'];
+Module._extensions['.js']=(mod,file)=>file.startsWith(src)?mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file):prev(mod,file);
+const {calculateTasteCompatibility:calc}=require('../src/tracking/compatibility/tasteCompatibility');
+Module._extensions['.js']=prev;
+const make=(prefix,n,genres,rating=9,kind='movie',subgenres=[])=>Array.from({length:n},(_,i)=>({id:`${prefix}-${i}`,mediaKind:kind,rating:typeof rating==='function'?rating(i):rating,media:{genres,subgenres}}));
+const mix=(prefix,n,kind='movie')=>[...make(prefix+'c',n,['crime','thriller'],9,kind,['gangster']),...make(prefix+'f',n,['fantasy'],9,kind,['magic']),...make(prefix+'a',n,['animation'],2,kind)];
+const a=mix('a',10), b=mix('b',10);
+const opposite=b.map(x=>({...x,rating:11-x.rating}));
+const crime=make('c',20,['crime'],9), fantasy=make('f',20,['fantasy'],9);
+let passed=0; const outcomes=[];
+function check(name,fn){try{const value=fn();passed++;outcomes.push({name,value});}catch(e){console.error('FAIL',name,e.message);process.exitCode=1;}}
+function score(x,y){return calc(x,y).overall.score;}
+function bound(x,min,max){assert.ok(x!==null&&x>=min&&x<=max,`${x} not in ${min}..${max}`);return x;}
+check('identical mixed profile',()=>bound(score(a,a),95,100));
+check('similar mixed, zero common titles',()=>bound(score(a,b),90,92));
+check('opposite mixed, zero common titles',()=>bound(score(a,opposite),0,15));
+check('opposite mixed, same titles',()=>bound(score(a,a.map(x=>({...x,rating:11-x.rating}))),0,15));
+check('unrelated positive interests',()=>bound(score(crime,fantasy),45,55));
+check('generic drama only',()=>bound(score(make('a',20,['drama']),make('b',20,['drama'])),50,65));
+check('generic shared with different specialty',()=>bound(score(make('a',20,['drama','crime']),make('b',20,['drama','fantasy'])),45,60));
+check('same disliked only, no high score',()=>bound(score(make('a',20,['crime'],2),make('b',20,['crime'],2)),0,65));
+check('same rating habit offset 1 point',()=>bound(score(crime,crime.map(x=>({...x,rating:8}))),95,100));
+check('sparse profile no score',()=>assert.equal(score(crime,crime.slice(0,4)),null));
+check('five meaningful ratings low confidence',()=>assert.equal(calc(crime,crime.slice(0,5)).movies.confidence,'low'));
+check('medium confidence with enough data',()=>assert.equal(calc(crime,crime).movies.confidence,'medium'));
+check('high confidence with diverse support',()=>assert.equal(calc(a,b).movies.confidence,'high'));
+check('neutral only no score',()=>assert.equal(score(make('a',20,['crime'],5),make('b',20,['crime'],6)),null));
+check('unrated rows ignored',()=>assert.deepEqual(calc(a,b),calc([...a,{id:'x',mediaKind:'movie',rating:null}],b)));
+check('episodes ignored',()=>assert.deepEqual(calc(a,b),calc([...a,...make('ep',100,['crime'],10,'episode')],b)));
+check('exact duplicates ignored',()=>assert.deepEqual(calc(a,b),calc([...a,...a],b)));
+check('conflicting duplicate rejected',()=>assert.throws(()=>calc([...a,{...a[0],rating:1}],b),/conflicting_duplicate/));
+check('invalid rating rejected',()=>assert.throws(()=>calc([{...a[0],rating:11}],b),/invalid_rating/));
+check('invalid id rejected',()=>assert.throws(()=>calc([{...a[0],id:''}],b),/invalid_id/));
+check('input permutation invariant',()=>assert.deepEqual(calc(a,b),calc([...a].reverse(),[...b].reverse())));
+check('symmetry all fields',()=>assert.deepEqual(calc(a,opposite),calc(opposite,a)));
+check('one category partial',()=>assert.equal(calc(a,b).overall.partial,true));
+check('no common category',()=>assert.equal(score(a,mix('b',10,'show')),null));
+check('overall equal category weight',()=>{const r=calc([...a,...mix('s',10,'show')],[...b,...mix('t',10,'show').map(x=>({...x,rating:11-x.rating}))]);assert.equal(r.overall.score,46);assert.equal(r.overall.partial,false);return r.overall.score;});
+check('same id across media types isolated',()=>{const r=calc(make('same',10,['crime'],9,'movie'),make('same',10,['crime'],9,'show'));assert.equal(r.movies.counts.common,0);assert.equal(r.shows.counts.common,0);});
+check('missing metadata no overlap',()=>assert.equal(score(make('a',10,[]),make('b',10,[])),null));
+check('missing metadata direct agreement',()=>{const p=make('a',10,[]);const r=calc(p,p);assert.equal(r.movies.score,95);assert.equal(r.movies.confidence,'low');assert.equal(r.movies.components.profile,null);});
+check('missing metadata direct contradiction',()=>{const p=make('a',10,[]);return bound(score(p,p.map(x=>({...x,rating:2}))),0,15);});
+check('large profile does not win via count',()=>bound(score(make('a',1000,['crime']),make('b',5,['crime'])),80,82));
+check('low coverage no false profile',()=>assert.equal(score([...make('a',3,['crime']),...make('x',17,[])],crime),null));
+check('input not mutated',()=>{const original=JSON.stringify([a,b]);calc(a,b);assert.equal(JSON.stringify([a,b]),original);});
+check('common 1 title does not influence score',()=>{const r=calc(crime,[{...crime[0],rating:1},...make('z',19,['crime'])]);assert.equal(r.movies.components.sharedWeight,0);});
+check('same negative direct caps',()=>bound(score(make('a',10,[],2),make('a',10,[],2)),0,65));
+check('no raw title or id output',()=>{const x=JSON.stringify(calc(a,b));assert.ok(!x.includes('ac-0'));assert.ok(!x.includes('raw'));});
+check('genre-only evidence is capped',()=>bound(score(crime,make('b',20,['crime'])),80,82));
+check('identical opinions within a mixed single genre',()=>{const p=make('p',20,['crime'],i=>i%2?9:2);return bound(score(p,p),100,100);});
+check('neutral common titles cannot hide direct conflict',()=>{const neutral=make('n',100,['drama'],5);const p=make('p',10,['crime'],9);const q=p.map(x=>({...x,rating:2}));const r=calc([...neutral,...p],[...neutral,...q]);assert.equal(r.movies.counts.informativeCommon,10);return bound(r.movies.score,0,15);});
+check('large asymmetric overlap cannot dominate',()=>{const common=make('p',5,['crime'],9);const a=[...common,...make('a',100,['crime'],9)];const b=[...common.map(x=>({...x,rating:2})),...make('b',100,['crime'],9)];const r=calc(a,b);assert.ok(r.movies.components.sharedWeight<=34);return bound(r.movies.score,50,82);});
+check('neutral metadata does not cover meaningful rows',()=>{const a=[...make('a',20,['crime'],5),...make('x',10,[],9)];return assert.equal(score(a,crime),null);});
+check('opposite ratings with same broad tags remain low',()=>bound(score(make('a',20,['drama','crime'],9),make('b',20,['drama','crime'],2)),0,25));
+check('true shared agreement with sparse metadata',()=>bound(score(make('a',5,['crime'],9),make('a',5,['crime'],9)),95,95));
+// Deterministic randomized property cases; not evidence of real-world calibration.
+let state=19383;function rnd(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;}
+const genres=['crime','drama','fantasy','animation','western','thriller','comedy'];
+for(let i=0;i<100;i++) check('property '+i,()=>{const gen=p=>Array.from({length:5+Math.floor(rnd()*50)},(_,j)=>({id:p+j,mediaKind:rnd()<.5?'movie':'show',rating:1+Math.floor(rnd()*10),media:{genres:[genres[Math.floor(rnd()*genres.length)],genres[Math.floor(rnd()*genres.length)]]}}));const l=gen('x'),r=gen('y');const result=calc(l,r);assert.deepEqual(result,calc(r,l));assert.deepEqual(result,calc([...l].reverse(),[...r].reverse()));for(const part of ['overall','movies','shows']){const s=result[part].score;assert.ok(s===null||(Number.isInteger(s)&&s>=0&&s<=100));}});
+console.log(JSON.stringify(outcomes.filter(o=>o.value!==undefined),null,2));
+console.log(`Taste Compatibility checks: ${passed}/${42+100} passed`);

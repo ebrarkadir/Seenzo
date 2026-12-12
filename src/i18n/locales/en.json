@@ -20,6 +20,103 @@
     "yourRating": "Your rating",
     "ratingValue": "{{rating}}/10"
   },
+  "compatibility": {
+    "title": "Taste Compatibility",
+    "compareAction": "Compare tastes",
+    "refreshAction": "Refresh compatibility",
+    "viewDetail": "View Compatibility",
+    "you": "You",
+    "peer": "Compared with",
+    "scoreUnavailable": "—",
+    "ringLabel": "Match",
+    "ringA11y": "Compatibility {{score}} percent",
+    "partialBanner": "Partial analysis — only one media type has enough data.",
+    "privacyFooter": "Private rating histories stay private. Compatibility never shares your personal rating list.",
+    "segment": {
+      "overall": "Overall",
+      "movies": "Movies",
+      "shows": "TV Shows"
+    },
+    "descriptor": {
+      "high": "Strongly aligned",
+      "good": "Well matched",
+      "mid": "Mixed tastes",
+      "low": "Divergent tastes",
+      "unavailable": "No score yet"
+    },
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "card": {
+      "readyTitle": "Ready to compare",
+      "readyBody": "See how your tastes compare. Comparison only runs when you ask.",
+      "loading": "Calculating compatibility…"
+    },
+    "hero": {
+      "overallExplain": "A snapshot of how similarly you tend to rate movies and TV shows.",
+      "moviesExplain": "How similarly you tend to rate movies.",
+      "showsExplain": "How similarly you tend to rate TV shows."
+    },
+    "insights": {
+      "title": "Insights",
+      "generic": "This score summarizes how similarly you tend to rate films and shows.",
+      "aligned": "Your tastes appear broadly aligned on the available evidence.",
+      "mixed": "Your tastes show a mix of agreement and difference.",
+      "divergent": "Your tastes appear more divergent on the available evidence.",
+      "lowConfidence": "Low confidence means the signal is limited — not that compatibility is low.",
+      "noTitles": "Individual titles and personal rating lists are not shown."
+    },
+    "info": {
+      "title": "About Taste Compatibility",
+      "what": "Compatibility measures how similar your rating patterns are across movies and TV shows you both have rated.",
+      "confidence": "Confidence reflects how much overlapping signal supports the score. Low confidence means the result is directional, not definitive.",
+      "changes": "Scores can change as either of you rates more titles or updates existing ratings.",
+      "metadata": "Temporarily incomplete title metadata can make analysis partial until catalogs catch up.",
+      "notProbability": "Compatibility is not a probability and does not guarantee you will enjoy the same titles."
+    },
+    "states": {
+      "unavailableTitle": "Comparison unavailable",
+      "unavailable": "Taste Compatibility is not available for this profile right now.",
+      "insufficientTitle": "Not enough data",
+      "insufficientData": "There is not enough overlapping rating signal to calculate a reliable score yet.",
+      "metadataIncomplete": "Some title details are still incomplete, which may limit analysis.",
+      "moviesUnavailable": "Movie compatibility is not available yet.",
+      "showsUnavailable": "TV show compatibility is not available yet."
+    },
+    "errors": {
+      "title": "Couldn’t compare",
+      "auth": "Your session expired. Sign in again to compare tastes.",
+      "rateLimited": "Too many compatibility requests. Please wait a bit and try again.",
+      "temporary": "Something went wrong while calculating compatibility. Please try again.",
+      "unavailableService": "Compatibility is temporarily unavailable.",
+      "invalidPeer": "This profile cannot be compared."
+    },
+    "settings": {
+      "title": "Taste Compatibility",
+      "intro": "Choose who may compare tastes with you. Both people must allow comparison.",
+      "bilateral": "Comparison only works when both accounts permit it.",
+      "noHistory": "Compatibility never publishes your personal rating history.",
+      "saving": "Saving preference…",
+      "saved": "Preference saved.",
+      "options": {
+        "everyone": "Everyone",
+        "followers": "Followers",
+        "nobody": "Nobody"
+      },
+      "hints": {
+        "everyone": "Anyone who can access your profile may request a Compatibility comparison with you.",
+        "followers": "Only people who follow you may request a Compatibility comparison.",
+        "nobody": "Nobody can compare tastes with you. This is the default."
+      },
+      "errors": {
+        "load_failed": "Couldn’t load your Compatibility preference.",
+        "save_failed": "Couldn’t save your Compatibility preference.",
+        "generic": "Couldn’t update Compatibility settings."
+      }
+    }
+  },
   "rating": {
     "show": "Rate this show",
     "movie": "Rate this movie",

@@ -1,0 +1,36 @@
+{
+  "engine": "Taste Compatibility V1.0.1-offline",
+  "entry": "src/tracking/compatibility/tasteCompatibility.js",
+  "bundler": "esbuild@0.28.2",
+  "format": "esm",
+  "platform": "neutral",
+  "target": "es2022",
+  "generatedAt": "2026-12-11T15:06:39.964Z",
+  "sources": [
+    {
+      "path": "src/tracking/compatibility/tasteCompatibility.js",
+      "sha256": "b04a6bcd66882d4c3ee85c779d16258796e9b601dc7266d8199f6e5b4fc7d998"
+    },
+    {
+      "path": "src/tracking/v5/mediaFeatures.js",
+      "sha256": "12feac992d51d5719094affcedf027fbd8b6739df4d74699f52864db57e34cf6"
+    },
+    {
+      "path": "src/tracking/preferenceProfile.js",
+      "sha256": "a71d1008562aa60c03c47139c4696f8ef33509805e785d86111a765dd180ca03"
+    },
+    {
+      "path": "src/tracking/itemSimilarity.js",
+      "sha256": "62823ce8f09e962cfdcb533351fd0f854189cf4045996792a699c197ff7bb4cc"
+    },
+    {
+      "path": "src/tracking/semanticRelevance.js",
+      "sha256": "3919aa97ad202cef074c6db9113f2d894727382d3e5c3e1cf66b24b68349d850"
+    },
+    {
+      "path": "src/tracking/status.js",
+      "sha256": "d89ee01ad1eac7d7af327b0161d8f32ede5ec43e016a50b3c0c61e0568d0e26f"
+    }
+  ],
+  "bundleSha256": "c6713d9ecd22129f43d4ae17cd33bdb7679ad1980e601df4b2d342f28ca95c62"
+}

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import FavoriteShelf from '../profile/FavoriteShelf';
 import ProfileHeader from '../profile/ProfileHeader';
+import TasteCompatibilityProfileSection from '../compatibility/TasteCompatibilityProfileSection';
 import RelationshipButton from './RelationshipButton';
 import { RELATIONSHIP } from '../../services/supabase/socialRules';
 import { colors, radii, spacing, typography } from '../../theme';
@@ -100,6 +101,14 @@ export default function PublicProfileView({
             <CountCard label={t('social.statEpisodes')} value={stats?.episodesWatched || 0} />
             <CountCard label={t('social.statShows')} value={stats?.showsTracked || 0} />
           </View>
+
+          <TasteCompatibilityProfileSection
+            peerUserId={profile?.userId}
+            peerUsername={profile?.username}
+            isSelf={isSelf}
+            limited={limited}
+            enabled={!isSelf && !limited}
+          />
 
           <FavoriteShelf
             title={t('profile.favoriteShows')}

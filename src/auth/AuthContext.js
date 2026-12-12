@@ -6,6 +6,7 @@ import { logoutLog } from '../diagnostics/logout';
 import { startupLog } from '../diagnostics/startup';
 import { getSupabaseConfig } from '../services/supabase/config';
 import { getSupabase } from '../services/supabase/client';
+import { clearTasteCompatibilitySession } from '../tracking/compatibility/tasteCompatibilitySession';
 
 const AuthContext = createContext(null);
 
@@ -146,6 +147,7 @@ export function AuthProvider({ children }) {
     signingOutRef.current = true;
     // Clear React auth state immediately so routing cannot wait on storage/network.
     setSession(null);
+    clearTasteCompatibilitySession();
     logoutLog('auth_state_updated', { signedIn: false, phase: 'optimistic' });
 
     if (!supabase) {

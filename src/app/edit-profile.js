@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -28,6 +28,13 @@ import {
 } from '../services/supabase/profileRules';
 import { canEnableDiscovery, canPublishProfile } from '../services/supabase/socialRules';
 import { pickProfileImage } from '../services/supabase/profileMedia';
+import {
+  fetchOwnTasteCompatibilityVisibility,
+  normalizeTasteCompatibilityVisibility,
+  TASTE_COMPATIBILITY_VISIBILITY,
+  updateOwnTasteCompatibilityVisibility,
+} from '../services/supabase/tasteCompatibilitySettings';
+import { invalidateTasteCompatibilityForActor } from '../tracking/compatibility/tasteCompatibilitySession';
 import { colors, radii, spacing, typography } from '../theme';
 
 export default function EditProfileScreen() {
@@ -50,6 +57,7 @@ function EditProfileForm() {
   const { t } = useTranslation();
   const { email } = useAuth();
   const {
+    userId,
     profile,
     loading,
     saving,
@@ -68,12 +76,20 @@ function EditProfileForm() {
   const [shareActivityWithFollowers, setShareActivityWithFollowers] = useState(
     Boolean(profile.shareActivityWithFollowers)
   );
+  const [tasteVisibility, setTasteVisibility] = useState(
+    TASTE_COMPATIBILITY_VISIBILITY.NOBODY
+  );
+  const [tasteVisibilityLoaded, setTasteVisibilityLoaded] = useState(false);
+  const [tasteVisibilitySaving, setTasteVisibilitySaving] = useState(false);
+  const [tasteVisibilityError, setTasteVisibilityError] = useState(null);
+  const [tasteVisibilitySavedAt, setTasteVisibilitySavedAt] = useState(null);
   const [dirty, setDirty] = useState(false);
   const [localError, setLocalError] = useState(null);
   const [statusMessage, setStatusMessage] = useState(null);
   const [preview, setPreview] = useState({ avatarUrl: null, bannerUrl: null });
   const [pendingKind, setPendingKind] = useState(null);
   const [seedKey, setSeedKey] = useState(profile.updatedAt || 'empty');
+  const tasteRequestSeq = useRef(0);
 
   // Seed fields once profile finishes loading, without clobbering in-progress edits.
   if (!loading && !dirty && !saving && (profile.updatedAt || 'empty') !== seedKey) {
@@ -87,6 +103,58 @@ function EditProfileForm() {
     setLocalError(null);
     setStatusMessage(null);
   }
+
+  useEffect(() => {
+    if (!userId) return undefined;
+    let active = true;
+    const seq = tasteRequestSeq.current + 1;
+    tasteRequestSeq.current = seq;
+    setTasteVisibilityLoaded(false);
+    setTasteVisibilityError(null);
+    fetchOwnTasteCompatibilityVisibility(userId)
+      .then((row) => {
+        if (!active || tasteRequestSeq.current !== seq) return;
+        setTasteVisibility(normalizeTasteCompatibilityVisibility(row.visibility));
+        setTasteVisibilityLoaded(true);
+      })
+      .catch(() => {
+        if (!active || tasteRequestSeq.current !== seq) return;
+        setTasteVisibility(TASTE_COMPATIBILITY_VISIBILITY.NOBODY);
+        setTasteVisibilityLoaded(true);
+        setTasteVisibilityError('load_failed');
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  const onSelectTasteVisibility = async (nextRaw) => {
+    if (!userId || tasteVisibilitySaving) return;
+    const next = normalizeTasteCompatibilityVisibility(nextRaw);
+    if (next === tasteVisibility && tasteVisibilityLoaded) return;
+    const previous = tasteVisibility;
+    const seq = tasteRequestSeq.current + 1;
+    tasteRequestSeq.current = seq;
+    setTasteVisibility(next);
+    setTasteVisibilitySaving(true);
+    setTasteVisibilityError(null);
+    setTasteVisibilitySavedAt(null);
+    try {
+      const saved = await updateOwnTasteCompatibilityVisibility(userId, next);
+      if (tasteRequestSeq.current !== seq) return;
+      setTasteVisibility(normalizeTasteCompatibilityVisibility(saved.visibility));
+      setTasteVisibilitySavedAt(Date.now());
+      invalidateTasteCompatibilityForActor(userId);
+    } catch {
+      if (tasteRequestSeq.current !== seq) return;
+      setTasteVisibility(previous);
+      setTasteVisibilityError('save_failed');
+    } finally {
+      if (tasteRequestSeq.current === seq) {
+        setTasteVisibilitySaving(false);
+      }
+    }
+  };
 
   const draftFields = useMemo(() => ({
     displayName: normalizeDisplayName(displayName),
@@ -369,6 +437,55 @@ function EditProfileForm() {
               </Pressable>
             </View>
             <Text style={styles.meta}>{t('profile.shareActivityHint')}</Text>
+          </View>
+          <View style={styles.field}>
+            <Text style={styles.label}>{t('compatibility.settings.title')}</Text>
+            <Text style={styles.meta}>{t('compatibility.settings.intro')}</Text>
+            <View style={styles.visibilityRow}>
+              {[
+                TASTE_COMPATIBILITY_VISIBILITY.EVERYONE,
+                TASTE_COMPATIBILITY_VISIBILITY.FOLLOWERS,
+                TASTE_COMPATIBILITY_VISIBILITY.NOBODY,
+              ].map((option) => {
+                const selected = tasteVisibility === option;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected, disabled: !tasteVisibilityLoaded || tasteVisibilitySaving }}
+                    disabled={!tasteVisibilityLoaded || tasteVisibilitySaving}
+                    onPress={() => onSelectTasteVisibility(option)}
+                    style={[styles.visibilityChip, selected && styles.visibilityChipActive]}
+                  >
+                    <Text style={[styles.visibilityText, selected && styles.visibilityTextActive]}>
+                      {t(`compatibility.settings.options.${option}`)}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text style={styles.meta}>
+              {t(`compatibility.settings.hints.${tasteVisibility}`)}
+            </Text>
+            <Text style={styles.meta}>{t('compatibility.settings.bilateral')}</Text>
+            <Text style={styles.meta}>{t('compatibility.settings.noHistory')}</Text>
+            {!tasteVisibilityLoaded || tasteVisibilitySaving ? (
+              <Text style={styles.meta}>
+                {tasteVisibilitySaving
+                  ? t('compatibility.settings.saving')
+                  : t('common.loading')}
+              </Text>
+            ) : null}
+            {tasteVisibilitySavedAt ? (
+              <Text style={styles.meta}>{t('compatibility.settings.saved')}</Text>
+            ) : null}
+            {tasteVisibilityError ? (
+              <Text style={styles.error}>
+                {t(`compatibility.settings.errors.${tasteVisibilityError}`, {
+                  defaultValue: t('compatibility.settings.errors.generic'),
+                })}
+              </Text>
+            ) : null}
           </View>
           <Text style={styles.meta}>{t('profile.emailReadOnly', { email })}</Text>
           {uploadProgress != null || pendingKind ? (

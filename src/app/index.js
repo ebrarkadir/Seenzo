@@ -10,8 +10,10 @@ import { useTracking } from '../tracking/TrackingContext';
 /**
  * Entry route. AuthGateway for signed-out users.
  * Tabs/onboarding navigation is owned by RootStack (resolveRootRedirect).
- * Returning null (not an opaque View) avoids an Android Fabric leftover host
- * covering (tabs) in black while replace settles.
+ *
+ * After redirect away from the gateway, keep a transparent non-interactive host.
+ * Returning null can leave an Android Fabric surface painted pure black that
+ * also intercepts touches while (tabs) remains mounted underneath.
  */
 export default function Index() {
   const { ready: authReady, session } = useAuth();
@@ -34,8 +36,14 @@ export default function Index() {
     );
   }
   if (destination !== 'gateway') {
-    startupLog('index_render', { branch: destination, paint: 'null' });
-    return null;
+    startupLog('index_render', { branch: destination, paint: 'passthrough' });
+    return (
+      <View
+        pointerEvents="none"
+        collapsable={false}
+        style={{ flex: 1, backgroundColor: 'transparent' }}
+      />
+    );
   }
   startupLog('index_render', { branch: 'gateway' });
   return <AuthGateway />;
