@@ -25,6 +25,9 @@ const status = loadModule('src/tracking/status.js', [
   'watchedThroughIds',
   'dateKey',
   'upcomingForShows',
+  'hasStartedWatchingShow',
+  'canDropShow',
+  'canResumeDroppedShow',
 ].join(', '));
 
 const catalog = loadModule('src/data/catalog.js', 'shows, getShow');
@@ -246,6 +249,8 @@ const showUndo = progress.undoEpisodeChanges(showMarked.entry, {
 expect('undo restores pre-mark-show progress', showUndo.watchedEpisodeIds, []);
 
 const watchlist = loadModules([
+  // status.js first so canDropShow is in scope after import stripping
+  'src/tracking/status.js',
   'src/tracking/watchlistOrder.js',
   'src/tracking/watchlistSort.js',
   'src/tracking/watchlist.js',
@@ -307,6 +312,88 @@ expect(
   resumedAgain.shows[harbor.id].watchedEpisodeIds,
   droppedPartial.watchedEpisodeIds
 );
+
+// --- Drop Show eligibility (started watching = watchedEpisodeIds, not row/intent alone) ---
+expect('untracked cannot drop', status.canDropShow(null), false);
+expect('untracked has not started', status.hasStartedWatchingShow(null), false);
+expect('untracked cannot resume', status.canResumeDroppedShow(null), false);
+
+const watchlistOnly = entry('plan', []);
+expect('watchlist-only has not started', status.hasStartedWatchingShow(watchlistOnly), false);
+expect('watchlist-only cannot drop', status.canDropShow(watchlistOnly), false);
+expect(
+  'watchlist-only drop intent is a no-op',
+  watchlist.applyShowIntent(
+    { shows: { [harbor.id]: watchlistOnly }, showRatings: {} },
+    harbor.id,
+    'dropped'
+  ).shows[harbor.id].intent,
+  'plan'
+);
+
+const ratedUnwatched = { intent: 'watching', watchedEpisodeIds: [], rating: 8 };
+expect('rated unwatched has not started', status.hasStartedWatchingShow(ratedUnwatched), false);
+expect('rated unwatched cannot drop', status.canDropShow(ratedUnwatched), false);
+expect(
+  'rated unwatched drop intent is a no-op',
+  watchlist.applyShowIntent(
+    { shows: { [harbor.id]: ratedUnwatched }, showRatings: {} },
+    harbor.id,
+    'dropped'
+  ).shows[harbor.id],
+  ratedUnwatched
+);
+
+const zeroEpisodesWatching = entry('watching', []);
+expect('zero watched episodes cannot drop', status.canDropShow(zeroEpisodesWatching), false);
+
+const partialWatching = entry('watching', ids(harbor, 2));
+expect('partially watched can drop', status.canDropShow(partialWatching), true);
+expect('partially watched has started', status.hasStartedWatchingShow(partialWatching), true);
+const droppedFromPartial = watchlist.applyShowIntent(
+  { shows: { [harbor.id]: partialWatching }, showRatings: {} },
+  harbor.id,
+  'dropped'
+);
+expect('partial drop sets dropped intent', droppedFromPartial.shows[harbor.id].intent, 'dropped');
+expect(
+  'partial drop keeps episode progress',
+  droppedFromPartial.shows[harbor.id].watchedEpisodeIds,
+  partialWatching.watchedEpisodeIds
+);
+
+const completedEntry = entry('watching', ids(ember, 6));
+expect('completed status', status.deriveShowStatus(ember, completedEntry, TODAY), 'completed');
+expect('completed can drop', status.canDropShow(completedEntry), true);
+
+const droppedWithProgress = entry('dropped', ids(harbor, 3));
+expect('dropped cannot drop again', status.canDropShow(droppedWithProgress), false);
+expect('dropped can resume', status.canResumeDroppedShow(droppedWithProgress), true);
+
+const afterRemoval = entry('watching', []);
+expect('after all episodes removed cannot drop', status.canDropShow(afterRemoval), false);
+expect(
+  'drop after removal is a no-op',
+  watchlist.applyShowIntent(
+    { shows: { [harbor.id]: afterRemoval }, showRatings: {} },
+    harbor.id,
+    'dropped'
+  ).shows[harbor.id].intent,
+  'watching'
+);
+
+const rewatchResume = watchlist.applyShowIntent(
+  { shows: { [harbor.id]: droppedWithProgress }, showRatings: {} },
+  harbor.id,
+  'watching'
+);
+expect('resume from dropped restores watching', rewatchResume.shows[harbor.id].intent, 'watching');
+expect(
+  'resume from dropped keeps progress for rewatch',
+  rewatchResume.shows[harbor.id].watchedEpisodeIds,
+  droppedWithProgress.watchedEpisodeIds
+);
+expect('resumed show can drop again', status.canDropShow(rewatchResume.shows[harbor.id]), true);
 
 const base = {
   shows: {

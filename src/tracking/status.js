@@ -61,6 +61,29 @@ export function deriveShowStatus(show, entry, today = dateKey()) {
   return 'caughtUp';
 }
 
+/**
+ * Canonical "started watching" signal: at least one watched episode id.
+ * A tracking row, plan/watchlist intent, or title rating alone is not enough.
+ */
+export function hasStartedWatchingShow(entry) {
+  return (entry?.watchedEpisodeIds || []).some((id) => typeof id === 'string' && id.length > 0);
+}
+
+/**
+ * Drop is only for shows with real watching progress that are not already dropped.
+ * Completed / caught-up shows remain eligible (they have watched episodes).
+ */
+export function canDropShow(entry) {
+  if (!entry || entry.intent === 'dropped') {
+    return false;
+  }
+  return hasStartedWatchingShow(entry);
+}
+
+export function canResumeDroppedShow(entry) {
+  return entry?.intent === 'dropped';
+}
+
 /** Profile → My TV Shows: active/past tracking only — never Plan to Watch. */
 export const MY_TV_ARCHIVE_STATUSES = ['watching', 'caughtUp', 'completed', 'dropped'];
 

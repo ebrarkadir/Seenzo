@@ -25,6 +25,8 @@ import { parseTraktShowKey } from '../../services/trakt/normalize';
 import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 import {
+  canDropShow,
+  canResumeDroppedShow,
   deriveShowStatus,
   episodeCode,
   getProgress,
@@ -183,13 +185,13 @@ export default function ShowDetailScreen() {
       onPress: () => toggleShowWatchlist(show.id),
     });
   }
-  if (entry?.intent === 'dropped') {
+  if (canResumeDroppedShow(entry)) {
     overflowOptions.push({
       key: 'resume',
       label: t('tv.resumeWatching'),
       onPress: () => setShowIntent(show.id, 'watching'),
     });
-  } else if (entry) {
+  } else if (canDropShow(entry)) {
     overflowOptions.push({
       key: 'drop',
       label: t('tv.dropShow'),
@@ -285,7 +287,7 @@ export default function ShowDetailScreen() {
             </View>
           </View>
         </View>
-        {entry?.intent === 'dropped' ? (
+        {canResumeDroppedShow(entry) ? (
           <PrimaryButton
             label={t('tv.resumeWatching')}
             onPress={() => setShowIntent(show.id, 'watching')}

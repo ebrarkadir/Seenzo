@@ -1,3 +1,4 @@
+import { canDropShow } from './status';
 import { appendWatchlistId, emptyWatchlistOrderMeta, markWatchlistOrderDirty, reconcileWatchlistOrders, removeWatchlistId } from './watchlistOrder';
 import { normalizeWatchlistAddedAt, nowWatchlistAddedAt } from './watchlistSort';
 
@@ -150,6 +151,9 @@ export function applyMovieWatchlistToggle(prev, movieId) {
 }
 
 export function applyShowIntent(prev, showId, intent) {
+  if (intent === 'dropped' && !canDropShow(prev.shows?.[showId])) {
+    return prev;
+  }
   const existing = prev.shows?.[showId];
   const carried = existing?.rating ?? prev.showRatings?.[showId] ?? null;
   const showRatings = { ...(prev.showRatings || {}) };
