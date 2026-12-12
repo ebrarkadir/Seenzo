@@ -136,7 +136,7 @@ export default function TvShowsScreen() {
     });
     const matchById = new Map(result.items.map((row) => [String(row.id), row.match]));
     return { items: result.items.map((row) => row.item), matchById };
-  }, [planned, showPreferenceProfile, showWatchlistOrder, t]);
+  }, [planned, showPreferenceProfile, showWatchlistOrder]);
 
   const forYouPlan = forYouRanked.items;
   const forYouMatchById = forYouRanked.matchById;

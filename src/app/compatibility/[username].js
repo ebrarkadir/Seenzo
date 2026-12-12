@@ -20,6 +20,14 @@ export default function TasteCompatibilityScreen() {
 
   const [peerPayload, setPeerPayload] = useState(null);
   const [peerLoading, setPeerLoading] = useState(true);
+  const [loadedUsername, setLoadedUsername] = useState(username);
+
+  // Reset peer state when the route username changes (React “adjust state during render”).
+  if (username !== loadedUsername) {
+    setLoadedUsername(username);
+    setPeerPayload(null);
+    setPeerLoading(true);
+  }
 
   useEffect(() => {
     if (!session?.user?.id) {
@@ -29,7 +37,6 @@ export default function TasteCompatibilityScreen() {
 
   useEffect(() => {
     let active = true;
-    setPeerLoading(true);
     fetchPublicProfileByUsername(username)
       .then((payload) => {
         if (!active) return;

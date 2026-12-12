@@ -85,8 +85,7 @@ export default function DiscoverScreen() {
   const [moviePoolError, setMoviePoolError] = useState(null);
   const [showPoolError, setShowPoolError] = useState(null);
   const [friendsMode, setFriendsMode] = useState(FRIENDS_REC_MODE_MOST_LIKED);
-  const requestGate = useRef(null);
-  if (!requestGate.current) requestGate.current = createBrowseRequestGate();
+  const [requestGate] = useState(createBrowseRequestGate);
   const [resultKey, setResultKey] = useState(null);
   const recommendRunId = useRef(0);
   const recommendEngine = useRecommendEngine();
@@ -308,14 +307,10 @@ export default function DiscoverScreen() {
 
   useEffect(() => {
     if (!config.ready || pendingSearch) return undefined;
-    const gate = requestGate.current;
+    const gate = requestGate;
     const generation = gate.begin();
-    setLoading(true);
-    setItems([]);
-    setPage(1);
-    setPageCount(1);
-    setError(null);
-    setResultKey(null);
+    // Loading UI is derived via resultCurrent/displayLoading while browseKey is in flight.
+    // Avoid synchronous setState here (react-hooks/set-state-in-effect).
     const task = debounced
       ? filter === 'tv'
         ? searchShowsPage(debounced, 1)
@@ -330,23 +325,25 @@ export default function DiscoverScreen() {
         setItems(mergeCatalogPage([], result.items));
         setPage(result.page);
         setPageCount(result.pageCount);
+        setError(null);
         setResultKey(browseKey);
+        setLoading(false);
       })
       .catch((requestError) => {
         if (!gate.isCurrent(generation)) return;
         setItems([]);
+        setPage(1);
+        setPageCount(1);
         setError(requestError);
         setResultKey(browseKey);
-      })
-      .finally(() => {
-        if (gate.isCurrent(generation)) setLoading(false);
+        setLoading(false);
       });
     return () => gate.cancel(generation);
-  }, [config.ready, debounced, filter, pendingSearch, browseKey]);
+  }, [config.ready, debounced, filter, pendingSearch, browseKey, requestGate]);
 
   const loadMore = () => {
     if (!config.ready || displayLoading || page >= pageCount) return;
-    const gate = requestGate.current;
+    const gate = requestGate;
     const nextPage = page + 1;
     const generation = gate.tryNext(nextPage);
     if (generation === null) return;

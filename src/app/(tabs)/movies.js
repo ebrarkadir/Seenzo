@@ -101,7 +101,7 @@ export default function MoviesScreen() {
     });
     const matchById = new Map(result.items.map((row) => [String(row.id), row.match]));
     return { items: result.items.map((row) => row.item), matchById };
-  }, [movieWatchlistOrder, preferenceProfile, t, toWatchBase]);
+  }, [movieWatchlistOrder, preferenceProfile, toWatchBase]);
 
   const forYouItems = forYouRanked.items;
   const forYouMatchById = forYouRanked.matchById;
