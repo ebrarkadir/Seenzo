@@ -356,7 +356,7 @@ export default function TvShowsScreen() {
           </View>
         ) : null}
       </ScrollView>
-      <UndoBar />
+      <UndoBar clearSystemInset={false} />
       <EpisodeDetailSheet
         key={selected ? `${selected.showId}-${selected.episodeId}` : 'closed'}
         visible={Boolean(selectedEpisode) && !ratingTarget}

@@ -1,19 +1,27 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 
-export default function UndoBar({ bottom = 12 }) {
+/**
+ * @param {number} bottom - Extra offset above the system inset (stack) or scene bottom (tabs).
+ * @param {boolean} clearSystemInset - Stack/modals draw edge-to-edge; tab scenes already clear
+ *   the system bar via the tab bar, so pass false there to avoid double offset.
+ */
+export default function UndoBar({ bottom = 12, clearSystemInset = true }) {
   const { t } = useTranslation();
   const { undo, undoLast, dismissUndo } = useTracking();
+  const systemPad = useSystemBottomPadding(0);
+  const offset = (clearSystemInset ? systemPad : 0) + bottom;
 
   if (!undo) {
     return null;
   }
 
   return (
-    <View style={[styles.bar, { bottom }]}>
+    <View style={[styles.bar, { bottom: offset }]}>
       <Text style={styles.message} numberOfLines={2}>
         {undo.kind === 'season'
           ? t(undo.removed?.length && !undo.added?.length ? 'tv.undoSeasonUnwatched' : 'tv.undoSeasonWatched', {

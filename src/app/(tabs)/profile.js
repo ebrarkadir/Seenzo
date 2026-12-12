@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../auth/AuthContext';
@@ -34,7 +33,6 @@ import { useTracking } from '../../tracking/TrackingContext';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
   const { ready: authReady, email, signOut } = useAuth();
   const {
     userId,
@@ -132,13 +130,12 @@ export default function ProfileScreen() {
     }
   };
 
-  const bottomPad = Math.max(insets.bottom, spacing.sm) + 72;
-
   return (
     <View style={styles.screen}>
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
+        // Tab scene already clears the system inset via the tab bar — do not add insets.bottom.
+        contentContainerStyle={styles.content}
       >
         <ProfileHeader
           guest={!signedIn}
@@ -377,6 +374,7 @@ const styles = StyleSheet.create({
   },
   content: {
     gap: spacing.md,
+    paddingBottom: spacing.xl,
   },
   sectionPad: {
     paddingHorizontal: spacing.md,

@@ -21,7 +21,7 @@ export default function UserSearchScreen() {
 
   return (
     <View style={styles.screen}>
-      <PeopleDiscoveryPanel autoFocus />
+      <PeopleDiscoveryPanel autoFocus clearSystemInset />
     </View>
   );
 }

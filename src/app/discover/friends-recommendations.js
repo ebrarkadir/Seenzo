@@ -184,6 +184,7 @@ export default function DiscoverFriendsRecommendationsScreen() {
         gap={RECOMMENDATION_GRID_GAP}
         ListHeaderComponent={header}
         contentBottom={spacing.lg}
+        clearSystemInset
         onEndReached={loadMore}
         ListEmptyComponent={
           loading ? null : <EmptyState title={emptyTitle} body={emptyBody} />

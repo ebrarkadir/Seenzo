@@ -286,6 +286,7 @@ export default function DiscoverRecommendationsScreen() {
         keyExtractor={(row) => row.id}
         gap={RECOMMENDATION_GRID_GAP}
         contentBottom={spacing.xl}
+        clearSystemInset
         ListHeaderComponent={
           loading || error || profile.ready ? (
             <View>

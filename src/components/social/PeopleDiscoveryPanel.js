@@ -18,6 +18,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { useTracking } from '../../tracking/TrackingContext';
 import { searchPublicProfiles } from '../../services/supabase/social';
 import { SOCIAL_SEARCH_DEBOUNCE_MS } from '../../services/supabase/socialRules';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, spacing, typography } from '../../theme';
 
 /**
@@ -28,10 +29,14 @@ export default function PeopleDiscoveryPanel({
   autoFocus = false,
   contentContainerStyle,
   ListHeaderComponent,
+  /** Stack route `/users/search` needs system inset; Social tab already clears via tab bar. */
+  clearSystemInset = false,
 }) {
   const { t } = useTranslation();
   const { session } = useAuth();
   const { demoMode } = useTracking();
+  const systemPad = useSystemBottomPadding(0);
+  const listBottom = spacing.xl + (clearSystemInset ? systemPad : 0);
   const signedIn = Boolean(session?.user?.id);
   const demoBlocked = () => {
     if (!demoMode) return false;
@@ -187,7 +192,7 @@ export default function PeopleDiscoveryPanel({
       keyboardDismissMode="on-drag"
       onEndReached={loadMore}
       onEndReachedThreshold={0.4}
-      contentContainerStyle={[styles.list, contentContainerStyle]}
+      contentContainerStyle={[styles.list, { paddingBottom: listBottom }, contentContainerStyle]}
       ListHeaderComponent={(
         <View>
           {ListHeaderComponent}
@@ -237,7 +242,6 @@ export default function PeopleDiscoveryPanel({
 
 const styles = StyleSheet.create({
   list: {
-    paddingBottom: spacing.xl,
     flexGrow: 1,
   },
   hint: {

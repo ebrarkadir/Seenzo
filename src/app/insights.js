@@ -11,12 +11,14 @@ import ViewingActivitySection from '../components/insights/ViewingActivitySectio
 import { useAuth } from '../auth/AuthContext';
 import { resolveMovie, resolveShow, useMediaRevision } from '../data/mediaLibrary';
 import { buildInsightsDashboard } from '../insights/calculateInsights';
+import { useSystemBottomPadding } from '../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../theme';
 import { useTracking } from '../tracking/TrackingContext';
 
 export default function InsightsScreen() {
   const { t } = useTranslation();
   const { session } = useAuth();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const userId = session?.user?.id || null;
   const {
     ready,
@@ -90,7 +92,7 @@ export default function InsightsScreen() {
     || dashboard.viewingActivity.hasLoggingEvents;
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <Text style={styles.subtitle}>{t('insights.subtitle')}</Text>
 
       {!hasActivity ? (
@@ -186,7 +188,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.md,
-    paddingBottom: spacing.xl,
   },
   subtitle: {
     ...typography.caption,

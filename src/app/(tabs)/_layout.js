@@ -14,7 +14,9 @@ function TabBarIcon({ outlineName, filledName, color, size, focused }) {
 export default function TabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, 8);
+  // Edge-to-edge: extend the tab bar behind the system nav, keep icons/labels above it.
+  // Use the real inset (gesture ~24dp, three-button ~48dp) — never a hardcoded nav height.
+  const bottomInset = Math.max(insets.bottom, 0);
 
   useEffect(() => {
     startupLog('tabs_layout_mounted');
@@ -30,8 +32,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.border,
-          height: 56 + bottomPad,
-          paddingBottom: bottomPad,
+          // Height must include inset because BottomTabBar treats custom height as final.
+          height: 56 + bottomInset,
+          paddingBottom: bottomInset,
           paddingTop: 6,
         },
         tabBarItemStyle: {

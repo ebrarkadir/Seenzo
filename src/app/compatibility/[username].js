@@ -79,7 +79,7 @@ export default function TasteCompatibilityScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.screen, { paddingTop: insets.top }]}>
       <TasteCompatibilityDetailView
         actorProfile={actorProfile}
         peerProfile={peerPayload?.profile || { username }}

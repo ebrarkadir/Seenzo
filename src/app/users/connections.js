@@ -21,6 +21,7 @@ import {
 } from '../../services/supabase/socialGraph';
 import { followUser, unfollowUser } from '../../services/supabase/social';
 import { RELATIONSHIP, resolveRelationshipAction } from '../../services/supabase/socialRules';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, spacing, typography } from '../../theme';
 
 function normalizeDirection(value) {
@@ -55,6 +56,7 @@ export default function ConnectionsScreen() {
 }
 
 function ConnectionsBody({ userId, direction }) {
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { demoMode } = useTracking();
@@ -227,7 +229,9 @@ function ConnectionsBody({ userId, direction }) {
           tintColor={colors.primary}
         />
       )}
-      contentContainerStyle={items.length ? styles.list : styles.emptyWrap}
+      contentContainerStyle={
+        items.length ? [styles.list, { paddingBottom: bottomPad }] : styles.emptyWrap
+      }
       ListEmptyComponent={(
         <Text style={styles.message}>
           {direction === 'following' ? t('social.connectionsEmptyFollowing') : t('social.connectionsEmptyFollowers')}
@@ -264,7 +268,6 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
   },
   emptyWrap: {
     flexGrow: 1,

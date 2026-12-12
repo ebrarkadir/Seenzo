@@ -9,7 +9,11 @@ export default function MovieArchiveScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <WatchedMoviesGrid emptyTitle={t('archive.emptyMovies')} emptyBody={t('archive.emptyMoviesBody')} />
+      <WatchedMoviesGrid
+        emptyTitle={t('archive.emptyMovies')}
+        emptyBody={t('archive.emptyMoviesBody')}
+        clearSystemInset
+      />
     </View>
   );
 }

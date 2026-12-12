@@ -29,6 +29,7 @@ import {
   isInteractionNotificationType,
   resolveReviewDiscussionTarget,
 } from '../../services/supabase/socialInteractions';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../../theme';
 
 export default function SocialNotificationsScreen() {
@@ -50,6 +51,7 @@ export default function SocialNotificationsScreen() {
 function NotificationsBody() {
   const { t } = useTranslation();
   const { demoMode } = useTracking();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -287,7 +289,9 @@ function NotificationsBody() {
             tintColor={colors.primary}
           />
         )}
-        contentContainerStyle={items.length ? styles.list : styles.emptyWrap}
+        contentContainerStyle={
+          items.length ? [styles.list, { paddingBottom: bottomPad }] : styles.emptyWrap
+        }
         ListEmptyComponent={(
           <View style={styles.card}>
             <View style={styles.iconBadge}>
@@ -326,9 +330,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
-  list: {
-    paddingBottom: spacing.xl,
-  },
+  list: {},
   emptyWrap: {
     flexGrow: 1,
     justifyContent: 'center',

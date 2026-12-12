@@ -15,6 +15,7 @@ import { mediaGenreLabels, mediaSynopsis, mediaTitle } from '../../data/labels';
 import { mediaLacksSubgenres, rememberMovie, resolveMovie, useMediaRevision } from '../../data/mediaLibrary';
 import { hydrateMovie } from '../../services/trakt/catalog';
 import { parseTraktMovieKey } from '../../services/trakt/normalize';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../../theme';
 import { useTracking } from '../../tracking/TrackingContext';
 
@@ -39,6 +40,7 @@ export default function MovieDetailScreen() {
   const navigation = useNavigation();
   const { session } = useAuth();
   const { movies, saveMovie, toggleMovieWatchlist, setMovieRating, removeMovie, demoMode } = useTracking();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const entry = movies[movieId];
   const movieRating = entry?.rating ?? null;
   const showFriendsRatings = Boolean(session?.user?.id) && !demoMode && Boolean(movieId);
@@ -150,7 +152,7 @@ export default function MovieDetailScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
         <View style={styles.header}>
           <PosterThumb
             uri={movie.poster}
@@ -279,7 +281,6 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.md,
     gap: spacing.md,
-    paddingBottom: spacing.xl,
   },
   missing: {
     flex: 1,

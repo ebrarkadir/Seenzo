@@ -18,6 +18,7 @@ import { useAuth } from '../auth/AuthContext';
 import { rememberMovie, rememberShow, resolveMovie, resolveShow, useMediaRevision } from '../data/mediaLibrary';
 import { hydrateMovie, hydrateShow } from '../services/trakt/catalog';
 import { parseTraktMovieKey, parseTraktShowKey } from '../services/trakt/normalize';
+import { useSystemBottomPadding } from '../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../theme';
 import {
   PERSONAL_RATING_FILTERS,
@@ -61,6 +62,7 @@ export default function PersonalRatingsScreen() {
     ready,
   } = useTracking();
   const mediaRevision = useMediaRevision();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('highest');
   const [query, setQuery] = useState('');
@@ -327,7 +329,11 @@ export default function PersonalRatingsScreen() {
             onEdit={() => openEditor(item)}
           />
         )}
-        contentContainerStyle={items.length ? styles.listContent : styles.emptyContent}
+        contentContainerStyle={
+          items.length
+            ? [styles.listContent, { paddingBottom: bottomPad }]
+            : styles.emptyContent
+        }
         ListEmptyComponent={(
           <View style={styles.empty}>
             <Text style={styles.emptyTitle}>{emptyCopy.title}</Text>
@@ -431,9 +437,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontWeight: '500',
   },
-  listContent: {
-    paddingBottom: spacing.xl,
-  },
+  listContent: {},
   emptyContent: {
     flexGrow: 1,
     justifyContent: 'center',

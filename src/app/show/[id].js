@@ -12,6 +12,7 @@ import RateChip from '../../components/ui/RateChip';
 import RatingSheet from '../../components/ui/RatingSheet';
 import StatusBadge from '../../components/ui/StatusBadge';
 import UndoBar from '../../components/tracking/UndoBar';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import EpisodeDetailSheet from '../../components/tracking/EpisodeDetailSheet';
 import EpisodeIdentifier from '../../components/tracking/EpisodeIdentifier';
 import ShowOverflowMenu from '../../components/tracking/ShowOverflowMenu';
@@ -68,6 +69,7 @@ export default function ShowDetailScreen() {
     demoMode,
   } = useTracking();
   useUndoTimer();
+  const bottomPad = useSystemBottomPadding(undo ? 120 : spacing.xl);
   const entry = shows[showId];
   const showRating = entry?.rating ?? showRatings?.[showId] ?? null;
   const showFriendsRatings = Boolean(session?.user?.id) && !demoMode && Boolean(showId);
@@ -210,7 +212,7 @@ export default function ShowDetailScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: undo ? 120 : spacing.xl, gap: spacing.md }}>
+      <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: bottomPad, gap: spacing.md }}>
         <View style={styles.header}>
           <PosterThumb uri={show.poster} posterPath={show.posterPath} width={96} height={144} status={status} />
           <View style={styles.headerCopy}>

@@ -10,7 +10,14 @@ import EmptyState from '../ui/EmptyState';
 import { MoviePoster } from './LibraryTiles';
 import PosterGrid from './PosterGrid';
 
-export default function WatchedMoviesGrid({ header, emptyTitle, emptyBody, emptyActionLabel, onEmptyAction }) {
+export default function WatchedMoviesGrid({
+  header,
+  emptyTitle,
+  emptyBody,
+  emptyActionLabel,
+  onEmptyAction,
+  clearSystemInset = false,
+}) {
   const { t } = useTranslation();
   const { movies } = useTracking();
   const revision = useMediaRevision();
@@ -31,6 +38,7 @@ export default function WatchedMoviesGrid({ header, emptyTitle, emptyBody, empty
       keyExtractor={(item) => item.id}
       ListHeaderComponent={header}
       contentBottom={spacing.xl}
+      clearSystemInset={clearSystemInset}
       ListEmptyComponent={
         <EmptyState
           title={emptyTitle}

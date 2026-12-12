@@ -31,12 +31,14 @@ import {
   reportSocialContent,
 } from '../../services/supabase/socialInteractions';
 import { RELATIONSHIP, resolveRelationshipAction } from '../../services/supabase/socialRules';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, spacing, typography } from '../../theme';
 
 export default function PublicUserProfileScreen() {
   const { t } = useTranslation();
   const { session } = useAuth();
   const { demoMode } = useTracking();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const params = useLocalSearchParams();
   const username = String(params.username || '');
   const [payload, setPayload] = useState(null);
@@ -271,7 +273,7 @@ export default function PublicUserProfileScreen() {
   }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <PublicProfileView
         profile={payload.profile}
         favorites={payload.favorites}
@@ -362,7 +364,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    paddingBottom: spacing.xl,
     gap: spacing.md,
   },
   centered: {

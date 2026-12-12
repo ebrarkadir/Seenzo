@@ -22,6 +22,7 @@ import {
   listBlockedUsers,
   unblockUser,
 } from '../../services/supabase/socialBlocks';
+import { useSystemBottomPadding } from '../../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../../theme';
 
 export default function BlockedUsersScreen() {
@@ -41,6 +42,7 @@ export default function BlockedUsersScreen() {
 }
 
 function BlockedUsersBody() {
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const { t } = useTranslation();
   const navigation = useNavigation();
   const { demoMode } = useTracking();
@@ -177,7 +179,9 @@ function BlockedUsersBody() {
           tintColor={colors.primary}
         />
       )}
-      contentContainerStyle={items.length ? styles.list : styles.emptyWrap}
+      contentContainerStyle={
+        items.length ? [styles.list, { paddingBottom: bottomPad }] : styles.emptyWrap
+      }
       ListEmptyComponent={(
         <View style={styles.emptyInner}>
           <Text style={styles.emptyTitle}>{t('social.block.emptyTitle')}</Text>
@@ -251,7 +255,6 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
   },
   emptyWrap: {
     flexGrow: 1,

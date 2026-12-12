@@ -653,6 +653,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: spacing.md,
+    // Composer owns system bottom inset; keep a small gap above it only.
     paddingBottom: spacing.lg,
   },
   headerCard: {

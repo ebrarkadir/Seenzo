@@ -13,6 +13,8 @@ import {
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { useSystemBottomPadding } from '../layout/systemInsets';
+
 import ProfileHeader from '../components/profile/ProfileHeader';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import { useAuth } from '../auth/AuthContext';
@@ -56,6 +58,7 @@ export default function EditProfileScreen() {
 function EditProfileForm() {
   const { t } = useTranslation();
   const { email } = useAuth();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const {
     userId,
     profile,
@@ -82,7 +85,8 @@ function EditProfileForm() {
   const [tasteVisibilityLoaded, setTasteVisibilityLoaded] = useState(false);
   const [tasteVisibilitySaving, setTasteVisibilitySaving] = useState(false);
   const [tasteVisibilityError, setTasteVisibilityError] = useState(null);
-  const [tasteVisibilitySavedAt, setTasteVisibilitySavedAt] = useState(null);
+  const [tasteVisibilitySaved, setTasteVisibilitySaved] = useState(false);
+  const [tasteVisibilityUserId, setTasteVisibilityUserId] = useState(userId);
   const [dirty, setDirty] = useState(false);
   const [localError, setLocalError] = useState(null);
   const [statusMessage, setStatusMessage] = useState(null);
@@ -104,13 +108,19 @@ function EditProfileForm() {
     setStatusMessage(null);
   }
 
+  // Reset taste-visibility load flags when the signed-in user changes.
+  if (userId !== tasteVisibilityUserId) {
+    setTasteVisibilityUserId(userId);
+    setTasteVisibilityLoaded(false);
+    setTasteVisibilityError(null);
+    setTasteVisibilitySaved(false);
+  }
+
   useEffect(() => {
     if (!userId) return undefined;
     let active = true;
     const seq = tasteRequestSeq.current + 1;
     tasteRequestSeq.current = seq;
-    setTasteVisibilityLoaded(false);
-    setTasteVisibilityError(null);
     fetchOwnTasteCompatibilityVisibility(userId)
       .then((row) => {
         if (!active || tasteRequestSeq.current !== seq) return;
@@ -138,12 +148,12 @@ function EditProfileForm() {
     setTasteVisibility(next);
     setTasteVisibilitySaving(true);
     setTasteVisibilityError(null);
-    setTasteVisibilitySavedAt(null);
+    setTasteVisibilitySaved(false);
     try {
       const saved = await updateOwnTasteCompatibilityVisibility(userId, next);
       if (tasteRequestSeq.current !== seq) return;
       setTasteVisibility(normalizeTasteCompatibilityVisibility(saved.visibility));
-      setTasteVisibilitySavedAt(Date.now());
+      setTasteVisibilitySaved(true);
       invalidateTasteCompatibilityForActor(userId);
     } catch {
       if (tasteRequestSeq.current !== seq) return;
@@ -301,7 +311,10 @@ function EditProfileForm() {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <ProfileHeader
           profile={headerProfile}
           onPressAvatar={() => {
@@ -476,7 +489,7 @@ function EditProfileForm() {
                   : t('common.loading')}
               </Text>
             ) : null}
-            {tasteVisibilitySavedAt ? (
+            {tasteVisibilitySaved ? (
               <Text style={styles.meta}>{t('compatibility.settings.saved')}</Text>
             ) : null}
             {tasteVisibilityError ? (
@@ -565,7 +578,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   content: {
-    paddingBottom: spacing.xl,
     gap: spacing.md,
   },
   form: {

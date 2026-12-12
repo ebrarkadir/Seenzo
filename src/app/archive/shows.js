@@ -39,6 +39,7 @@ export default function ShowArchiveScreen() {
         data={items}
         keyExtractor={(item) => item.id}
         contentBottom={spacing.xl}
+        clearSystemInset
         ListHeaderComponent={
           <View style={styles.filters}>
             {FILTERS.map((value) => {

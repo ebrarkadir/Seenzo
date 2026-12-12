@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import UpcomingRow from '../components/tracking/UpcomingRow';
 import { resolveShow, useMediaRevision } from '../data/mediaLibrary';
+import { useSystemBottomPadding } from '../layout/systemInsets';
 import { colors, radii, spacing, typography } from '../theme';
 import { useTracking } from '../tracking/TrackingContext';
 import { upcomingForShows } from '../tracking/status';
@@ -15,6 +16,7 @@ export default function UpcomingScreen() {
   const { t } = useTranslation();
   const { shows } = useTracking();
   const revision = useMediaRevision();
+  const bottomPad = useSystemBottomPadding(spacing.xl);
   const [filter, setFilter] = useState('all');
 
   const items = useMemo(() => {
@@ -32,7 +34,7 @@ export default function UpcomingScreen() {
   }, [filter, revision, shows]);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}>
       <View style={styles.filters}>
         {FILTERS.map((value) => {
           const selected = value === filter;
@@ -64,7 +66,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
   },
   filters: {
     flexDirection: 'row',
