@@ -13,7 +13,8 @@ function loadModules(relativePaths, returned) {
 }
 
 const api = loadModules(
-  ['src/tracking/watchlistOrder.js', 'src/tracking/watchlistSort.js', 'src/tracking/watchlist.js'],
+  // status.js first so canDropShow is in scope after import stripping (B02 drop eligibility).
+  ['src/tracking/status.js', 'src/tracking/watchlistOrder.js', 'src/tracking/watchlistSort.js', 'src/tracking/watchlist.js'],
   [
     'moveWatchlistId',
     'reorderWatchlistIds',
@@ -108,7 +109,8 @@ expect('new movie appends', added.movieWatchlistOrder, ['m1', 'm2', 'm9']);
 let shows = api.normalizeTracking({
   shows: {
     s1: { intent: 'plan', watchedEpisodeIds: [], rating: null },
-    s2: { intent: 'plan', watchedEpisodeIds: [], rating: null },
+    // Episode progress makes Drop eligible (B02); plan intent keeps s2 on the plan order list.
+    s2: { intent: 'plan', watchedEpisodeIds: ['s2e1'], rating: null },
   },
   showWatchlistOrder: ['s1', 's2'],
   movies: { m1: { saved: true, watched: false, rating: null } },

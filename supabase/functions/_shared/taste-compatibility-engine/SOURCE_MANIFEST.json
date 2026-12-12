@@ -5,7 +5,7 @@
   "format": "esm",
   "platform": "neutral",
   "target": "es2022",
-  "generatedAt": "2026-12-11T15:06:39.964Z",
+  "generatedAt": "2026-12-12T17:36:24.667Z",
   "sources": [
     {
       "path": "src/tracking/compatibility/tasteCompatibility.js",
@@ -29,7 +29,7 @@
     },
     {
       "path": "src/tracking/status.js",
-      "sha256": "d89ee01ad1eac7d7af327b0161d8f32ede5ec43e016a50b3c0c61e0568d0e26f"
+      "sha256": "5508557fc5bf880b2376068fcb102c64ecff2d005d208b5d0af2c26e933da87a"
     }
   ],
   "bundleSha256": "c6713d9ecd22129f43d4ae17cd33bdb7679ad1980e601df4b2d342f28ca95c62"
